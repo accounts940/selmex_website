@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+/* ───────────── Selmex design tokens ─────────────
+   Corporate-industrial: navy-led, logo red as accent, clean neutrals. */
+@theme {
+  --color-white: #ffffff;
+  --color-surface: #f5f6f9;
+  --color-line: #e3e6ee;
+  --color-ink: #0e1330;
+  --color-muted: #586079;
+
+  /* straight from the Selmex logo */
+  --color-red: #e1232b;
+  --color-red-deep: #bb161d;
+  --color-red-soft: #fdeced;
+
+  --color-blue: #2e3192;
+  --color-blue-soft: #eceefb;
+  --color-navy: #2e3192;
+  --color-navy-deep: #191c68;
+  --color-navy-ink: #10124a;
+
+  --font-display: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  background: var(--color-white);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-white);
+  overflow-x: clip; /* clip (not hidden) keeps position:sticky working */
+}
+
+::selection {
+  background: var(--color-navy);
+  color: white;
+}
+
+/* Lenis smooth scroll */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+.text-balance { text-wrap: balance; }
+
+/* light sweep across buttons on hover */
+.btn-shine { position: relative; overflow: hidden; isolation: isolate; }
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform .8s cubic-bezier(.22,1,.36,1);
+}
+.btn-shine:hover::after { transform: translateX(120%); }
+
+/* frosted glass surfaces */
+.glass-dark {
+  background: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.04));
+  border: 1px solid rgba(255,255,255,.18);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 30px 60px -30px rgba(8,10,50,.6);
+}
+.glass-light {
+  background: rgba(255,255,255,.72);
+  border: 1px solid rgba(255,255,255,.6);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+}
+
+@keyframes drift {
+  0%, 100% { transform: translate3d(0,0,0); }
+  50% { transform: translate3d(0,-10px,0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

@@ -1,0 +1,58 @@
+import { Mail, MapPin, Phone } from "lucide-react";
+import { company } from "@/lib/content";
+import Reveal, { Eyebrow, H2 } from "@/components/Reveal";
+import QuoteForm from "@/components/QuoteForm";
+
+const reasons = [
+  ["Factory-direct pricing", "Straight from our manufacturing plant."],
+  ["Made to specification", "Width, length, micron, adhesive and print."],
+  ["Dependable dispatch", "Planned production for repeat orders."],
+];
+
+export default function Quote() {
+  return (
+    <section id="quote" className="mx-auto grid max-w-7xl gap-14 px-5 py-24 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20 lg:py-28">
+      <div>
+        <Reveal>
+          <Eyebrow>Request a quote</Eyebrow>
+          <H2>Tell us your requirement. We&apos;ll send a bulk quotation.</H2>
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-muted">
+            Share the product, size and quantity you need — our sales team will recommend the right specification and
+            respond with pricing.
+          </p>
+        </Reveal>
+
+        <Reveal delay={0.1} className="mt-10 divide-y divide-line border-y border-line">
+          {reasons.map(([t, s]) => (
+            <div key={t} className="py-4">
+              <div className="font-semibold text-ink">{t}</div>
+              <div className="text-sm text-muted">{s}</div>
+            </div>
+          ))}
+        </Reveal>
+
+        <Reveal delay={0.15} className="mt-10 space-y-5">
+          {company.offices.map((o) => (
+            <div key={o.label} className="flex gap-4">
+              <MapPin className="mt-0.5 size-5 shrink-0 text-red" />
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">{o.label}</div>
+                <div className="mt-1 font-medium text-ink">{o.address}</div>
+              </div>
+            </div>
+          ))}
+          <a href={`tel:${company.phone.replace(/\s/g, "")}`} className="flex items-center gap-4 font-medium text-ink hover:text-red">
+            <Phone className="size-5 text-red" /> {company.phone}
+          </a>
+          <a href={`mailto:${company.email}`} className="flex items-center gap-4 font-medium text-ink hover:text-red">
+            <Mail className="size-5 text-red" /> {company.email}
+          </a>
+        </Reveal>
+      </div>
+
+      <Reveal delay={0.1}>
+        <QuoteForm />
+      </Reveal>
+    </section>
+  );
+}
