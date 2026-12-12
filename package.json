@@ -8,6 +8,8 @@
     "start": "next start"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.1.1",
     "framer-motion": "^12.0.0",
     "lenis": "^1.1.18",
     "lucide-react": "^0.468.0",
