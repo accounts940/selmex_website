@@ -1,0 +1,289 @@
+/**
+ * Extra content for each product's detail page (/products/[slug]).
+ * Facts come from the Selmex brochure — please review and correct anything that
+ * differs from your current specifications.
+ *
+ *  uses     → "Applications" list
+ *  options  → rows of the "Specifications" table  [label, value]
+ *  variants → optional chips, e.g. colours / grades
+ */
+
+export type ProductDetail = {
+  uses: string[];
+  options: [string, string][];
+  variants?: string[];
+};
+
+export const productDetails: Record<string, ProductDetail> = {
+  "bopp-packaging-tape": {
+    uses: ["Carton sealing", "Box packaging", "E-commerce dispatch", "Gift wrapping", "Custom printed branding"],
+    options: [
+      ["Film", "BOPP (biaxially oriented polypropylene)"],
+      ["Adhesive", "Water-based acrylic / hot melt"],
+      ["Thickness", "35–70 micron"],
+      ["Colours", "Transparent, brown and special colours"],
+      ["Printing", "Logo and message printing available"],
+      ["Supply", "Cut rolls and jumbo rolls"],
+    ],
+    variants: ["Transparent", "Brown", "Coloured", "Printed"],
+  },
+  "kraft-paper-tape": {
+    uses: ["Carton sealing", "Wire and cable wrapping", "Eco-friendly packaging", "Bundling"],
+    options: [
+      ["Backing", "Brown kraft paper"],
+      ["Adhesive", "Hot melt / rubber / acrylic"],
+      ["Colour", "Brown"],
+      ["Supply", "Cut rolls and jumbo rolls"],
+    ],
+  },
+  "cross-filament-tape": {
+    uses: ["Heavy-duty carton sealing", "Metal and wood packaging", "Furniture and white goods", "Bundling and palletising"],
+    options: [
+      ["Backing", "Film reinforced with fibreglass filaments"],
+      ["Thickness", "160 micron"],
+      ["Strength", "High tensile, tear resistant"],
+      ["Supply", "Cut rolls"],
+    ],
+  },
+  "water-activated-kraft-tape": {
+    uses: ["Tamper-evident carton sealing", "E-commerce and export cartons", "Plastic-free packaging", "Branded printed packaging"],
+    options: [
+      ["Backing", "100% pulp kraft, reinforced option"],
+      ["Adhesive", "Plant-starch, water activated"],
+      ["Security", "Tamper proof, bonds into carton"],
+      ["Printing", "Custom print available"],
+      ["Dispensing", "Use with the Selmex water-activated tape dispenser"],
+    ],
+    variants: ["Plain", "Reinforced", "Printed"],
+  },
+  "laser-tape": {
+    uses: ["Decorative packaging", "Carton sealing", "Gift and festive packaging", "Stationery"],
+    options: [
+      ["Film", "Holographic BOPP"],
+      ["Thickness", "39 micron"],
+      ["Adhesive", "Water-based acrylic"],
+      ["Colours", "Silver, gold and other colours"],
+    ],
+    variants: ["Silver", "Gold", "Colours"],
+  },
+  "hdpe-tape": {
+    uses: ["HDPE bag joining", "FIBC / jumbo bag jointing", "Heavy carton sealing"],
+    options: [
+      ["Property", "High shear strength"],
+      ["Application", "FIBC bag jointing"],
+      ["Colours", "Blue, white, red, green"],
+    ],
+    variants: ["Blue", "White", "Red", "Green"],
+  },
+  "tape-dispenser": {
+    uses: ["Dispensing water-activated kraft tape", "Packing stations and warehouses", "E-commerce fulfilment"],
+    options: [
+      ["Body", "Heavy-duty PP, light weight"],
+      ["Cutter", "Steel blade for clean cuts"],
+      ["Moistening", "Built-in brush and water tank"],
+      ["Compatible with", "Selmex water-activated kraft tape"],
+    ],
+  },
+  "masking-tape": {
+    uses: ["Indoor and outdoor paint masking", "Automotive refinishing", "Construction and interiors", "Labelling and bundling"],
+    options: [
+      ["Backing", "Crepe paper"],
+      ["Adhesive", "Natural rubber"],
+      ["Heat resistance", "80°C for 30 minutes"],
+      ["Roll length", "20–45 m"],
+      ["Jumbo width", "1250 / 1550 mm"],
+    ],
+  },
+  "acrylic-foam-tape": {
+    uses: ["Automotive trims and emblems", "Nameplates and signage", "Structural glazing", "Panel and mirror mounting"],
+    options: [
+      ["Core", "Acrylic foam, extra-high bond (XHB)"],
+      ["Thickness", "0.25–2 mm"],
+      ["Colours", "Clear, white, grey"],
+      ["Liner", "Red film liner"],
+    ],
+    variants: ["Clear", "White", "Grey"],
+  },
+  "protection-tape": {
+    uses: ["Floor and carpet protection", "Glass and window protection", "Aluminium and ACP panels", "Site and renovation work"],
+    options: [
+      ["Film", "Polyethylene (PE)"],
+      ["Size", "2 ft × 100 ft"],
+      ["Colours", "White, blue, black & white"],
+      ["Printing", "Available on request"],
+    ],
+    variants: ["White", "Blue", "Black & white"],
+  },
+  "spacer-tape": {
+    uses: ["Structural facade glazing", "Space filling between glass and frame", "Curtain wall systems"],
+    options: [
+      ["Foam", "EVA"],
+      ["Adhesive", "Solvent acrylic"],
+      ["Thickness", "2–8 mm"],
+      ["Liner", "Blue film liner"],
+    ],
+  },
+  "pvc-fine-line-tape": {
+    uses: ["Curved and fine-line masking", "Automotive two-tone painting", "Irregular panels and seams"],
+    options: [
+      ["Film", "Plasticised PVC"],
+      ["Thickness", "120 / 150 micron"],
+      ["Heat resistance", "163°C for 60 minutes"],
+      ["Colours", "Green, blue"],
+    ],
+    variants: ["Green", "Blue"],
+  },
+  "floor-marking-tape": {
+    uses: ["Warehouse and factory floor marking", "Hazard and safety zones", "Aisle and lane marking"],
+    options: [
+      ["Film", "PVC"],
+      ["Thickness", "130–170 micron"],
+      ["Colours", "Single colours and yellow & black"],
+    ],
+    variants: ["Yellow", "Red", "Green", "Yellow & black"],
+  },
+  "aluminium-foil-tape": {
+    uses: ["Insulation joint sealing", "HVAC duct seaming", "Moisture and vapour barrier", "Heat reflection"],
+    options: [
+      ["Foil", "Aluminium, 25–50 micron"],
+      ["Adhesive", "Acrylic"],
+      ["Liner", "Release liner"],
+    ],
+  },
+  "foil-scrim-kraft-tape": {
+    uses: ["Sealing foil-faced insulation", "Vapour-tight jacketing", "HVAC and pipe insulation"],
+    options: [
+      ["Construction", "Aluminium foil + scrim + kraft (FSK)"],
+      ["Total thickness", "165 micron"],
+      ["Adhesive", "Hot melt / solvent"],
+    ],
+  },
+  "nitrile-foam-tape": {
+    uses: ["HVAC ducting", "Pipe joint insulation", "Vibration and condensation control"],
+    options: [
+      ["Foam", "Nitrile rubber"],
+      ["Adhesive", "Solvent acrylic"],
+      ["Thickness", "3–13 mm"],
+      ["Liner", "Paper liner"],
+    ],
+  },
+  "gasket-eva-tape": {
+    uses: ["Sealing and gasketing", "Cushioning and anti-rattle", "Dust and weather sealing"],
+    options: [
+      ["Foam", "EVA"],
+      ["Thickness", "1–8 mm"],
+      ["Width", "6–1500 mm"],
+      ["Colours", "White, black"],
+    ],
+    variants: ["Black", "White"],
+  },
+  "cloth-duct-tape": {
+    uses: ["Pipe wrapping", "Heavy-duty packaging", "Repairs and bundling", "Event and stage cable fixing"],
+    options: [
+      ["Backing", "PE-laminated cloth"],
+      ["Mesh", "27–70"],
+      ["Adhesive", "Hot melt / rubber"],
+      ["Colours", "Silver and colours"],
+    ],
+  },
+  "double-sided-pet-tape": {
+    uses: ["Gasket mounting", "Nameplates and labels", "PCB and component fixing", "Flex and banner jointing"],
+    options: [
+      ["Carrier", "Polyester (PET)"],
+      ["Thickness", "125–205 micron"],
+      ["Adhesive", "Solvent acrylic"],
+      ["Liner", "Red PP liner"],
+    ],
+  },
+  "double-sided-tissue-tape": {
+    uses: ["Embroidery", "Nameplates", "Foam lamination", "Paper and craft bonding"],
+    options: [
+      ["Carrier", "Tissue"],
+      ["Thickness", "60–100 micron"],
+      ["Adhesive", "Hot melt (general) / solvent"],
+      ["Supply", "Cut rolls and jumbo rolls"],
+    ],
+    variants: ["Hot melt", "Solvent"],
+  },
+  "pvc-insulation-tape": {
+    uses: ["Electrical wire insulation", "Cable harnessing", "Colour coding"],
+    options: [
+      ["Film", "Flame-retardant PVC"],
+      ["Voltage", "Up to 6500 V AC"],
+      ["Temperature", "Up to 70°C"],
+      ["Colours", "Fade-resistant colours"],
+    ],
+  },
+  "silicone-sealant-789": {
+    uses: ["Facade and curtain wall weather sealing", "Glazing", "Solar panel framing", "Expansion joints"],
+    options: [
+      ["Type", "Neutral cure silicone"],
+      ["Property", "Non-bleeding, weatherproof"],
+      ["Applications", "Facades, glazing, solar"],
+    ],
+  },
+  "nail-free-glue": {
+    uses: ["ACP sheets and cladding", "Flooring and mouldings", "Mirrors and glass", "Tiles"],
+    options: [
+      ["Type", "Construction (nail-free) adhesive"],
+      ["Bonds", "ACP, wood, glass, tiles, metal"],
+      ["Benefit", "No drilling or nails"],
+    ],
+  },
+  "pu-foam": {
+    uses: ["Filling gaps and cavities", "Door and window frame fixing", "Thermal and acoustic insulation", "Pipe penetrations"],
+    options: [
+      ["Type", "One-component self-expanding PU foam"],
+      ["Can size", "750 ml"],
+      ["Environment", "CFC free"],
+      ["Property", "High filling and insulation value"],
+    ],
+  },
+  "stretch-film": {
+    uses: ["Pallet wrapping", "Load stabilisation", "Dust and moisture protection"],
+    options: [
+      ["Material", "LLDPE"],
+      ["Thickness", "23 micron"],
+      ["Core", "75 mm"],
+      ["Grades", "Manual and machine"],
+    ],
+    variants: ["Manual", "Machine"],
+  },
+  "pof-shrink-film": {
+    uses: ["Retail product shrink wrapping", "Food packaging", "Multipacks and bundling"],
+    options: [
+      ["Material", "Polyolefin (POF)"],
+      ["Property", "Strong, tear resistant, tamper proof"],
+      ["Compliance", "Food contact"],
+      ["Lines", "Manual to fully automatic"],
+    ],
+  },
+  "air-bubble-film": {
+    uses: ["Cushioning fragile goods", "Electronics packaging", "E-commerce void fill", "Furniture wrapping"],
+    options: [
+      ["Material", "Polyethylene"],
+      ["Formats", "Rolls, pouches and cut pieces"],
+      ["Anti-static", "Available"],
+      ["Recyclable", "100%"],
+    ],
+    variants: ["Rolls", "Pouches", "Anti-static"],
+  },
+  "epe-foam": {
+    uses: ["Protective packaging", "Furniture and appliance cushioning", "Glass and tile interleaving"],
+    options: [
+      ["Material", "Closed-cell polyethylene foam"],
+      ["Formats", "Sheets and rolls"],
+      ["Anti-static", "Available"],
+      ["Recyclable", "Yes"],
+    ],
+  },
+  "pe-bags": {
+    uses: ["Electronics and component protection", "Dust and moisture barrier", "Garment and product packing"],
+    options: [
+      ["Material", "LDPE / chlorinated PE (CPE)"],
+      ["Thickness", "50 micron and above"],
+      ["Sizes", "All sizes"],
+      ["Branding", "Custom printing available"],
+    ],
+  },
+};

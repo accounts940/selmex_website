@@ -1,9 +1,13 @@
 import {
-  Boxes, Car, Cpu, Droplets, Hammer, Handshake, Layers, Package, Pill, Shirt, ShoppingBasket, Stamp, Store, Truck,
+  Boxes, Building2, Car, Cpu, Droplets, Globe, Hammer, Handshake, Layers, MessageCircle, Package, Pill, Printer, Ruler, ShieldCheck, Shirt,
+  ShoppingBasket, Sofa, Stamp, Store, Truck, Wind, Zap,
   type LucideProps,
 } from "lucide-react";
 
-const map = { Boxes, Car, Cpu, Droplets, Hammer, Handshake, Layers, Package, Pill, Shirt, ShoppingBasket, Stamp, Store, Truck };
+const map = {
+  Boxes, Building2, Car, Cpu, Droplets, Globe, Hammer, Handshake, Layers, MessageCircle, Package, Pill, Printer, Ruler, ShieldCheck, Shirt,
+  ShoppingBasket, Sofa, Stamp, Store, Truck, Wind, Zap,
+};
 
 export default function Icon({ name, ...props }: { name: string } & LucideProps) {
   const C = map[name as keyof typeof map] ?? Package;

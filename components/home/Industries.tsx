@@ -1,34 +1,54 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { exportRegions, industries } from "@/lib/content";
+import { exportRegions } from "@/lib/content";
+import { sectors } from "@/lib/sectors";
 import { img } from "@/lib/images";
 import Reveal, { Eyebrow, H2 } from "@/components/Reveal";
 import Icon from "@/components/Icon";
 
-export default function Industries() {
+export default function Industries({ showGrid = true }: { showGrid?: boolean }) {
   return (
     <>
+      {showGrid && (
       <section className="bg-surface py-24 lg:py-28">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <Reveal className="max-w-2xl">
-            <Eyebrow>Industries we serve</Eyebrow>
-            <H2>Trusted on packing lines across sectors.</H2>
-          </Reveal>
-          <div className="mt-14 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {industries.map((ind, i) => (
-              <Reveal key={ind.name} delay={(i % 4) * 0.05}>
-                <div className="group flex h-full flex-col gap-5 rounded-xl border border-line bg-white p-6 transition-all duration-500 hover:-translate-y-1 hover:border-blue/30 hover:shadow-[0_20px_40px_-24px_rgba(46,49,146,0.5)]">
-                  <span className="grid size-12 place-items-center rounded-lg bg-blue-soft text-blue transition-colors duration-500 group-hover:bg-blue group-hover:text-white">
-                    <Icon name={ind.icon} className="size-6" strokeWidth={1.6} />
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <Reveal className="max-w-2xl">
+              <Eyebrow>Industries we serve</Eyebrow>
+              <H2>Trusted on packing lines across sectors.</H2>
+            </Reveal>
+            <Reveal delay={0.1}>
+              <Link href="/industries" className="group inline-flex items-center gap-2 font-semibold text-navy hover:text-red">
+                Products by industry
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+              </Link>
+            </Reveal>
+          </div>
+          <div className="mt-14 grid grid-cols-2 gap-4 lg:grid-cols-3">
+            {sectors.map((s, i) => (
+              <Reveal key={s.slug} delay={(i % 3) * 0.05}>
+                <Link
+                  href={`/industries/${s.slug}`}
+                  className="group flex h-full items-start gap-4 rounded-xl border border-line bg-white p-5 transition-all duration-500 hover:-translate-y-1 hover:border-blue/30 hover:shadow-[0_20px_40px_-24px_rgba(46,49,146,0.5)] sm:p-6"
+                >
+                  <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-blue-soft text-blue transition-colors duration-500 group-hover:bg-blue group-hover:text-white">
+                    <Icon name={s.icon} className="size-6" strokeWidth={1.6} />
                   </span>
-                  <span className="font-display text-base font-semibold leading-snug text-ink sm:text-lg">{ind.name}</span>
-                </div>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-display text-base font-semibold leading-snug text-ink sm:text-lg">{s.name}</span>
+                    <span className="mt-1 flex items-center gap-1 text-sm text-muted transition-colors group-hover:text-red">
+                      {s.items.length} products
+                      <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" />
+                    </span>
+                  </span>
+                </Link>
               </Reveal>
             ))}
           </div>
         </div>
       </section>
+      )}
 
       {/* Export */}
       <section className="relative isolate overflow-clip bg-navy-deep text-white">

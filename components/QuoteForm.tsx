@@ -1,22 +1,89 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, Loader2 } from "lucide-react";
-import { categories } from "@/lib/content";
+import { productCategories, products } from "@/lib/content";
+import { sectors } from "@/lib/sectors";
+import { track } from "@/lib/track";
 
 const buyerTypes = ["Trader / Distributor", "Manufacturer / Industry", "E-commerce / Brand", "Importer / Overseas buyer"];
+const industries = [...sectors.map((s) => s.name), "Other"];
+const NOT_SURE = "Not sure / multiple products";
 
-export default function QuoteForm() {
+/** Where the visitor came from (Google, an ad campaign, WhatsApp link…) — saved with the enquiry */
+function leadSource() {
+  try {
+    const KEY = "selmex:source";
+    const saved = sessionStorage.getItem(KEY);
+    if (saved) return JSON.parse(saved) as Record<string, string>;
+    const q = new URLSearchParams(window.location.search);
+    const src: Record<string, string> = {};
+    for (const k of ["utm_source", "utm_medium", "utm_campaign", "gclid"]) {
+      const v = q.get(k);
+      if (v) src[k] = v.slice(0, 120);
+    }
+    if (document.referrer && !document.referrer.startsWith(window.location.origin)) src.referrer = document.referrer.slice(0, 300);
+    sessionStorage.setItem(KEY, JSON.stringify(src));
+    return src;
+  } catch {
+    return {};
+  }
+}
+
+export default function QuoteForm({ industry: initialIndustry = "", product: initialProduct = "" }: { industry?: string; product?: string }) {
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
+  const [error, setError] = useState("");
+  const [industry, setIndustry] = useState(initialIndustry);
+  const [product, setProduct] = useState(initialProduct || NOT_SURE);
+
+  // remember the landing page's source as early as possible
+  useEffect(() => {
+    leadSource();
+  }, []);
+
+  // "Request a quote" buttons on Industries / product cards pre-select their sector or product
+  useEffect(() => {
+    const onIndustry = (e: Event) => {
+      setIndustry((e as CustomEvent<string>).detail);
+      setState("idle");
+    };
+    const onProduct = (e: Event) => {
+      setProduct((e as CustomEvent<string>).detail);
+      setState("idle");
+    };
+    window.addEventListener("selmex:industry", onIndustry);
+    window.addEventListener("selmex:product", onProduct);
+    return () => {
+      window.removeEventListener("selmex:industry", onIndustry);
+      window.removeEventListener("selmex:product", onProduct);
+    };
+  }, []);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
+    setError("");
     setState("sending");
-    // TODO: connect to email / CRM (e.g. Resend, Formspree, or a CRM webhook).
-    // const data = Object.fromEntries(new FormData(e.currentTarget));
-    await new Promise((r) => setTimeout(r, 900));
-    setState("done");
+    try {
+      const data = { ...Object.fromEntries(new FormData(form)), page: window.location.pathname, source: leadSource() };
+      const res = await fetch("/api/enquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out.error || "Could not send your enquiry.");
+      track("enquiry_submitted", { product, page: data.page });
+      form.reset();
+      setIndustry(initialIndustry);
+      setProduct(initialProduct || NOT_SURE);
+      setState("done");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not send your enquiry.");
+      setState("idle");
+    }
   }
 
   const field =
@@ -68,9 +135,25 @@ export default function QuoteForm() {
             </div>
             <div>
               <label className={label}>Product</label>
-              <select name="product" className={field} defaultValue={categories[0].title}>
-                {categories.map((c) => (
-                  <option key={c.title}>{c.title}</option>
+              <select name="product" className={field} value={product} onChange={(e) => setProduct(e.target.value)}>
+                <option>{NOT_SURE}</option>
+                {productCategories.map((c) => (
+                  <optgroup key={c} label={c}>
+                    {products
+                      .filter((p) => p.category === c)
+                      .map((p) => (
+                        <option key={p.slug}>{p.name}</option>
+                      ))}
+                  </optgroup>
+                ))}
+              </select>
+            </div>
+            <div className="sm:col-span-2">
+              <label className={label}>Industry</label>
+              <select name="industry" className={field} value={industry} onChange={(e) => setIndustry(e.target.value)}>
+                <option value="">Select your industry</option>
+                {industries.map((s) => (
+                  <option key={s}>{s}</option>
                 ))}
               </select>
             </div>
@@ -86,14 +169,27 @@ export default function QuoteForm() {
               <label className={label}>Requirement details</label>
               <textarea name="message" rows={4} placeholder="Size, micron, printing or any special requirement" className={field} />
             </div>
+            {/* honeypot for spam bots — hidden from people and screen readers */}
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
             <div className="sm:col-span-2">
+              {error && (
+                <p role="alert" className="mb-4 rounded-md border border-red/30 bg-red-soft px-4 py-3 text-sm text-red-deep">
+                  {error}
+                </p>
+              )}
               <button
                 disabled={state === "sending"}
                 className="flex w-full items-center justify-center gap-2 rounded-md bg-red px-7 py-3.5 font-semibold text-white transition-colors hover:bg-red-deep disabled:opacity-70"
               >
                 {state === "sending" ? <Loader2 className="size-5 animate-spin" /> : "Submit enquiry"}
               </button>
-              <p className="mt-3 text-center text-xs text-muted">We typically respond within one business day.</p>
+              <p className="mt-3 text-center text-xs leading-relaxed text-muted">
+                We typically respond within one business day. By submitting, you agree to our{" "}
+                <Link href="/privacy" className="font-medium text-navy underline underline-offset-2 hover:text-red">
+                  Privacy Policy
+                </Link>
+                .
+              </p>
             </div>
           </motion.form>
         )}

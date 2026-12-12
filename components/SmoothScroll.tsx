@@ -6,7 +6,8 @@ import Lenis from "lenis";
 export default function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({ duration: 1.15, easing: (t) => 1 - Math.pow(1 - t, 4), smoothWheel: true });
+    // lerp-based: follows wheel/trackpad input closely and glides to a stop; touch keeps native momentum
+    const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.95, smoothWheel: true, syncTouch: false });
     let id = 0;
     const raf = (time: number) => {
       lenis.raf(time);
@@ -23,7 +24,7 @@ export default function SmoothScroll() {
       const el = document.querySelector(hash);
       if (el) {
         e.preventDefault();
-        lenis.scrollTo(el as HTMLElement, { offset: -80 });
+        lenis.scrollTo(el as HTMLElement, { offset: -80, duration: 1.3, easing: (t) => 1 - Math.pow(1 - t, 4) });
       }
     };
     document.addEventListener("click", onClick);

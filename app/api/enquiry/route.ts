@@ -1,0 +1,129 @@
+import { NextResponse } from "next/server";
+import { emailConfigured, sendEnquiryEmails, type Lead } from "@/lib/email";
+
+/**
+ * Quote enquiry:
+ *  1. saved to Supabase (table public.enquiries — see supabase/enquiries.sql), and
+ *  2. emailed to the sales team (+ optional thank-you to the customer) — see lib/email.ts.
+ * The enquiry succeeds if at least one of the two works, so no lead is lost.
+ * Keys stay on the server (.env.local / Vercel env). The anon key can only INSERT, never read.
+ */
+
+const LIMITS: Record<string, number> = {
+  name: 120,
+  company: 160,
+  email: 200,
+  phone: 40,
+  buyerType: 80,
+  product: 120,
+  industry: 80,
+  country: 120,
+  quantity: 120,
+  message: 3000,
+};
+
+// very small in-memory rate limit (per server instance): 5 enquiries / 10 min / IP
+const hits = new Map<string, number[]>();
+function limited(ip: string) {
+  const now = Date.now();
+  const list = (hits.get(ip) ?? []).filter((t) => now - t < 10 * 60 * 1000);
+  list.push(now);
+  hits.set(ip, list);
+  return list.length > 5;
+}
+
+/** Insert into Supabase. If the table is missing a newer column, fold that value into the message and retry. */
+async function save(row: Record<string, string | null>) {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_ANON_KEY;
+  if (!url || !key) return false;
+
+  const r = { ...row };
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const res = await fetch(`${url.replace(/\/$/, "")}/rest/v1/enquiries`, {
+      method: "POST",
+      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify(r),
+      cache: "no-store",
+    });
+    if (res.ok) return true;
+    const err = await res.text();
+    const col = err.match(/'(\w+)' column/)?.[1];
+    if (!col || !(col in r) || col === "message") {
+      console.error("[enquiry] Supabase insert failed", res.status, err);
+      return false;
+    }
+    const v = r[col];
+    delete r[col];
+    if (v) r.message = `[${col}: ${v}]${r.message ? "\n" + r.message : ""}`.slice(0, 3000);
+  }
+  return false;
+}
+
+export async function POST(req: Request) {
+  const dbReady = Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY);
+  if (!dbReady && !emailConfigured()) {
+    console.error("[enquiry] neither Supabase nor email (Resend) is configured in .env.local");
+    return NextResponse.json({ error: "Enquiry service is not configured yet." }, { status: 503 });
+  }
+
+  let body: Record<string, unknown>;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  }
+
+  // honeypot: real visitors never fill this hidden field
+  if (typeof body.website === "string" && body.website.trim() !== "") {
+    return NextResponse.json({ ok: true });
+  }
+
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  if (limited(ip)) {
+    return NextResponse.json({ error: "Too many enquiries. Please try again in a few minutes." }, { status: 429 });
+  }
+
+  const clean: Record<string, string> = {};
+  for (const [k, max] of Object.entries(LIMITS)) {
+    const v = typeof body[k] === "string" ? (body[k] as string).trim() : "";
+    clean[k] = v.slice(0, max);
+  }
+  if (!clean.name || !clean.phone || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean.email)) {
+    return NextResponse.json({ error: "Please fill in your name, a valid email and phone number." }, { status: 400 });
+  }
+
+  // lead source: only short string values from a plain object
+  let leadSource: string | null = null;
+  if (body.source && typeof body.source === "object" && !Array.isArray(body.source)) {
+    const src = Object.fromEntries(
+      Object.entries(body.source as Record<string, unknown>)
+        .filter(([k, v]) => /^[a-z_]{1,20}$/.test(k) && typeof v === "string")
+        .slice(0, 6)
+        .map(([k, v]) => [k, (v as string).slice(0, 300)]),
+    );
+    if (Object.keys(src).length) leadSource = JSON.stringify(src).slice(0, 600);
+  }
+
+  const row: Lead & Record<string, string | null> = {
+    name: clean.name,
+    company: clean.company || null,
+    email: clean.email,
+    phone: clean.phone,
+    buyer_type: clean.buyerType || null,
+    product: clean.product || null,
+    industry: clean.industry || null,
+    country: clean.country || null,
+    quantity: clean.quantity || null,
+    message: clean.message || null,
+    source_page: typeof body.page === "string" ? body.page.slice(0, 300) : null,
+    lead_source: leadSource,
+  };
+
+  const [saved, emailed] = await Promise.all([save(row), sendEnquiryEmails(row)]);
+
+  if (!saved && !emailed) {
+    return NextResponse.json({ error: "Could not send your enquiry. Please try again or call us." }, { status: 502 });
+  }
+  return NextResponse.json({ ok: true });
+}

@@ -1,22 +1,28 @@
 /**
- * TEMPORARY stock photos (Unsplash, free licence) used until Selmex's own
- * product & factory photos are supplied. Replace each with a local file in
- * /public/images, e.g.  hero: "/images/hero.jpg"
+ * Product photos come from the Selmex brochure (public/images/products).
+ * hero / facility / factory / printed / port are still TEMPORARY stock photos
+ * (Unsplash, free licence) — replace with local files in /public/images when available.
  */
+import { products } from "@/lib/content";
+
 const u = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1600&q=80`;
+
+export const plantCredit = {
+  text: "Photo: Acheolg / Wikimedia Commons, CC BY-SA 4.0 (cropped)",
+  href: "https://commons.wikimedia.org/wiki/File:Dual_Shaft_Slitting_machine.jpg",
+};
+
+export const productImage = (slug: string) => `/images/products/${slug}.webp`;
 
 export const img = {
   hero: u("1553413077-190dd305871c"), // warehouse aisle
   facility: u("1769355104335-acef3aa4c9b6"), // packaging supplies
   factory: u("1717386255773-1e3037c81788"), // production line
+  // automatic slitter-rewinder slitting kraft tape jumbo rolls (cropped).
+  // Photo: Acheolg, CC BY-SA 4.0, via Wikimedia Commons — credit is shown on the image (see plantCredit)
+  plant: "/images/plant-slitter.webp",
   printed: u("1617909517054-64d4958be1c9"), // printed tape on carton
   port: u("1578575437130-527eed3abbec"), // container port
-  products: {
-    "brown-bopp-tape": u("1577705998148-6da4f3963bc8"),
-    "transparent-bopp-tape": u("1760376208573-49ee415fc66c"),
-    "printed-bopp-tape": u("1789309917168-9f55a7552a66"),
-    "double-sided-tape": u("1580567379258-3795e5c3cfef"),
-    "masking-tape": u("1511285547760-79b561563b35"),
-    "coloured-bopp-tape": u("1766040923580-16ad32fae8b4"),
-  } as Record<string, string>,
+  range: "/images/products/selmex-range.webp", // real Selmex product range (brochure)
+  products: Object.fromEntries(products.map((p) => [p.slug, productImage(p.slug)])) as Record<string, string>,
 };

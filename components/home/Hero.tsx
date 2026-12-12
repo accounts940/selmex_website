@@ -208,7 +208,7 @@ export default function Hero() {
               }`}
             >
               <div className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-                <Counter value={s.value} />
+                <Counter value={s.value} plain={"plain" in s && s.plain} />
                 <span className="text-red">{s.suffix}</span>
               </div>
               <div className="mt-1 text-sm text-white/65">{s.label}</div>

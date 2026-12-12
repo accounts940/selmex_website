@@ -1,5 +1,5 @@
 import { Mail, MapPin, Phone } from "lucide-react";
-import { company } from "@/lib/content";
+import { company, telHref } from "@/lib/content";
 import Reveal, { Eyebrow, H2 } from "@/components/Reveal";
 import QuoteForm from "@/components/QuoteForm";
 
@@ -9,9 +9,9 @@ const reasons = [
   ["Dependable dispatch", "Planned production for repeat orders."],
 ];
 
-export default function Quote() {
+export default function Quote({ industry, product }: { industry?: string; product?: string } = {}) {
   return (
-    <section id="quote" className="mx-auto grid max-w-7xl gap-14 px-5 py-24 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20 lg:py-28">
+    <section id="quote" className="scroll-mt-20 mx-auto grid max-w-7xl gap-14 px-5 py-24 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20 lg:py-28">
       <div>
         <Reveal>
           <Eyebrow>Request a quote</Eyebrow>
@@ -38,20 +38,26 @@ export default function Quote() {
               <div>
                 <div className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">{o.label}</div>
                 <div className="mt-1 font-medium text-ink">{o.address}</div>
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+                  <Phone className="size-4 text-red" />
+                  {o.phones.map((p) => (
+                    <a key={p} href={telHref(p)} className="hover:text-red">{p}</a>
+                  ))}
+                </div>
+                <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+                  <Mail className="size-4 text-red" />
+                  {o.emails.map((e) => (
+                    <a key={e} href={`mailto:${e}`} className="hover:text-red">{e}</a>
+                  ))}
+                </div>
               </div>
             </div>
           ))}
-          <a href={`tel:${company.phone.replace(/\s/g, "")}`} className="flex items-center gap-4 font-medium text-ink hover:text-red">
-            <Phone className="size-5 text-red" /> {company.phone}
-          </a>
-          <a href={`mailto:${company.email}`} className="flex items-center gap-4 font-medium text-ink hover:text-red">
-            <Mail className="size-5 text-red" /> {company.email}
-          </a>
         </Reveal>
       </div>
 
       <Reveal delay={0.1}>
-        <QuoteForm />
+        <QuoteForm industry={industry} product={product} />
       </Reveal>
     </section>
   );

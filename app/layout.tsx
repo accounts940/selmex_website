@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Inter_Tight } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
@@ -6,40 +6,120 @@ import Header from "@/components/Header";
 import ScrollProgress from "@/components/ScrollProgress";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import SiteAnalytics from "@/components/SiteAnalytics";
+import JsonLd from "@/components/JsonLd";
+import { company, siteUrl } from "@/lib/content";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const interTight = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tight", display: "swap" });
 
+const description =
+  "Selmex Industries Pvt. Ltd. — manufacturer of BOPP & kraft packaging tapes, construction and HVAC tapes, double-sided and electrical tapes, sealants, PU foam and packaging films in Bahadurgarh (Delhi NCR), India. Bulk, custom-printed and export orders since 1967.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
-    default: "Selmex Industries | BOPP Tape & Packaging Solutions Manufacturer, India",
+    default: "Selmex Industries | Packaging & Industrial Tape Manufacturer, India",
     template: "%s | Selmex Industries",
   },
-  description:
-    "Selmex Industries Pvt. Ltd. manufactures BOPP packaging tapes, custom printed tapes, special tapes and industrial packaging solutions in Bahadurgarh, Haryana. Supplying businesses, traders and exporters across India and worldwide.",
+  description,
+  applicationName: "Selmex Industries",
   keywords: [
     "BOPP tape manufacturer",
-    "packaging tape India",
+    "packaging tape manufacturer India",
     "printed BOPP tape",
-    "special tapes",
+    "kraft paper tape",
+    "masking tape manufacturer",
+    "acrylic foam tape",
+    "aluminium foil tape",
+    "double sided tape",
     "industrial adhesive tape",
+    "tape manufacturer Delhi",
+    "tape manufacturer Bahadurgarh",
     "Selmex",
-    "Delhi",
-    "Bahadurgarh",
   ],
-  icons: { icon: "/selmex-logo.png" },
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: "Selmex Industries",
+    locale: "en_IN",
+    url: "/",
+    title: "Selmex Industries | Packaging & Bonding Solutions",
+    description,
+  },
+  twitter: { card: "summary_large_image", title: "Selmex Industries | Packaging & Bonding Solutions", description },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
+  formatDetection: { telephone: false },
+  icons: { icon: "/selmex-logo.png", apple: "/selmex-logo.png" },
+  // paste the code from Google Search Console → Settings → Ownership verification (HTML tag)
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+    : undefined,
 };
+
+export const viewport: Viewport = { themeColor: "#2e3192" };
+
+const orgSchema = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": `${siteUrl}/#organization`,
+    name: "Selmex Industries Pvt. Ltd.",
+    legalName: company.name,
+    url: siteUrl,
+    logo: `${siteUrl}/selmex-logo.png`,
+    foundingDate: String(company.established),
+    slogan: company.tagline,
+    email: company.email,
+    telephone: company.phone,
+    contactPoint: [
+      {
+        "@type": "ContactPoint",
+        contactType: "sales",
+        telephone: company.phone,
+        email: company.email,
+        areaServed: ["IN", "Worldwide"],
+        availableLanguage: ["en", "hi"],
+      },
+    ],
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "T-2312, Faiz Road, Karol Bagh",
+      addressLocality: "New Delhi",
+      postalCode: "110005",
+      addressRegion: "Delhi",
+      addressCountry: "IN",
+    },
+    location: company.offices.map((o) => ({
+      "@type": "Place",
+      name: `Selmex ${o.label} — ${o.city}`,
+      address: o.address,
+      geo: { "@type": "GeoCoordinates", latitude: o.geo.lat, longitude: o.geo.lng },
+      hasMap: o.mapLink,
+    })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${siteUrl}/#website`,
+    name: "Selmex Industries",
+    url: siteUrl,
+    publisher: { "@id": `${siteUrl}/#organization` },
+  },
+];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${interTight.variable}`}>
       <body>
+        <JsonLd data={orgSchema} />
         <SmoothScroll />
         <ScrollProgress />
         <Header />
         <main>{children}</main>
         <Footer />
         <WhatsAppButton />
+        <SiteAnalytics />
       </body>
     </html>
   );
