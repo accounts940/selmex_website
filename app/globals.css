@@ -77,6 +77,41 @@ html.lenis, html.lenis body { height: auto; }
   backdrop-filter: blur(18px) saturate(160%);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
 }
+/* frosted glass for the light studio product cards */
+.glass-cream {
+  position: relative;
+  background: linear-gradient(140deg, rgba(255,255,255,.62) 0%, rgba(255,255,255,.28) 55%, rgba(236,238,251,.36) 100%);
+  border: 1px solid rgba(255,255,255,.85);
+  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,1),
+    inset 0 -1px 0 rgba(46,49,146,.08),
+    0 1px 2px rgba(25,28,104,.06),
+    0 24px 48px -26px rgba(25,28,104,.35);
+}
+/* glossy top sheen */
+.glass-cream::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 42%);
+  pointer-events: none;
+}
+.glass-cream > * { position: relative; }
+/* tinted navy glass for labels over photos */
+.glass-navy {
+  background: linear-gradient(135deg, rgba(46,49,146,.62), rgba(16,18,74,.5));
+  border: 1px solid rgba(255,255,255,.22);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 24px 48px -24px rgba(8,10,50,.55);
+}
+
+/* crisp, native-feeling taps */
+html { -webkit-tap-highlight-color: transparent; }
+a, button { touch-action: manipulation; }
 
 @keyframes drift {
   0%, 100% { transform: translate3d(0,0,0); }

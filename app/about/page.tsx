@@ -6,7 +6,12 @@ import Reveal from "@/components/Reveal";
 import Quote from "@/components/home/Quote";
 import { img } from "@/lib/images";
 
-export const metadata: Metadata = { title: "About Us" };
+export const metadata: Metadata = {
+  title: "About Us — Tape Manufacturer Since 1967",
+  description:
+    "Selmex Industries Pvt. Ltd. — manufacturer of packaging tapes, construction & HVAC tapes, sealants and packaging films since 1967, with a plant in Bahadurgarh, Haryana.",
+  alternates: { canonical: "/about" },
+};
 
 export default function AboutPage() {
   return (

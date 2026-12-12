@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import Reveal, { Eyebrow, H2, RevealImage } from "@/components/Reveal";
-import { img } from "@/lib/images";
+import { img, plantCredit } from "@/lib/images";
 
 const points = [
   "In-house coating, printing and slitting",
@@ -17,9 +17,20 @@ export default function Intro() {
       <div className="relative">
         <div className="absolute -left-6 -top-6 size-40 rounded-2xl bg-gradient-to-br from-red/15 to-blue/15" />
         <RevealImage className="aspect-[4/3] rounded-2xl">
-          <Image src={img.facility} alt="Packaging materials ready for dispatch" fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
+          <Image src={img.plant} alt="Automatic slitter-rewinder slitting kraft tape jumbo rolls" fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
+          {/* soft brand-tinted grade so the photo sits with the site palette */}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-navy-ink/35 via-transparent to-transparent" />
         </RevealImage>
-        <Reveal delay={0.4} className="absolute -bottom-6 right-6 rounded-xl bg-gradient-to-br from-navy to-navy-deep px-6 py-5 text-white shadow-[0_20px_40px_-15px_rgba(25,28,104,0.7)] sm:right-10">
+        {/* licence credit required by CC BY-SA */}
+        <a
+          href={plantCredit.href}
+          target="_blank"
+          rel="noopener noreferrer license"
+          className="absolute left-3 top-3 z-10 rounded bg-black/35 px-2 py-0.5 text-[0.6rem] text-white/80 backdrop-blur-sm hover:text-white"
+        >
+          {plantCredit.text}
+        </a>
+        <Reveal delay={0.4} className="glass-navy absolute -bottom-6 right-6 rounded-xl px-6 py-5 text-white sm:right-10">
           <div className="text-xs uppercase tracking-[0.16em] text-white/60">Manufacturing plant</div>
           <div className="mt-1 font-display text-lg font-semibold">Bahadurgarh, Haryana</div>
         </Reveal>
@@ -30,9 +41,9 @@ export default function Intro() {
         <H2>A manufacturing partner businesses can depend on.</H2>
         <Reveal>
         <p className="mt-6 text-lg leading-relaxed text-muted">
-          From our corporate office in Karol Bagh, New Delhi and production facility in Bahadurgarh, Selmex Industries
-          supplies packaging tapes and solutions to manufacturers, distributors, traders and international buyers —
-          with the consistency that high-volume packing lines require.
+          Established in 1967, with our registered office in Karol Bagh, New Delhi and works in Bahadurgarh, Haryana,
+          Selmex Industries manufactures packaging materials and adhesive tapes for manufacturers, distributors, traders
+          and international buyers. We are also an importer of silicone sealants under the Hacker and Glass Seal names.
         </p>
         <ul className="mt-8 grid gap-3 sm:grid-cols-2">
           {points.map((p) => (

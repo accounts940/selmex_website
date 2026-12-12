@@ -1,0 +1,17 @@
+node_modules
+.next
+out
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets — never upload (the example file is safe and is uploaded)
+.env*
+!.env.local.example
+
+# large source material kept only on this computer
+products image/
+product-renders-preview/
+SIPL Broucher.pdf
+
+# local editor / assistant settings
+.claude/

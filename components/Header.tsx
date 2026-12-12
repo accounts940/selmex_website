@@ -51,16 +51,35 @@ export default function Header() {
             : "border-white/40 bg-white/85"
         }`}
       >
-        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 sm:px-8">
-          <Link href="/" aria-label="Selmex Industries home" className="flex items-center gap-3">
-            <Image src="/selmex-logo.png" alt="Selmex" width={1266} height={482} priority className="h-10 w-auto" />
-            <span className="hidden border-l border-line pl-3 leading-tight lg:block">
-              <span className="block font-display text-sm font-semibold text-navy">Selmex Industries</span>
-              <span className="block text-[0.68rem] text-muted">Private Limited</span>
+        <div
+          className={`mx-auto flex max-w-7xl items-center justify-between px-5 transition-[height] duration-500 sm:px-8 ${
+            scrolled ? "h-[72px]" : "h-[72px] sm:h-[88px]"
+          }`}
+        >
+          <Link href="/" aria-label="Selmex Industries home" className="group flex items-center gap-3.5">
+            <Image
+              src="/selmex-logo.png"
+              alt="Selmex"
+              width={1266}
+              height={482}
+              priority
+              className={`w-auto transition-[height] duration-500 ${scrolled ? "h-11" : "h-11 sm:h-14"}`}
+            />
+            <span className="hidden border-l-2 border-red/70 pl-3.5 leading-none sm:block md:hidden lg:block">
+              <span
+                className={`block whitespace-nowrap font-display font-bold tracking-[-0.01em] text-navy transition-[font-size] duration-500 ${
+                  scrolled ? "text-base xl:text-lg" : "text-lg xl:text-xl"
+                }`}
+              >
+                Selmex Industries Pvt. Ltd.
+              </span>
+              <span className="mt-1.5 block whitespace-nowrap text-[0.62rem] font-semibold uppercase tracking-[0.1em] text-red xl:text-[0.7rem] xl:tracking-[0.14em]">
+                {company.tagline}
+              </span>
             </span>
           </Link>
 
-          <nav className="hidden h-full items-center gap-8 md:flex">
+          <nav className="hidden h-full items-center gap-6 md:flex xl:gap-8">
             {nav.map((item) => {
               const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
               return (

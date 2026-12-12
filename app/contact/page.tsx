@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import PageHero from "@/components/PageHero";
 import Quote from "@/components/home/Quote";
+import ContactMaps from "@/components/ContactMaps";
 import { img } from "@/lib/images";
 
-export const metadata: Metadata = { title: "Contact" };
+export const metadata: Metadata = {
+  title: "Contact Us — Karol Bagh Office & Bahadurgarh Plant",
+  description:
+    "Contact Selmex Industries for bulk tape, sealant and packaging quotes. Corporate office in Karol Bagh, New Delhi; manufacturing plant in Bahadurgarh, Haryana. Call, WhatsApp or send an enquiry.",
+  alternates: { canonical: "/contact" },
+};
 
-// TODO: add Google Maps embeds for Karol Bagh office and Bahadurgarh plant
 export default function ContactPage() {
   return (
     <>
@@ -15,6 +20,7 @@ export default function ContactPage() {
         text="Reach our corporate office in Karol Bagh, New Delhi or our manufacturing plant in Bahadurgarh, Haryana. Domestic and international enquiries welcome."
         image={img.port}
       />
+      <ContactMaps />
       <Quote />
     </>
   );

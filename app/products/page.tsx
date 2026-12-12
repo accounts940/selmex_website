@@ -4,22 +4,27 @@ import FeaturedProducts from "@/components/home/FeaturedProducts";
 import Categories from "@/components/home/Categories";
 import CustomPrint from "@/components/home/CustomPrint";
 import Quote from "@/components/home/Quote";
+import { products } from "@/lib/content";
 import { img } from "@/lib/images";
 
-export const metadata: Metadata = { title: "Products" };
+export const metadata: Metadata = {
+  title: "Products — Packaging, Construction & HVAC Tapes, Sealants, Films",
+  description:
+    "Full Selmex range: BOPP, kraft, cross filament, masking, acrylic foam (XHB), aluminium foil, double-sided and PVC tapes, silicone sealant, PU foam, stretch film, bubble film and more. Bulk and custom orders.",
+  alternates: { canonical: "/products" },
+};
 
-// TODO: build full catalogue (per-category pages with real photos & specs) once images arrive
 export default function ProductsPage() {
   return (
     <>
       <PageHero
         eyebrow="Products"
-        title="Tapes and packaging for every application."
-        text="BOPP packaging tapes, custom printed tapes, special tapes, industrial adhesives and packaging consumables — in standard and custom specifications."
-        image={img.products["coloured-bopp-tape"]}
+        title="Tapes, sealants and packaging for every application."
+        text="Packaging, construction, HVAC, double-sided and electrical tapes, sealants and adhesives, films and foams — in standard and custom specifications."
+        image={img.range}
       />
+      <FeaturedProducts items={products} eyebrow="Product catalogue" title="The complete Selmex range." dense industryFilter />
       <Categories />
-      <FeaturedProducts />
       <CustomPrint />
       <Quote />
     </>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Mail, MapPin, Phone } from "lucide-react";
-import { company, nav, categories } from "@/lib/content";
+import { FileDown, Mail, MapPin, Phone } from "lucide-react";
+import { company, nav, featuredProducts, telHref, catalogueUrl } from "@/lib/content";
 
 export default function Footer() {
   return (
@@ -16,6 +16,14 @@ export default function Footer() {
               {company.name} — manufacturer of BOPP packaging tapes, special tapes and packaging solutions for
               industry, trade and export.
             </p>
+            <a
+              href={catalogueUrl}
+              download
+              className="mt-6 inline-flex items-center gap-2 rounded-md border border-white/20 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:border-white/40 hover:bg-white/10"
+            >
+              <FileDown className="size-4 text-red" />
+              Download catalogue (PDF)
+            </a>
           </div>
 
           <FooterCol title="Company">
@@ -27,11 +35,14 @@ export default function Footer() {
           </FooterCol>
 
           <FooterCol title="Products">
-            {categories.map((c) => (
-              <li key={c.title}>
-                <Link href="/products" className="transition-colors hover:text-white">{c.title}</Link>
+            {featuredProducts.slice(0, 6).map((p) => (
+              <li key={p.slug}>
+                <Link href={`/products/${p.slug}`} className="transition-colors hover:text-white">{p.name}</Link>
               </li>
             ))}
+            <li>
+              <Link href="/products" className="font-semibold text-white transition-colors hover:text-red">All products →</Link>
+            </li>
           </FooterCol>
 
           <div>
@@ -43,22 +54,32 @@ export default function Footer() {
                   <div>
                     <div className="font-medium text-white">{o.label}</div>
                     <div className="text-white/60">{o.address}</div>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-white/75">
+                      <Phone className="size-3.5 text-red" />
+                      {o.phones.map((p) => (
+                        <a key={p} href={telHref(p)} className="hover:text-white">{p}</a>
+                      ))}
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-white/75">
+                      <Mail className="size-3.5 text-red" />
+                      {o.emails.map((e) => (
+                        <a key={e} href={`mailto:${e}`} className="hover:text-white">{e}</a>
+                      ))}
+                    </div>
                   </div>
                 </div>
               ))}
-              <a href={`tel:${company.phone.replace(/\s/g, "")}`} className="flex items-center gap-3 text-white/75 hover:text-white">
-                <Phone className="size-4 text-red" /> {company.phone}
-              </a>
-              <a href={`mailto:${company.email}`} className="flex items-center gap-3 text-white/75 hover:text-white">
-                <Mail className="size-4 text-red" /> {company.email}
-              </a>
             </div>
           </div>
         </div>
 
         <div className="mt-14 flex flex-col justify-between gap-3 border-t border-white/10 pt-6 text-xs text-white/40 sm:flex-row">
           <p>© {new Date().getFullYear()} {company.name}. All rights reserved.</p>
-          <p>Manufactured in Bahadurgarh, Haryana, India</p>
+          <div className="flex flex-wrap gap-x-6 gap-y-2">
+            <Link href="/privacy" className="hover:text-white">Privacy Policy</Link>
+            <Link href="/catalogue" className="hover:text-white">Online catalogue</Link>
+            <span>Manufactured in Bahadurgarh, Haryana, India</span>
+          </div>
         </div>
       </div>
     </footer>
