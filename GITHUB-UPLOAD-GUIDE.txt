@@ -1,0 +1,47 @@
+SELMEX WEBSITE - WHAT TO UPLOAD TO GITHUB
+==========================================
+
+UPLOAD THESE (they make the website):
+  app\                 the pages (Home, About, Products, Contact ...)
+  components\          the parts of each page (header, footer, product cards ...)
+  lib\                 product list, company details, text content
+  public\              images, logo and the catalogue PDF
+  scripts\             tool that rebuilds the catalogue PDF
+  supabase\            database setup for the enquiry form
+  package.json         list of packages the site needs
+  package-lock.json    exact package versions
+  next.config.mjs      website settings
+  tsconfig.json        code settings
+  postcss.config.mjs   style settings
+  .gitignore           tells Git what to skip
+  .env.local.example   names of the secret settings (no real keys inside)
+
+NEVER UPLOAD THESE:
+  .env.local           your real Supabase / email keys  (SECRET)
+  node_modules\        installed packages - rebuilt automatically
+  .next\               temporary build files - rebuilt automatically
+  .claude\             assistant settings for this computer
+  not important\       source photos, brochure, old previews (kept only here)
+
+TIP: on GitHub, open the matching folder first, then drag the files in,
+so each file lands in the same folder it has on this computer.
+
+
+LATEST CHANGES - FILES TO UPLOAD
+--------------------------------
+(15 Dec 2026) Product showcase, products page background, new acrylic photo,
+top bar removed, soft page fade:
+  app\template.tsx
+  app\page.tsx
+  app\products\page.tsx
+  components\Header.tsx
+  components\PageHero.tsx
+  components\SmoothScroll.tsx
+  components\home\ProductShowcase.tsx
+  lib\images.ts
+  public\selmex-catalogue.pdf
+  public\images\products-collage.webp
+  public\images\products\acrylic-foam-tape.webp
+  public\images\og\acrylic-foam-tape.jpg
+  public\images\og\fade\acrylic-foam-tape.jpg
+  Delete on GitHub if it is there: components\PageTransition.tsx
