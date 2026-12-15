@@ -5,7 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Mail, Menu, Phone, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { company, nav } from "@/lib/content";
 
 export default function Header() {
@@ -24,25 +24,6 @@ export default function Header() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
-      {/* utility bar */}
-      <div
-        className={`overflow-hidden bg-gradient-to-r from-navy-ink via-navy-deep to-navy text-white/80 transition-[max-height] duration-300 ${
-          scrolled ? "max-h-0" : "max-h-10"
-        }`}
-      >
-        <div className="mx-auto flex h-10 max-w-7xl items-center justify-between px-5 text-xs sm:px-8">
-          <span className="hidden sm:block">Corporate Office: Karol Bagh, New Delhi &nbsp;·&nbsp; Plant: Bahadurgarh, Haryana</span>
-          <div className="flex items-center gap-6">
-            <a href={`tel:${company.phone.replace(/\s/g, "")}`} className="flex items-center gap-2 hover:text-white">
-              <Phone className="size-3.5" /> {company.phone}
-            </a>
-            <a href={`mailto:${company.email}`} className="flex items-center gap-2 hover:text-white">
-              <Mail className="size-3.5" /> {company.email}
-            </a>
-          </div>
-        </div>
-      </div>
-
       {/* main bar */}
       <div
         className={`border-b backdrop-blur-xl backdrop-saturate-150 transition-all duration-500 ${
