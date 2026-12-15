@@ -7,7 +7,7 @@ export default function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     // lerp-based: follows wheel/trackpad input closely and glides to a stop; touch keeps native momentum
-    const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.95, smoothWheel: true, syncTouch: false });
+    const lenis = new Lenis({ lerp: 0.072, wheelMultiplier: 1, smoothWheel: true, syncTouch: false });
     let id = 0;
     const raf = (time: number) => {
       lenis.raf(time);

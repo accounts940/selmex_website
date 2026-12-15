@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import Reveal from "./Reveal";
+import ParallaxLayer from "./ParallaxLayer";
 
 export default function PageHero({
   eyebrow,
@@ -19,7 +20,9 @@ export default function PageHero({
 }) {
   return (
     <section className="relative isolate overflow-hidden bg-navy-deep pb-20 pt-44 text-white sm:pt-48">
-      <Image src={image} alt="" fill priority sizes="100vw" className={`-z-20 object-cover ${soft ? "object-right" : ""}`} />
+      <ParallaxLayer className="-z-20">
+        <Image src={image} alt="" fill priority sizes="100vw" className={`object-cover ${soft ? "object-right" : ""}`} />
+      </ParallaxLayer>
       <div
         className={`absolute inset-0 -z-10 ${
           soft

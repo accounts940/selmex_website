@@ -45,3 +45,17 @@ top bar removed, soft page fade:
   public\images\og\acrylic-foam-tape.jpg
   public\images\og\fade\acrylic-foam-tape.jpg
   Delete on GitHub if it is there: components\PageTransition.tsx
+
+(15 Dec 2026, update 2) Legal pages, consent box on form, smoother scroll:
+  app\favicon.ico                  (new)
+  app\terms\page.tsx               (new folder "terms" inside app)
+  app\privacy\page.tsx
+  app\sitemap.ts
+  app\api\enquiry\route.ts
+  components\ParallaxLayer.tsx     (new)
+  components\PageHero.tsx
+  components\Reveal.tsx
+  components\SmoothScroll.tsx
+  components\QuoteForm.tsx
+  components\Footer.tsx
+  lib\content.ts
