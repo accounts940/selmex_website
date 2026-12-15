@@ -4,13 +4,13 @@ import Link from "next/link";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView } from "framer-motion";
-import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Play, Square } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { products } from "@/lib/content";
 import { img } from "@/lib/images";
 import { ease } from "@/components/Reveal";
 
 /** seconds each product stays in the spotlight */
-const SLIDE = 4.5;
+const SLIDE = 2.5;
 
 /** soft light colour behind each product, picked from the product itself */
 const accent: Record<string, string> = {
@@ -37,7 +37,7 @@ const accent: Record<string, string> = {
 
 /**
  * Auto-playing product spotlight: every product in the range takes its turn on the stage.
- * Pauses on hover, when off-screen or when the tab is hidden; arrows, thumbnails and swipe also work.
+ * Changes every SLIDE seconds while on screen; arrows, thumbnails and swipe also work.
  */
 export default function ProductShowcase() {
   const items = products;
@@ -47,9 +47,8 @@ export default function ProductShowcase() {
   const inView = useInView(ref, { amount: 0.35 });
   const [active, setActive] = useState(0);
   const [dir, setDir] = useState(1);
-  const [hover, setHover] = useState(false);
-  const [paused, setPaused] = useState(false);
-  const running = inView && !hover && !paused;
+  // keeps changing on its own; only waits while the section is off-screen
+  const running = inView;
 
   const go = useCallback(
     (i: number, d?: number) => {
@@ -84,8 +83,6 @@ export default function ProductShowcase() {
       ref={ref}
       aria-label="Featured products"
       aria-roledescription="carousel"
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
       className="relative overflow-hidden bg-surface py-20 lg:py-28"
     >
       {/* colour wash that follows the active product */}
@@ -182,13 +179,6 @@ export default function ProductShowcase() {
               className="grid size-11 shrink-0 place-items-center rounded-full border border-navy/15 bg-white text-navy shadow-sm transition-colors hover:border-red hover:bg-red hover:text-white"
             >
               <ChevronRight className="size-5" />
-            </button>
-            <button
-              onClick={() => setPaused((v) => !v)}
-              aria-label={paused ? "Play slideshow" : "Stop slideshow"}
-              className="grid size-11 shrink-0 place-items-center rounded-full border border-navy/15 bg-white text-navy shadow-sm transition-colors hover:border-red hover:bg-red hover:text-white"
-            >
-              {paused ? <Play className="size-4 translate-x-[1px] fill-current" /> : <Square className="size-3.5 fill-current" />}
             </button>
           </div>
 
