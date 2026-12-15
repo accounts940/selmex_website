@@ -79,6 +79,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true });
   }
 
+  // DPDP Act 2023: an enquiry is accepted only with the visitor's explicit consent (form checkbox)
+  if (body.consent !== "on" && body.consent !== true) {
+    return NextResponse.json({ error: "Please tick the consent box so we can reply to your enquiry." }, { status: 400 });
+  }
+
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
   if (limited(ip)) {
     return NextResponse.json({ error: "Too many enquiries. Please try again in a few minutes." }, { status: 429 });

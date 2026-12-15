@@ -7,7 +7,7 @@ export default function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     // lerp-based: follows wheel/trackpad input closely and glides to a stop; touch keeps native momentum
-    const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.95, smoothWheel: true, syncTouch: false });
+    const lenis = new Lenis({ lerp: 0.072, wheelMultiplier: 1, smoothWheel: true, syncTouch: false });
     let id = 0;
     const raf = (time: number) => {
       lenis.raf(time);
@@ -28,9 +28,17 @@ export default function SmoothScroll() {
       }
     };
     document.addEventListener("click", onClick);
+
+    // programmatic smooth scroll (e.g. product showcase thumbnails); preventDefault tells the caller it was handled
+    const onScrollTo = (e: Event) => {
+      e.preventDefault();
+      lenis.scrollTo((e as CustomEvent<number>).detail, { duration: 1.1, easing: (t) => 1 - Math.pow(1 - t, 4) });
+    };
+    window.addEventListener("selmex:scrollto", onScrollTo);
     return () => {
       cancelAnimationFrame(id);
       document.removeEventListener("click", onClick);
+      window.removeEventListener("selmex:scrollto", onScrollTo);
       lenis.destroy();
     };
   }, []);

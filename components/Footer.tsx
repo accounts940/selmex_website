@@ -74,9 +74,20 @@ export default function Footer() {
         </div>
 
         <div className="mt-14 flex flex-col justify-between gap-3 border-t border-white/10 pt-6 text-xs text-white/40 sm:flex-row">
-          <p>© {new Date().getFullYear()} {company.name}. All rights reserved.</p>
+          <div className="space-y-1">
+            <p>© {new Date().getFullYear()} {company.name}. All rights reserved.</p>
+            <p>CIN: {company.cin}</p>
+            <p>
+              {company.gstin.map((g, i) => (
+                <span key={g.no}>
+                  {i > 0 && " · "}GSTIN ({g.state}): {g.no}
+                </span>
+              ))}
+            </p>
+          </div>
           <div className="flex flex-wrap gap-x-6 gap-y-2">
             <Link href="/privacy" className="hover:text-white">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-white">Terms of Use</Link>
             <Link href="/catalogue" className="hover:text-white">Online catalogue</Link>
             <span>Manufactured in Bahadurgarh, Haryana, India</span>
           </div>

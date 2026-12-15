@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
 };
 
-const UPDATED = "12 December 2026";
+const UPDATED = "15 December 2026";
 
 const sections: { h: string; body: React.ReactNode }[] = [
   {
@@ -40,8 +40,8 @@ const sections: { h: string; body: React.ReactNode }[] = [
           &ldquo;Download catalogue&rdquo;. These statistics are aggregated and do not identify you.
         </p>
         <p>
-          <strong>Cookies.</strong> The site works without advertising cookies. If we enable Google Analytics, it is loaded only after
-          you click &ldquo;Accept&rdquo; on the cookie notice, and you can decline. Your choice is stored in your browser.
+          <strong>Cookies.</strong> This website does not use advertising or tracking cookies, so no cookie banner is needed. If we
+          ever add such cookies, they will load only after you accept them on a cookie notice, and you will be able to decline.
         </p>
       </>
     ),
@@ -62,7 +62,7 @@ const sections: { h: string; body: React.ReactNode }[] = [
     h: "4. Legal basis and consent",
     body: (
       <p>
-        We process your data because you chose to contact us and gave your consent by submitting the enquiry form, and to take steps
+        We process your data because you chose to contact us and gave your consent by ticking the consent box on the enquiry form, and to take steps
         you request before entering into a contract with us. You may withdraw consent at any time by writing to us (see section 9);
         this does not affect processing that already took place.
       </p>
@@ -128,7 +128,16 @@ const sections: { h: string; body: React.ReactNode }[] = [
     ),
   },
   {
-    h: "10. Changes to this policy",
+    h: "10. Children",
+    body: (
+      <p>
+        This website is meant for businesses and adults. We do not knowingly collect personal data from anyone under 18. If you believe a
+        child has sent us their details, contact us and we will delete them.
+      </p>
+    ),
+  },
+  {
+    h: "11. Changes to this policy",
     body: <p>We may update this policy from time to time. The latest version is always on this page, with the date it was last updated.</p>,
   },
 ];

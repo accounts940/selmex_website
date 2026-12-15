@@ -21,7 +21,8 @@ export default function ProductsPage() {
         eyebrow="Products"
         title="Tapes, sealants and packaging for every application."
         text="Packaging, construction, HVAC, double-sided and electrical tapes, sealants and adhesives, films and foams — in standard and custom specifications."
-        image={img.range}
+        image={img.collage}
+        soft
       />
       <FeaturedProducts items={products} eyebrow="Product catalogue" title="The complete Selmex range." dense industryFilter />
       <Categories />

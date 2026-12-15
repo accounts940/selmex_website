@@ -177,6 +177,13 @@ export default function QuoteForm({ industry: initialIndustry = "", product: ini
                   {error}
                 </p>
               )}
+              <label className="mb-4 flex items-start gap-3 text-sm leading-relaxed text-ink/80">
+                <input type="checkbox" name="consent" required className="mt-1 size-4 shrink-0 accent-navy" />
+                <span>
+                  I agree that Selmex may use these details to reply to my enquiry, as described in the{" "}
+                  <Link href="/privacy" className="font-medium text-navy underline underline-offset-2 hover:text-red">Privacy Policy</Link>.
+                </span>
+              </label>
               <button
                 disabled={state === "sending"}
                 className="flex w-full items-center justify-center gap-2 rounded-md bg-red px-7 py-3.5 font-semibold text-white transition-colors hover:bg-red-deep disabled:opacity-70"
@@ -184,11 +191,7 @@ export default function QuoteForm({ industry: initialIndustry = "", product: ini
                 {state === "sending" ? <Loader2 className="size-5 animate-spin" /> : "Submit enquiry"}
               </button>
               <p className="mt-3 text-center text-xs leading-relaxed text-muted">
-                We typically respond within one business day. By submitting, you agree to our{" "}
-                <Link href="/privacy" className="font-medium text-navy underline underline-offset-2 hover:text-red">
-                  Privacy Policy
-                </Link>
-                .
+                We typically respond within one business day.
               </p>
             </div>
           </motion.form>
