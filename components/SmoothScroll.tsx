@@ -28,9 +28,17 @@ export default function SmoothScroll() {
       }
     };
     document.addEventListener("click", onClick);
+
+    // programmatic smooth scroll (e.g. product showcase thumbnails); preventDefault tells the caller it was handled
+    const onScrollTo = (e: Event) => {
+      e.preventDefault();
+      lenis.scrollTo((e as CustomEvent<number>).detail, { duration: 1.1, easing: (t) => 1 - Math.pow(1 - t, 4) });
+    };
+    window.addEventListener("selmex:scrollto", onScrollTo);
     return () => {
       cancelAnimationFrame(id);
       document.removeEventListener("click", onClick);
+      window.removeEventListener("selmex:scrollto", onScrollTo);
       lenis.destroy();
     };
   }, []);

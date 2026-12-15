@@ -24,5 +24,6 @@ export const img = {
   printed: u("1617909517054-64d4958be1c9"), // printed tape on carton
   port: u("1578575437130-527eed3abbec"), // container port
   range: "/images/products/selmex-range.webp", // real Selmex product range (brochure)
+  collage: "/images/products-collage.webp", // collage built from the studio product photos
   products: Object.fromEntries(products.map((p) => [p.slug, productImage(p.slug)])) as Record<string, string>,
 };
