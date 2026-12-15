@@ -13,3 +13,5 @@ not important/
 
 # local editor / assistant settings
 .claude/
+# folder of files waiting to be uploaded by hand
+UPLOAD TO GITHUB/
