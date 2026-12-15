@@ -15,8 +15,11 @@ export const company = {
   whatsapp: "918882576457", // +91 88825 76457 — digits only, with country code
   website: "www.foamtapes.in",
   // Companies Act 2013 s.12(3)(c): show CIN on official publications. Fill these in; they appear in the footer once set.
-  cin: "", // e.g. U12345DL1990PTC012345
-  gstin: "", // e.g. 06ABCDE1234F1Z5
+  cin: "U13946DL2023PTC411593",
+  gstin: [
+    { state: "Delhi", no: "07ABKCS4227R1ZM" },
+    { state: "Haryana", no: "06ABKCS4227R1ZO" },
+  ],
   offices: [
     {
       label: "Registered Office",

@@ -58,4 +58,4 @@ top bar removed, soft page fade:
   components\SmoothScroll.tsx
   components\QuoteForm.tsx
   components\Footer.tsx
-  lib\content.ts
+  lib\content.ts                   (also has CIN + GSTIN)
