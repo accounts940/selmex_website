@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView } from "framer-motion";
-import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Play, Square } from "lucide-react";
 import { products } from "@/lib/content";
 import { img } from "@/lib/images";
 import { ease } from "@/components/Reveal";
@@ -185,21 +185,11 @@ export default function ProductShowcase() {
             </button>
             <button
               onClick={() => setPaused((v) => !v)}
-              aria-label={paused ? "Play slideshow" : "Pause slideshow"}
-              className="grid size-11 shrink-0 place-items-center rounded-full text-navy/60 transition-colors hover:text-red"
+              aria-label={paused ? "Play slideshow" : "Stop slideshow"}
+              className="grid size-11 shrink-0 place-items-center rounded-full border border-navy/15 bg-white text-navy shadow-sm transition-colors hover:border-red hover:bg-red hover:text-white"
             >
-              {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
+              {paused ? <Play className="size-4 translate-x-[1px] fill-current" /> : <Square className="size-3.5 fill-current" />}
             </button>
-            {/* timer for the current slide */}
-            <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-navy/10">
-              <motion.div
-                key={`${p.slug}-${running}`}
-                className="h-full origin-left rounded-full bg-gradient-to-r from-red to-blue"
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: running ? 1 : 0 }}
-                transition={running ? { duration: SLIDE, ease: "linear" } : { duration: 0.3 }}
-              />
-            </div>
           </div>
 
           {/* thumbnail strip — every product */}
