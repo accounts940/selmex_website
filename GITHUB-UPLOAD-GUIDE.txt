@@ -86,3 +86,6 @@ top bar removed, soft page fade:
   app\manifest.ts
   public\selmex-catalogue.pdf
   Delete on GitHub (main folder): acrylic-foam-tape.webp, next-env.d.ts, tsconfig.tsbuildinfo
+
+(16 Dec 2026) GitHub is now connected on this computer. Claude can upload changes
+directly ("git push"), so manual uploads are no longer needed. GitHub = this folder.
