@@ -69,3 +69,10 @@ top bar removed, soft page fade:
   lib\site.ts
   public\selmex-catalogue.pdf
   (all 7 are ready in the "UPLOAD TO GITHUB" folder)
+
+(16 Dec 2026, evening) STILL TO UPLOAD (in "UPLOAD TO GITHUB"):
+  .gitignore
+  lib\site.ts                      (most important: tells Google the site is selmex.in)
+  lib\og.tsx
+  public\selmex-catalogue.pdf
+  components\home\Intro.tsx        (hides photo credit from Google results)
