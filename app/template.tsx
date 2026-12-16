@@ -1,11 +1,14 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
+import { usePathname } from "next/navigation";
 
 /** Re-mounts on every page change: the new page fades in softly. */
 export default function Template({ children }: { children: React.ReactNode }) {
   const reduce = useReducedMotion();
-  if (reduce) return <>{children}</>;
+  const pathname = usePathname();
+  // no fade on the printable catalogue: the PDF printer would capture it half-faded
+  if (reduce || pathname.startsWith("/catalogue")) return <>{children}</>;
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
