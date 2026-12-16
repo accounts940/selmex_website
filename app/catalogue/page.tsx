@@ -40,7 +40,7 @@ function Page({ n, children }: { n: number; children: React.ReactNode }) {
       <div className="min-h-0 flex-1 px-[12mm] pb-[6mm] pt-[6mm]">{children}</div>
       <footer className="flex items-center justify-between px-[12mm] pb-[7mm] text-[7pt] text-muted">
         <span>{company.name}</span>
-        <span>www.foamtapes.in · {company.phone} · WhatsApp +91 88825 76457</span>
+        <span>{company.website} · {company.phone} · WhatsApp +91 88825 76457</span>
       </footer>
     </section>
   );
@@ -188,7 +188,7 @@ export default function CataloguePage() {
                 </div>
               ))}
               <div className="border-l border-white/15 pl-[6mm] text-[8.5pt] leading-[1.7] text-white/80">
-                <div className="font-semibold text-white">www.foamtapes.in</div>
+                <div className="font-semibold text-white">{company.website}</div>
                 <div>{company.phone}</div>
                 <div>WhatsApp +91 88825 76457</div>
               </div>
@@ -341,7 +341,7 @@ export default function CataloguePage() {
             <div className="h-[1.2mm] bg-gradient-to-r from-red via-red to-navy" />
             <div className="flex items-center justify-between px-[16mm] py-[9mm]">
               <div>
-                <div className="font-display text-[16pt] font-semibold">www.foamtapes.in</div>
+                <div className="font-display text-[16pt] font-semibold">{company.website}</div>
                 <div className="mt-[1mm] text-[8pt] uppercase tracking-[0.2em] text-white/55">{company.tagline}</div>
               </div>
               <div className="text-right text-[7.5pt] leading-[1.7] text-white/55">
