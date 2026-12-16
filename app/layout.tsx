@@ -50,7 +50,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "Selmex Industries | Packaging & Bonding Solutions", description },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
   formatDetection: { telephone: false },
-  icons: { icon: "/selmex-logo.png", apple: "/selmex-logo.png" },
+  // square icons come from app/favicon.ico, app/icon.png and app/apple-icon.png (Google needs a square icon)
   // paste the code from Google Search Console → Settings → Ownership verification (HTML tag)
   verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
     ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
