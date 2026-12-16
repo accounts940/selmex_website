@@ -59,3 +59,13 @@ top bar removed, soft page fade:
   components\QuoteForm.tsx
   components\Footer.tsx
   lib\content.ts                   (also has CIN + GSTIN)
+
+(16 Dec 2026) Website address changed to selmex.in, 29+ products, security headers:
+  .gitignore
+  next.config.mjs
+  app\catalogue\page.tsx
+  lib\content.ts
+  lib\og.tsx
+  lib\site.ts
+  public\selmex-catalogue.pdf
+  (all 7 are ready in the "UPLOAD TO GITHUB" folder)
