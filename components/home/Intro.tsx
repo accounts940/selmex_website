@@ -21,8 +21,9 @@ export default function Intro() {
           {/* soft brand-tinted grade so the photo sits with the site palette */}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-navy-ink/35 via-transparent to-transparent" />
         </RevealImage>
-        {/* licence credit required by CC BY-SA */}
+        {/* licence credit required by CC BY-SA; data-nosnippet keeps it out of Google's search snippets */}
         <a
+          data-nosnippet
           href={plantCredit.href}
           target="_blank"
           rel="noopener noreferrer license"
