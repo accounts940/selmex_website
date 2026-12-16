@@ -76,3 +76,13 @@ top bar removed, soft page fade:
   lib\og.tsx
   public\selmex-catalogue.pdf
   components\home\Intro.tsx        (hides photo credit from Google results)
+
+(16 Dec 2026, night) Square logo icons for Google + files still waiting:
+  .gitignore                       (main folder)
+  app\favicon.ico                  (replace)
+  app\icon.png                     (new)
+  app\apple-icon.png               (new)
+  app\layout.tsx
+  app\manifest.ts
+  public\selmex-catalogue.pdf
+  Delete on GitHub (main folder): acrylic-foam-tape.webp, next-env.d.ts, tsconfig.tsbuildinfo
