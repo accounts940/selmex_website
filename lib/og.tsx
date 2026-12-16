@@ -44,7 +44,7 @@ export async function ogCard({ kicker, title, sub, image }: { kicker: string; ti
           </div>
           <div style={{ display: "flex", alignItems: "center", fontSize: 22, color: "rgba(255,255,255,0.8)" }}>
             <div style={{ display: "flex", width: 44, height: 4, background: "#e1232b", marginRight: 16 }} />
-            Since 1967 · Bahadurgarh, India · foamtapes.in
+            Since 1967 · Bahadurgarh, India · selmex.in
           </div>
         </div>
         {/* right: product */}

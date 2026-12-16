@@ -13,7 +13,7 @@ export const company = {
   phone: "+91 84478 85443",
   email: "nitish@foamtapes.in",
   whatsapp: "918882576457", // +91 88825 76457 — digits only, with country code
-  website: "www.foamtapes.in",
+  website: "www.selmex.in",
   // Companies Act 2013 s.12(3)(c): show CIN on official publications. Fill these in; they appear in the footer once set.
   cin: "U13946DL2023PTC411593",
   gstin: [
@@ -68,7 +68,7 @@ export const nav = [
 
 export const stats = [
   { value: company.established, suffix: "", label: "Established", plain: true },
-  { value: 30, suffix: "+", label: "Products in our range" },
+  { value: 29, suffix: "+", label: "Products in our range" },
   { value: 2, suffix: "", label: "Locations — Delhi & Bahadurgarh" },
   { value: 10, suffix: "+", label: "Export countries" }, // TODO: confirm figure
 ];
