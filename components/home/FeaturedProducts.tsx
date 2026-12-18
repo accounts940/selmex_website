@@ -168,20 +168,6 @@ function ProductCard({ p, index }: { p: Product; index: number }) {
 
   return (
     <article
-      // gentle 3D tilt + light that follow the mouse (desktop pointers only), written straight to the element
-      onPointerMove={(e) => {
-        if (e.pointerType !== "mouse") return;
-        const el = e.currentTarget;
-        const r = el.getBoundingClientRect();
-        const x = e.clientX - r.left;
-        const y = e.clientY - r.top;
-        el.style.setProperty("--mx", `${x}px`);
-        el.style.setProperty("--my", `${y}px`);
-        el.style.transform = `perspective(1100px) rotateX(${3.5 - (y / r.height) * 7}deg) rotateY(${(x / r.width) * 7 - 3.5}deg)`;
-      }}
-      onPointerLeave={(e) => {
-        e.currentTarget.style.transform = "";
-      }}
       className={`tilt-card group relative aspect-[4/5] overflow-hidden rounded-2xl ${studio ? "bg-[#eef0f6]" : "bg-navy-deep"} shadow-[0_20px_50px_-30px_rgba(25,28,104,0.55)] ring-1 ring-black/5 hover:shadow-[0_40px_80px_-32px_rgba(25,28,104,0.6)]`}
     >
       {studio ? (

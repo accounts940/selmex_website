@@ -33,7 +33,7 @@ export default function Manufacturing() {
         <ol className="grid self-center gap-4 sm:grid-cols-2">
           {process.map((s, i) => (
             <Reveal key={s.step} delay={0.07 * i}>
-              <li className="glass-dark group h-full rounded-xl p-6 transition-[translate,border-color] duration-300 hover:-translate-y-1 hover:border-white/35">
+              <li className="glass-dark tilt-card group h-full rounded-xl p-6 hover:-translate-y-1 hover:border-white/35">
                 <div className="flex items-center justify-between">
                   <span className="grid size-10 place-items-center rounded-lg bg-red/90 font-display text-sm font-semibold shadow-[0_8px_20px_-8px_rgba(225,35,43,0.9)]">
                     {s.step}

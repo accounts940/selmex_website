@@ -26,10 +26,10 @@ export default function Header() {
     <header className="fixed inset-x-0 top-0 z-50">
       {/* main bar */}
       <div
-        className={`border-b transition-[background-color,border-color,box-shadow] duration-300 ${
+        className={`border-b backdrop-blur-[14px] backdrop-saturate-150 transition-[background-color,border-color,box-shadow] duration-300 ${
           scrolled
-            ? "border-white/60 bg-white shadow-[0_10px_30px_-18px_rgba(25,28,104,0.35)]"
-            : "border-white/40 bg-white/95"
+            ? "border-white/60 bg-white/75 shadow-[0_10px_30px_-18px_rgba(25,28,104,0.35)]"
+            : "border-white/40 bg-white/85"
         }`}
       >
         <div

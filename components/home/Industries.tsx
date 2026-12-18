@@ -30,7 +30,7 @@ export default function Industries({ showGrid = true }: { showGrid?: boolean }) 
               <Reveal key={s.slug} delay={(i % 3) * 0.05}>
                 <Link
                   href={`/industries/${s.slug}`}
-                  className="group flex h-full items-start gap-4 rounded-xl border border-line bg-white p-5 transition-all duration-500 hover:-translate-y-1 hover:border-blue/30 hover:shadow-[0_20px_40px_-24px_rgba(46,49,146,0.5)] sm:p-6"
+                  className="tilt-card group flex h-full items-start gap-4 rounded-xl border border-line bg-white p-5 hover:-translate-y-1 hover:border-blue/30 hover:shadow-[0_20px_40px_-24px_rgba(46,49,146,0.5)] sm:p-6"
                 >
                   <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-blue-soft text-blue transition-colors duration-500 group-hover:bg-blue group-hover:text-white">
                     <Icon name={s.icon} className="size-6" strokeWidth={1.6} />

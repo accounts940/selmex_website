@@ -18,8 +18,8 @@ export default function Hero() {
   // gentle mouse parallax for the glass panel
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
-  const px = useSpring(useTransform(mx, [-0.5, 0.5], [10, -10]), { stiffness: 40, damping: 20 });
-  const py = useSpring(useTransform(my, [-0.5, 0.5], [10, -10]), { stiffness: 40, damping: 20 });
+  const px = useSpring(useTransform(mx, [-0.5, 0.5], [18, -18]), { stiffness: 60, damping: 18 });
+  const py = useSpring(useTransform(my, [-0.5, 0.5], [18, -18]), { stiffness: 60, damping: 18 });
 
   let w = 0;
   const word = (t: string, red = false) => {
