@@ -6,8 +6,8 @@ const TILT = 6; // degrees
 const FLAT = "perspective(1000px) rotateX(0deg) rotateY(0deg)";
 
 /**
- * Movement and tap effects for the whole site: a soft light that follows the mouse, cards (.tilt-card) that lean
- * towards it, a highlight that slides over the glass, and a ring plus a springy press wherever you click or tap.
+ * Mouse movement effects for the whole site: a soft light that follows the mouse, cards (.tilt-card) that lean
+ * towards it and a highlight that slides over the glass. Clicks and taps have no effect of their own on purpose.
  * This code only sets the target; CSS transitions do the moving on the graphics chip, so it glides even when the
  * page is busy.
  */
@@ -80,57 +80,12 @@ export default function PointerFX() {
       tilt(null);
     };
 
-    const tap = (cx: number, cy: number, t: Element) => {
-      const ring = document.createElement("span");
-      ring.className = "tap-ring";
-      ring.style.left = `${cx}px`;
-      ring.style.top = `${cy}px`;
-      document.body.appendChild(ring);
-      ring.animate(
-        [{ transform: "scale(.15)", opacity: 1 }, { opacity: 0.75, offset: 0.4 }, { transform: "scale(1)", opacity: 0 }],
-        { duration: 650, easing: "cubic-bezier(.22,1,.36,1)" },
-      ).onfinish = () => ring.remove();
-
-      const tapped = t.closest<HTMLElement>(".tilt-card");
-      const el = t.closest<HTMLElement>("button") ?? tapped ?? t.closest<HTMLElement>("a");
-      const dip = el && el === tapped ? 0.975 : 0.95;
-      el?.animate([{ scale: 1 }, { scale: dip, offset: 0.28 }, { scale: 1.015, offset: 0.65 }, { scale: 1 }], { duration: 480, easing: "ease-out" });
-    };
-
-    // mouse: at once. Touch: when the finger lifts without having scrolled
-    let back = 0;
-    let down: { x: number; y: number } | null = null;
-    const onDown = (e: PointerEvent) => {
-      if (e.button !== 0) return;
-      if (e.pointerType === "mouse") tap(e.clientX, e.clientY, e.target as Element);
-      else down = { x: e.clientX, y: e.clientY };
-    };
-    const onUp = (e: PointerEvent) => {
-      if (!down) return;
-      const still = Math.hypot(e.clientX - down.x, e.clientY - down.y) < 12;
-      down = null;
-      if (!still) return;
-      const t = e.target as Element;
-      tap(e.clientX, e.clientY, t);
-      tilt(t.closest<HTMLElement>(".tilt-card"), e);
-      clearTimeout(back);
-      back = window.setTimeout(() => tilt(null), 260);
-    };
-    const onCancel = () => (down = null);
-
     const root = document.documentElement;
     window.addEventListener("pointermove", onMove, { passive: true });
-    window.addEventListener("pointerdown", onDown, { passive: true });
-    window.addEventListener("pointerup", onUp, { passive: true });
-    window.addEventListener("pointercancel", onCancel, { passive: true });
     root.addEventListener("pointerleave", onLeave);
     return () => {
-      clearTimeout(back);
       clearTimeout(timer);
       window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerdown", onDown);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onCancel);
       root.removeEventListener("pointerleave", onLeave);
     };
   }, []);

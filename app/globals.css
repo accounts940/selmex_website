@@ -151,20 +151,10 @@ body {
   will-change: transform;
   background: radial-gradient(closest-side, rgba(122,132,255,.17), rgba(122,132,255,.06) 55%, transparent);
 }
-/* ring that opens where you click or tap */
-.tap-ring {
-  position: fixed;
-  z-index: 70;
-  width: 130px;
-  height: 130px;
-  margin: -65px 0 0 -65px;
-  border-radius: 50%;
-  pointer-events: none;
-  border: 2px solid rgba(225,35,43,.6);
-  background: radial-gradient(closest-side, rgba(122,132,255,.1), rgba(122,132,255,.3));
-  box-shadow: 0 0 0 1.5px rgba(255,255,255,.65), inset 0 0 18px rgba(255,255,255,.55);
-}
-@media print { .pointer-light, .tap-ring { display: none; } }
+@media print { .pointer-light { display: none; } }
+/* a new page settles in softly (app/template.tsx) */
+.page-enter { animation: page-enter .55s cubic-bezier(.22,1,.36,1) backwards; }
+@keyframes page-enter { from { opacity: 0; transform: translate3d(0, 18px, 0); } }
 .tilt-light {
   position: absolute;
   left: 0;
