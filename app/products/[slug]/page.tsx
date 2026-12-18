@@ -166,7 +166,7 @@ export default async function ProductPage({ params }: Params) {
                     <Link
                       key={s.slug}
                       href={`/industries/${s.slug}`}
-                      className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-sm font-semibold text-navy transition-all hover:-translate-y-0.5 hover:border-blue/30 hover:text-red"
+                      className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-sm font-semibold text-navy transition hover:-translate-y-0.5 hover:border-blue/30 hover:text-red"
                     >
                       <Icon name={s.icon} className="size-4" strokeWidth={1.8} />
                       {s.name}

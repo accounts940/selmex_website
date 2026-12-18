@@ -25,18 +25,18 @@ export default function Industries({ showGrid = true }: { showGrid?: boolean }) 
               </Link>
             </Reveal>
           </div>
-          <div className="mt-14 grid grid-cols-2 gap-4 lg:grid-cols-3">
+          <div className="mt-14 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
             {sectors.map((s, i) => (
               <Reveal key={s.slug} delay={(i % 3) * 0.05}>
                 <Link
                   href={`/industries/${s.slug}`}
-                  className="tilt-card group flex h-full items-start gap-4 rounded-xl border border-line bg-white p-5 hover:-translate-y-1 hover:border-blue/30 hover:shadow-[0_20px_40px_-24px_rgba(46,49,146,0.5)] sm:p-6"
+                  className="tilt-card group flex h-full flex-col items-start gap-3 rounded-xl border border-line bg-white p-4 sm:flex-row sm:gap-4 hover:-translate-y-1 hover:border-blue/30 hover:shadow-[0_20px_40px_-24px_rgba(46,49,146,0.5)] sm:p-6"
                 >
                   <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-blue-soft text-blue transition-colors duration-500 group-hover:bg-blue group-hover:text-white">
                     <Icon name={s.icon} className="size-6" strokeWidth={1.6} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-display text-base font-semibold leading-snug text-ink sm:text-lg">{s.name}</span>
+                    <span className="block font-display text-[0.95rem] font-semibold leading-snug text-ink sm:text-lg">{s.name}</span>
                     <span className="mt-1 flex items-center gap-1 text-sm text-muted transition-colors group-hover:text-red">
                       {s.items.length} products
                       <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" />

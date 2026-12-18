@@ -10,7 +10,7 @@ export default function Footer() {
         <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr_1.1fr_1.4fr]">
           <div>
             <div className="inline-flex rounded-md bg-white px-3 py-2">
-              <Image src="/selmex-logo.png" alt="Selmex" width={1266} height={482} className="h-9 w-auto" />
+              <Image src="/selmex-logo.png" alt="Selmex" width={300} height={114} className="h-9 w-auto" />
             </div>
             <p className="mt-6 max-w-xs text-sm leading-relaxed text-white/60">
               {company.name} — manufacturer of BOPP packaging tapes, special tapes and packaging solutions for

@@ -44,11 +44,13 @@ export default function SmoothScroll() {
 
     const onClick = (e: MouseEvent) => {
       if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-      const href = (e.target as Element).closest?.("a[href^='#'], a[href^='/#']")?.getAttribute("href");
-      if (!href || (href.startsWith("/#") && window.location.pathname !== "/")) return;
-      const el = document.getElementById(href.split("#")[1]);
+      const a = (e.target as Element).closest?.<HTMLAnchorElement>("a[href*='#']");
+      if (!a || a.target === "_blank" || a.origin !== window.location.origin || a.pathname !== window.location.pathname) return;
+      const el = document.getElementById(decodeURIComponent(a.hash.slice(1)));
       if (!el) return;
       e.preventDefault();
+      // e.g. ?category=…#products: tell the page about the new filter without a jump
+      if (a.search && a.search !== window.location.search) window.history.pushState(null, "", a.pathname + a.search);
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       stop();
       el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); // offset: scroll-margin-top in globals.css

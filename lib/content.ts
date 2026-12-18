@@ -311,6 +311,12 @@ export const process = [
   { step: "06", title: "Packing & dispatch", text: "Packed for domestic routes and export containers from Bahadurgarh." },
 ];
 
+/** Link that opens the product list already filtered to a category card */
+export const categoryHref = (title: string) => {
+  const c = productCategories.find((x) => title.startsWith(x));
+  return c ? `/products?category=${encodeURIComponent(c)}#products` : "/products";
+};
+
 // Industries and their product lists live in lib/sectors.ts
 
 export const exportRegions = ["Middle East", "Africa", "South Asia", "South-East Asia", "Europe"]; // TODO: confirm

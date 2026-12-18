@@ -37,20 +37,18 @@ export default function Header() {
             scrolled ? "h-[72px]" : "h-[72px] sm:h-[88px]"
           }`}
         >
-          <Link href="/" aria-label="Selmex Industries home" className="group flex items-center gap-3.5">
+          <Link href="/" aria-label="Selmex Industries home" className={`group flex origin-left items-center gap-3.5 transition-transform duration-300 ease-out ${scrolled ? "sm:scale-[0.84]" : ""}`}>
             <Image
               src="/selmex-logo.png"
               alt="Selmex"
-              width={1266}
-              height={482}
+              width={300}
+              height={114}
               priority
-              className={`w-auto transition-[height] duration-300 ${scrolled ? "h-11" : "h-11 sm:h-14"}`}
+              className="h-11 w-auto sm:h-14"
             />
             <span className="hidden border-l-2 border-red/70 pl-3.5 leading-none sm:block md:hidden lg:block">
               <span
-                className={`block whitespace-nowrap font-display font-bold tracking-[-0.01em] text-navy transition-[font-size] duration-300 ${
-                  scrolled ? "text-base xl:text-lg" : "text-lg xl:text-xl"
-                }`}
+                className="block whitespace-nowrap font-display text-lg font-bold tracking-[-0.01em] text-navy xl:text-xl"
               >
                 Selmex Industries Pvt. Ltd.
               </span>
@@ -89,6 +87,7 @@ export default function Header() {
               onClick={() => setOpen((v) => !v)}
               className="grid size-10 place-items-center rounded-md border border-line text-navy md:hidden"
               aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
             >
               {open ? <X className="size-5" /> : <Menu className="size-5" />}
             </button>
@@ -98,11 +97,11 @@ export default function Header() {
         <AnimatePresence>
           {open && (
             <motion.div
-              initial={{ height: 0 }}
-              animate={{ height: "auto" }}
-              exit={{ height: 0 }}
-              transition={{ duration: 0.3 }}
-              className="overflow-hidden border-t border-line bg-white md:hidden"
+              initial={{ opacity: 0, transform: "translateY(-10px)" }}
+              animate={{ opacity: 1, transform: "translateY(0px)" }}
+              exit={{ opacity: 0, transform: "translateY(-10px)" }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute inset-x-0 top-full border-t shadow-[0_30px_40px_-24px_rgba(25,28,104,0.35)] border-line bg-white md:hidden"
             >
               <div className="px-5 py-3">
                 {nav.map((item) => (

@@ -59,7 +59,7 @@ export default function SectorSection({ s, index, standalone = false }: { s: Sec
                 const variants = it.names.filter((n) => norm(n) !== norm(p.name));
                 return (
                   <Reveal key={it.slug} delay={(i % 4) * 0.05}>
-                    <div className="group relative h-full overflow-hidden rounded-xl border border-line bg-white transition-all duration-500 hover:-translate-y-1 hover:border-blue/30 hover:shadow-[0_24px_44px_-26px_rgba(25,28,104,0.55)]">
+                    <div className="group relative h-full overflow-hidden rounded-xl border border-line bg-white transition duration-500 hover:-translate-y-1 hover:border-blue/30 hover:shadow-[0_24px_44px_-26px_rgba(25,28,104,0.55)]">
                       <div
                         className={`relative aspect-square overflow-hidden ${
                           studio

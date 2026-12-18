@@ -11,7 +11,7 @@ const points = [
   "Domestic distribution and export packing",
 ];
 
-export default function Intro() {
+export default function Intro({ link = true }: { link?: boolean } = {}) {
   return (
     <section className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-24 sm:px-8 lg:grid-cols-2 lg:gap-20 lg:py-28">
       <div className="relative">
@@ -54,10 +54,12 @@ export default function Intro() {
             </li>
           ))}
         </ul>
-        <Link href="/about" className="group mt-10 inline-flex items-center gap-2 font-semibold text-navy hover:text-red">
-          More about the company
-          <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-        </Link>
+        {link && (
+          <Link href="/about" className="group mt-10 inline-flex items-center gap-2 font-semibold text-navy hover:text-red">
+            More about the company
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+          </Link>
+        )}
         </Reveal>
       </div>
     </section>

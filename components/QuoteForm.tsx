@@ -110,32 +110,32 @@ export default function QuoteForm({ industry: initialIndustry = "", product: ini
         ) : (
           <motion.form key="form" onSubmit={onSubmit} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="grid gap-5 sm:grid-cols-2">
             <div>
-              <label className={label}>Full name *</label>
-              <input required name="name" className={field} />
+              <label className={label} htmlFor="q-name">Full name *</label>
+              <input required name="name" id="q-name" autoComplete="name" className={field} />
             </div>
             <div>
-              <label className={label}>Company</label>
-              <input name="company" className={field} />
+              <label className={label} htmlFor="q-company">Company</label>
+              <input name="company" id="q-company" autoComplete="organization" className={field} />
             </div>
             <div>
-              <label className={label}>Business email *</label>
-              <input required type="email" name="email" className={field} />
+              <label className={label} htmlFor="q-email">Business email *</label>
+              <input required type="email" name="email" id="q-email" autoComplete="email" className={field} />
             </div>
             <div>
-              <label className={label}>Phone / WhatsApp *</label>
-              <input required type="tel" name="phone" className={field} />
+              <label className={label} htmlFor="q-phone">Phone / WhatsApp *</label>
+              <input required type="tel" name="phone" id="q-phone" autoComplete="tel" className={field} />
             </div>
             <div>
-              <label className={label}>Buyer type</label>
-              <select name="buyerType" className={field} defaultValue={buyerTypes[0]}>
+              <label className={label} htmlFor="q-buyerType">Buyer type</label>
+              <select name="buyerType" id="q-buyerType" className={field} defaultValue={buyerTypes[0]}>
                 {buyerTypes.map((b) => (
                   <option key={b}>{b}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className={label}>Product</label>
-              <select name="product" className={field} value={product} onChange={(e) => setProduct(e.target.value)}>
+              <label className={label} htmlFor="q-product">Product</label>
+              <select name="product" id="q-product" className={field} value={product} onChange={(e) => setProduct(e.target.value)}>
                 <option>{NOT_SURE}</option>
                 {productCategories.map((c) => (
                   <optgroup key={c} label={c}>
@@ -149,8 +149,8 @@ export default function QuoteForm({ industry: initialIndustry = "", product: ini
               </select>
             </div>
             <div className="sm:col-span-2">
-              <label className={label}>Industry</label>
-              <select name="industry" className={field} value={industry} onChange={(e) => setIndustry(e.target.value)}>
+              <label className={label} htmlFor="q-industry">Industry</label>
+              <select name="industry" id="q-industry" className={field} value={industry} onChange={(e) => setIndustry(e.target.value)}>
                 <option value="">Select your industry</option>
                 {industries.map((s) => (
                   <option key={s}>{s}</option>
@@ -158,16 +158,16 @@ export default function QuoteForm({ industry: initialIndustry = "", product: ini
               </select>
             </div>
             <div>
-              <label className={label}>City / Country</label>
-              <input name="country" className={field} />
+              <label className={label} htmlFor="q-country">City / Country</label>
+              <input name="country" id="q-country" className={field} />
             </div>
             <div>
-              <label className={label}>Approx. quantity</label>
-              <input name="quantity" placeholder="e.g. 500 boxes / month" className={field} />
+              <label className={label} htmlFor="q-quantity">Approx. quantity</label>
+              <input name="quantity" id="q-quantity" placeholder="e.g. 500 boxes / month" className={field} />
             </div>
             <div className="sm:col-span-2">
-              <label className={label}>Requirement details</label>
-              <textarea name="message" rows={4} placeholder="Size, micron, printing or any special requirement" className={field} />
+              <label className={label} htmlFor="q-message">Requirement details</label>
+              <textarea name="message" id="q-message" rows={4} placeholder="Size, micron, printing or any special requirement" className={field} />
             </div>
             {/* honeypot for spam bots — hidden from people and screen readers */}
             <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />

@@ -114,11 +114,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${inter.variable} ${interTight.variable}`}>
       <body>
         <JsonLd data={orgSchema} />
+        <a href="#main" className="sr-only z-[80] rounded-md bg-navy px-5 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+          Skip to content
+        </a>
         <SmoothScroll />
         <ScrollProgress />
         <PointerFX />
         <Header />
-        <main>{children}</main>
+        <main id="main" tabIndex={-1} className="outline-none">{children}</main>
         <Footer />
         <WhatsAppButton />
         <SiteAnalytics />

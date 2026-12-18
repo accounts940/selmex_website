@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Factory, Globe2, ShieldCheck } from "lucide-react";
-import { categories, stats } from "@/lib/content";
+import { categories, categoryHref, stats } from "@/lib/content";
 import { img } from "@/lib/images";
 import { ease } from "@/components/Reveal";
 import Counter from "@/components/Counter";
@@ -163,7 +163,7 @@ export default function Hero() {
                   transition={{ duration: 0.7, ease, delay: 0.5 + i * 0.06 }}
                 >
                   <Link
-                    href="/products"
+                    href={categoryHref(c.title)}
                     className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-white/10"
                   >
                     <span className="grid size-9 place-items-center rounded-md bg-white/10 text-white transition-colors group-hover:bg-red">

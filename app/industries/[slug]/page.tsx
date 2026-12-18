@@ -53,7 +53,7 @@ export default async function SectorPage({ params }: Params) {
               <Link
                 key={o.slug}
                 href={`/industries/${o.slug}`}
-                className="group inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-navy transition-all hover:-translate-y-0.5 hover:border-blue/30 hover:text-red hover:shadow-[0_10px_24px_-16px_rgba(25,28,104,0.5)]"
+                className="group inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-navy transition hover:-translate-y-0.5 hover:border-blue/30 hover:text-red hover:shadow-[0_10px_24px_-16px_rgba(25,28,104,0.5)]"
               >
                 <Icon name={o.icon} className="size-4" strokeWidth={1.8} />
                 {o.name}

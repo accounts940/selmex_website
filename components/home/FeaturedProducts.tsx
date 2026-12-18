@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ArrowUpRight, ChevronDown, Factory, FileDown, Ruler } from "lucide-react";
 import { catalogueUrl, featuredProducts, type Product } from "@/lib/content";
@@ -33,8 +34,17 @@ export default function FeaturedProducts({
   const inSector = sector ? new Set(sectors.find((s) => s.slug === sector)?.items.map((i) => i.slug)) : null;
   const list = items.filter((p) => (tab === "All" || p.category === tab) && (!inSector || inSector.has(p.slug)));
 
+  const pick = (t: string) => {
+    setTab(t);
+    // drop ?category= so the same category link works again later
+    if (window.location.search) window.history.replaceState(null, "", window.location.pathname);
+  };
+
   return (
     <section id="products" className="relative overflow-clip bg-surface py-24 lg:py-32">
+      <Suspense>
+        <CategoryFromUrl tabs={tabs} onPick={setTab} />
+      </Suspense>
       {/* soft brand glows */}
       <div className="pointer-events-none absolute -left-40 top-20 size-[480px] glow text-blue/10" />
       <div className="pointer-events-none absolute -right-40 bottom-10 size-[480px] glow text-red/10" />
@@ -47,13 +57,13 @@ export default function FeaturedProducts({
           </div>
 
           {/* filter tabs */}
-          <Reveal delay={0.1}>
-            <div className="glass-light inline-flex flex-wrap gap-1 rounded-xl p-1.5 shadow-[0_10px_30px_-20px_rgba(25,28,104,0.5)]">
+          <Reveal delay={0.1} className="min-w-0">
+            <div className="glass-light flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:inline-flex sm:flex-wrap gap-1 rounded-xl p-1.5 shadow-[0_10px_30px_-20px_rgba(25,28,104,0.5)]">
               {tabs.map((t) => (
                 <button
                   key={t}
-                  onClick={() => setTab(t)}
-                  className={`relative rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
+                  onClick={() => pick(t)}
+                  className={`relative shrink-0 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
                     tab === t ? "text-white" : "text-navy hover:text-red"
                   }`}
                 >
@@ -106,7 +116,7 @@ export default function FeaturedProducts({
           </p>
         )}
 
-        <motion.div layout className={`mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 ${dense ? "xl:grid-cols-4" : ""}`}>
+        <motion.div layout className={`mt-10 grid grid-cols-2 gap-3 sm:mt-14 sm:gap-6 lg:grid-cols-3 ${dense ? "xl:grid-cols-4" : ""}`}>
           <AnimatePresence mode="popLayout">
             {list.map((p, i) => (
               <motion.div
@@ -118,7 +128,7 @@ export default function FeaturedProducts({
                 viewport={{ once: true, margin: "-40px" }}
                 transition={{ duration: 0.6, ease, delay: (i % 3) * 0.06 }}
               >
-                <ProductCard p={p} index={items.indexOf(p) + 1} />
+                <ProductCard p={p} index={items.indexOf(p) + 1} dense={dense} />
               </motion.div>
             ))}
           </AnimatePresence>
@@ -163,27 +173,41 @@ export default function FeaturedProducts({
   );
 }
 
-function ProductCard({ p, index }: { p: Product; index: number }) {
+/** Opens the category named in the address, e.g. /products?category=Packaging%20Tapes */
+function CategoryFromUrl({ tabs, onPick }: { tabs: string[]; onPick: (t: string) => void }) {
+  const wanted = useSearchParams().get("category");
+  const ok = wanted !== null && tabs.includes(wanted);
+  useEffect(() => {
+    if (ok) onPick(wanted);
+  }, [ok, wanted, onPick]);
+  return null;
+}
+
+function ProductCard({ p, index, dense }: { p: Product; index: number; dense: boolean }) {
   const studio = p.fit === "studio";
+  const glass = studio ? "glass-cream text-navy-ink" : "glass-dark text-white";
 
   return (
+    <div className="group/card relative">
+      {/* deeper shadow on hover: fades in, so nothing is repainted */}
+      <span aria-hidden className="absolute inset-0 rounded-2xl opacity-0 shadow-[0_40px_80px_-32px_rgba(25,28,104,0.6)] transition-opacity duration-500 group-hover/card:opacity-100" />
     <article
-      className={`tilt-card group relative aspect-[4/5] overflow-hidden rounded-2xl ${studio ? "bg-[#eef0f6]" : "bg-navy-deep"} shadow-[0_20px_50px_-30px_rgba(25,28,104,0.55)] ring-1 ring-black/5 hover:shadow-[0_40px_80px_-32px_rgba(25,28,104,0.6)]`}
+      className={`tilt-card group relative aspect-[3/4] overflow-hidden sm:aspect-[4/5] rounded-2xl ${studio ? "bg-[#eef0f6]" : "bg-navy-deep"} shadow-[0_20px_50px_-30px_rgba(25,28,104,0.55)] ring-1 ring-black/5`}
     >
       {studio ? (
         <>
           {/* cool studio backdrop matching the photo's own background + soft brand light for the glass to catch */}
           <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_30%,#f7f8fc_0%,#eef0f6_55%,#e3e7f1_100%)]" />
-          <div className="absolute -bottom-16 -left-10 size-56 glow text-blue/25 transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-x-6" />
-          <div className="absolute -bottom-20 -right-12 size-52 glow text-red/20 transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-x-6" />
-          <div className="absolute inset-x-3 top-11 bottom-[42%] transition-transform duration-[1s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-3 group-hover:scale-[1.06] lg:bottom-[5.5rem] lg:group-hover:-translate-y-10">
+          <div className="absolute -bottom-12 -left-10 size-24 glow sm:-bottom-16 sm:size-56 text-blue/25 transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-x-6" />
+          <div className="absolute -bottom-14 -right-10 size-24 glow sm:-bottom-20 sm:-right-12 sm:size-52 text-red/20 transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-x-6" />
+          <div className="absolute inset-x-2 top-5 bottom-[4.6rem] sm:inset-x-3 sm:top-11 sm:bottom-[5.5rem] transition-transform duration-[1s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-3 group-hover:scale-[1.06] lg:group-hover:-translate-y-10">
             {/* square frame so the soft edge fade follows the photo, not the card */}
             <div className="relative mx-auto aspect-square h-full max-w-full [mask-image:radial-gradient(closest-side,#000_80%,transparent_100%)]">
               <Image
                 src={img.products[p.slug]}
                 alt={p.name}
                 fill
-                sizes="(min-width:1024px) 30vw, (min-width:640px) 45vw, 90vw"
+                sizes="(min-width:1024px) 30vw, 45vw"
                 className="object-cover"
               />
             </div>
@@ -196,13 +220,13 @@ function ProductCard({ p, index }: { p: Product; index: number }) {
           <div className="absolute left-1/2 top-[38%] size-[70%] -translate-x-1/2 -translate-y-1/2 glow text-white/20 transition-all duration-700 group-hover:text-white/30" />
           <div className="absolute -right-16 -top-16 size-48 glow text-red/25 transition-opacity duration-700 group-hover:opacity-80" />
           {/* floor reflection */}
-          <div className="absolute inset-x-[18%] bottom-[46%] h-6 rounded-[50%] bg-[radial-gradient(closest-side,rgba(0,0,0,.35),transparent)] lg:bottom-[22%]" />
-          <div className="absolute inset-x-3 top-11 bottom-[42%] transition-transform duration-[1s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-3 group-hover:scale-[1.06] lg:bottom-[5.5rem] lg:group-hover:-translate-y-10">
+          <div className="absolute inset-x-[18%] bottom-[22%] h-6 rounded-[50%] bg-[radial-gradient(closest-side,rgba(0,0,0,.35),transparent)]" />
+          <div className="absolute inset-x-2 top-5 bottom-[4.6rem] sm:inset-x-3 sm:top-11 sm:bottom-[5.5rem] transition-transform duration-[1s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-3 group-hover:scale-[1.06] lg:group-hover:-translate-y-10">
             <Image
               src={img.products[p.slug]}
               alt={p.name}
               fill
-              sizes="(min-width:1024px) 30vw, (min-width:640px) 45vw, 90vw"
+              sizes="(min-width:1024px) 30vw, 45vw"
               className="object-contain drop-shadow-[0_24px_30px_rgba(0,0,0,0.45)]"
             />
           </div>
@@ -213,7 +237,7 @@ function ProductCard({ p, index }: { p: Product; index: number }) {
             src={img.products[p.slug]}
             alt={p.name}
             fill
-            sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw"
+            sizes="(min-width:1024px) 33vw, 50vw"
             className="object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110"
           />
           {/* brand-blue gradient for legibility */}
@@ -227,69 +251,64 @@ function ProductCard({ p, index }: { p: Product; index: number }) {
       <Link href={`/products/${p.slug}`} aria-label={`${p.name} — details`} className="absolute inset-0 z-[1]" />
 
       {/* top row */}
-      <div className="absolute inset-x-4 top-4 flex items-start justify-between gap-2 whitespace-nowrap">
-        <span className={`${studio ? "glass-cream text-navy" : "glass-dark text-white"} truncate rounded-full px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-wider`}>
-          {p.category}
-        </span>
-        <div className="flex items-center gap-2">
+      <div className="absolute inset-x-2.5 top-2.5 flex items-start justify-between gap-2 whitespace-nowrap sm:inset-x-4 sm:top-4">
+        <div className="flex flex-col items-start gap-1.5">
+          <span className={`${studio ? "glass-cream text-navy" : "glass-dark text-white"} relative hidden rounded-full px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-wider sm:block`}>
+            {p.category}
+          </span>
           {p.badge && (
-            <span className="rounded-full bg-red px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-wider text-white shadow-lg">
+            <span className="rounded-full bg-red px-2.5 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wider text-white shadow-lg sm:px-3 sm:py-1 sm:text-[0.68rem]">
               {p.badge}
             </span>
           )}
-          <span className={`font-display text-sm font-semibold ${studio ? "text-navy/50" : "text-white/60"}`}>{String(index).padStart(2, "0")}</span>
         </div>
+        <span className={`hidden font-display text-sm font-semibold sm:block ${studio ? "text-navy/50" : "text-white/60"}`}>{String(index).padStart(2, "0")}</span>
       </div>
 
-      {/* glass info panel — expands on hover (always open on touch screens) */}
-      <div className="pointer-events-none absolute inset-x-3 bottom-3 z-[2]">
-        <div className={`${studio ? "glass-cream text-navy-ink" : "glass-dark text-white"} rounded-xl p-5`}>
-          <div className="flex items-start justify-between gap-3">
-            <h3 className="font-display text-xl font-semibold">{p.name}</h3>
+      {/* glass name bar; on computers it cross-fades into the details (opacity + movement only, so it stays smooth) */}
+      <div className={`card-bar ${glass} pointer-events-none absolute inset-x-2 bottom-2 z-[2] flex items-center justify-between gap-3 rounded-xl p-3 sm:inset-x-3 sm:bottom-3 sm:p-5`}>
+        <h3 className="font-display text-[0.92rem] font-semibold leading-snug sm:text-xl">{p.name}</h3>
+        <span className={`hidden size-9 shrink-0 place-items-center rounded-full sm:grid ${studio ? "bg-navy/10 text-navy" : "bg-white/15"}`}>
+          <ArrowUpRight className="size-4" />
+        </span>
+      </div>
+      <div className={`card-info ${glass} pointer-events-none absolute inset-x-3 bottom-3 z-[2] hidden rounded-xl p-5 lg:block ${dense ? "xl:p-4" : ""}`}>
+        <div className="flex items-start justify-between gap-3">
+          <div aria-hidden className={`font-display text-xl font-semibold ${dense ? "xl:text-lg xl:leading-snug" : ""}`}>{p.name}</div>
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-red text-white">
+            <ArrowRight className="size-4" />
+          </span>
+        </div>
+        <p className={`mt-2 text-sm leading-relaxed ${dense ? "xl:line-clamp-2" : ""} ${studio ? "text-ink/70" : "text-white/75"}`}>{p.blurb}</p>
+        <div className={`mt-4 flex flex-wrap gap-1.5 ${dense ? "xl:hidden" : ""}`}>
+          {p.specs.map((s) => (
             <span
-              className={`grid size-9 shrink-0 place-items-center rounded-full transition-all duration-500 group-hover:rotate-45 group-hover:bg-red group-hover:text-white ${
-                studio ? "bg-navy/10 text-navy" : "bg-white/15"
-              }`}
+              key={s}
+              className={`rounded-md border px-2.5 py-1 text-xs ${studio ? "border-navy/15 bg-white/55 text-navy" : "border-white/20 bg-white/10 text-white/90"}`}
             >
-              <ArrowUpRight className="size-4" />
+              {s}
             </span>
-          </div>
-          <div className="grid grid-rows-[1fr] transition-[grid-template-rows] duration-500 ease-[cubic-bezier(.22,1,.36,1)] lg:grid-rows-[0fr] lg:group-hover:grid-rows-[1fr]">
-            <div className="overflow-hidden">
-              <p className={`mt-2 hidden text-sm leading-relaxed lg:block ${studio ? "text-ink/70" : "text-white/75"}`}>{p.blurb}</p>
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {p.specs.map((s) => (
-                  <span
-                    key={s}
-                    className={`rounded-md border px-2.5 py-1 text-xs ${
-                      studio ? "border-navy/15 bg-white/55 text-navy" : "border-white/20 bg-white/10 text-white/90"
-                    }`}
-                  >
-                    {s}
-                  </span>
-                ))}
-              </div>
-              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
-                <Link
-                  href={`/products/${p.slug}`}
-                  className={`pointer-events-auto inline-flex items-center gap-2 text-sm font-semibold ${studio ? "text-navy hover:text-red" : "text-white hover:text-[#ff7a7f]"}`}
-                >
-                  View details <ArrowRight className="size-4" />
-                </Link>
-                <Link
-                  href="#quote"
-                  onClick={() => window.dispatchEvent(new CustomEvent("selmex:product", { detail: p.name }))}
-                  className={`pointer-events-auto text-sm font-semibold underline-offset-4 hover:underline ${studio ? "text-navy/70 hover:text-red" : "text-white/75 hover:text-white"}`}
-                >
-                  Request price
-                </Link>
-              </div>
-            </div>
-          </div>
+          ))}
+        </div>
+        <div className={`mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 ${dense ? "xl:mt-3 xl:gap-x-4" : ""}`}>
+          <Link
+            href={`/products/${p.slug}`}
+            className={`pointer-events-auto inline-flex items-center gap-2 text-sm font-semibold ${studio ? "text-navy hover:text-red" : "text-white hover:text-[#ff7a7f]"}`}
+          >
+            View details <ArrowRight className="size-4" />
+          </Link>
+          <Link
+            href="#quote"
+            onClick={() => window.dispatchEvent(new CustomEvent("selmex:product", { detail: p.name }))}
+            className={`pointer-events-auto text-sm font-semibold underline-offset-4 hover:underline ${studio ? "text-navy/70 hover:text-red" : "text-white/75 hover:text-white"}`}
+          >
+            Request price
+          </Link>
         </div>
       </div>
       {/* red accent line */}
       <span className="absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-red to-blue transition-transform duration-700 group-hover:scale-x-100" />
     </article>
+    </div>
   );
 }
