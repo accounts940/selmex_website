@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView } from "framer-motion";
 import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { products } from "@/lib/content";
@@ -11,6 +11,9 @@ import { ease } from "@/components/Reveal";
 
 /** seconds each product stays in the spotlight */
 const SLIDE = 2.5;
+
+/** rendered width of the big photo */
+const STAGE = "(min-width:1024px) 40vw, 76vw";
 
 /** soft light colour behind each product, picked from the product itself */
 const accent: Record<string, string> = {
@@ -46,6 +49,7 @@ export default function ProductShowcase() {
   const strip = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: 0.35 });
   const [active, setActive] = useState(0);
+  const current = useRef(0);
   const [dir, setDir] = useState(1);
   // keeps changing on its own; only waits while the section is off-screen
   const running = inView;
@@ -53,10 +57,11 @@ export default function ProductShowcase() {
   const go = useCallback(
     (i: number, d?: number) => {
       const next = (i + n) % n;
-      setDir(d ?? (next > active ? 1 : -1));
+      setDir(d ?? (next > current.current ? 1 : -1));
+      current.current = next;
       setActive(next);
     },
-    [active, n],
+    [n],
   );
 
   // autoplay
@@ -86,12 +91,18 @@ export default function ProductShowcase() {
       className="relative overflow-hidden bg-surface py-20 lg:py-28"
     >
       {/* colour wash that follows the active product */}
-      <motion.div
-        className="pointer-events-none absolute inset-0"
-        animate={{ background: `radial-gradient(55% 65% at 72% 50%, ${color}3d 0%, transparent 62%)` }}
-        transition={{ duration: 1, ease }}
-      />
-      <div className="pointer-events-none absolute -left-40 top-24 size-[460px] rounded-full bg-blue/10 blur-[120px]" />
+      <AnimatePresence initial={false}>
+        <motion.div
+          key={color}
+          className="pointer-events-none absolute inset-0"
+          style={{ background: `radial-gradient(55% 65% at 72% 50%, ${color}3d 0%, transparent 62%)` }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.8, ease: "linear" }}
+        />
+      </AnimatePresence>
+      <div className="pointer-events-none absolute -left-40 top-24 size-[460px] glow text-blue/10" />
 
       <div className="relative mx-auto grid w-full max-w-7xl items-center gap-8 px-5 sm:px-8 lg:grid-cols-[1fr_1.05fr] lg:gap-12">
         {/* ── text ── */}
@@ -139,7 +150,7 @@ export default function ProductShowcase() {
                 </motion.p>
                 <motion.div variants={line} custom={dir} className="mt-5 hidden flex-wrap gap-2 sm:flex">
                   {p.specs.map((s) => (
-                    <span key={s} className="rounded-md border border-navy/15 bg-white/70 px-3 py-1.5 text-sm text-navy backdrop-blur">
+                    <span key={s} className="rounded-md border border-navy/15 bg-white/85 px-3 py-1.5 text-sm text-navy">
                       {s}
                     </span>
                   ))}
@@ -188,17 +199,7 @@ export default function ProductShowcase() {
             className="mt-5 flex gap-2.5 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)]"
           >
             {items.map((x, i) => (
-              <button
-                key={x.slug}
-                onClick={() => go(i)}
-                aria-label={`Show ${x.name}`}
-                aria-current={i === active}
-                className={`relative my-1 size-14 shrink-0 overflow-hidden rounded-xl bg-[#eceef3] ring-2 transition-all duration-500 first:ml-4 last:mr-4 sm:size-16 ${
-                  i === active ? "scale-105 ring-red shadow-[0_12px_24px_-14px_rgba(225,35,43,0.7)]" : "opacity-55 ring-transparent hover:opacity-100"
-                }`}
-              >
-                <Image src={img.products[x.slug]} alt="" fill sizes="64px" className="scale-[1.25] object-cover" />
-              </button>
+              <Thumb key={x.slug} i={i} slug={x.slug} name={x.name} on={i === active} go={go} />
             ))}
           </div>
         </div>
@@ -215,16 +216,19 @@ export default function ProductShowcase() {
           }}
         >
           {/* slowly orbiting ring */}
-          <motion.div
+          <div
             className="absolute -inset-[6%] rounded-full border border-dashed border-navy/20"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
+            style={{ animation: "orbit 60s linear infinite", animationPlayState: running ? "running" : "paused" }}
           >
             <span className="absolute left-1/2 top-0 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-red shadow-[0_0_0_6px_rgba(225,35,43,0.15)]" />
-          </motion.div>
+          </div>
           {/* studio disc */}
           <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_50%_35%,#ffffff_0%,#eef0f6_55%,#e2e6f0_100%)] shadow-[0_50px_90px_-40px_rgba(25,28,104,0.55)] ring-[10px] ring-white" />
           <div className="absolute inset-0 overflow-hidden rounded-full">
+            {/* loads the next photo early so it is ready when its turn comes */}
+            {inView && (
+              <Image key={nextP.slug} src={img.products[nextP.slug]} alt="" fill loading="eager" sizes={STAGE} className="pointer-events-none opacity-0" />
+            )}
             <AnimatePresence mode="popLayout" custom={dir} initial={false}>
               <motion.div key={p.slug} custom={dir} variants={photo} initial="enter" animate="show" exit="leave" className="absolute inset-0">
                 <Image
@@ -232,7 +236,7 @@ export default function ProductShowcase() {
                   alt={p.name}
                   fill
                   draggable={false}
-                  sizes="(min-width:1024px) 40vw, 76vw"
+                  sizes={STAGE}
                   className="pointer-events-none scale-[1.12] select-none object-cover"
                   priority={active === 0}
                 />
@@ -261,14 +265,30 @@ export default function ProductShowcase() {
   );
 }
 
+const Thumb = memo(function Thumb({ i, slug, name, on, go }: { i: number; slug: string; name: string; on: boolean; go: (i: number) => void }) {
+  return (
+    <button
+      onClick={() => go(i)}
+      aria-label={`Show ${name}`}
+      aria-current={on}
+      className={`relative my-1 size-14 shrink-0 overflow-hidden rounded-xl bg-[#eceef3] ring-2 transition-[opacity,scale] duration-300 first:ml-4 last:mr-4 sm:size-16 ${
+        on ? "scale-105 ring-red shadow-[0_12px_24px_-14px_rgba(225,35,43,0.7)]" : "opacity-55 ring-transparent hover:opacity-100"
+      }`}
+    >
+      <Image src={img.products[slug]} alt="" fill sizes="64px" className="scale-[1.25] object-cover" />
+    </button>
+  );
+});
+
+// only opacity and transform are animated: the graphics chip handles both without redrawing the page
 const line = {
-  enter: (d: number) => ({ opacity: 0, y: 24 * d, filter: "blur(6px)" }),
-  show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.6, ease } },
+  enter: (d: number) => ({ opacity: 0, transform: `translateY(${22 * d}px)` }),
+  show: { opacity: 1, transform: "translateY(0px)", transition: { duration: 0.5, ease } },
   leave: { opacity: 0 },
 };
 
 const photo = {
-  enter: (d: number) => ({ opacity: 0, scale: 0.7, rotate: -14 * d, x: 80 * d, filter: "blur(12px)" }),
-  show: { opacity: 1, scale: 1, rotate: 0, x: 0, filter: "blur(0px)", transition: { duration: 0.85, ease } },
-  leave: (d: number) => ({ opacity: 0, scale: 1.12, rotate: 10 * d, x: -70 * d, filter: "blur(10px)", transition: { duration: 0.5, ease } }),
+  enter: (d: number) => ({ opacity: 0, transform: `translateX(${36 * d}%) rotate(${18 * d}deg) scale(0.78)` }),
+  show: { opacity: 1, transform: "translateX(0%) rotate(0deg) scale(1)", transition: { duration: 0.8, ease } },
+  leave: (d: number) => ({ opacity: 0, transform: `translateX(${-36 * d}%) rotate(${-18 * d}deg) scale(0.78)`, transition: { duration: 0.5, ease } }),
 };

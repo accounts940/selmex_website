@@ -35,7 +35,7 @@ export default function ContactMaps() {
                   />
                   {/* soft navy tint so the grey map sits in the brand colours */}
                   <div className="pointer-events-none absolute inset-0 bg-navy/[0.06] transition-opacity duration-700 group-hover:opacity-0" />
-                  <div className="pointer-events-none absolute left-4 top-4 flex items-center gap-2 rounded-full bg-white/85 px-3.5 py-1.5 text-xs font-semibold text-navy shadow-sm ring-1 ring-black/5 backdrop-blur-md">
+                  <div className="pointer-events-none absolute left-4 top-4 flex items-center gap-2 rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-navy shadow-sm ring-1 ring-black/5">
                     <Icon className="size-3.5 text-red" />
                     {o.city}
                   </div>

@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useRef } from "react";
-import { motion, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
+import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Factory, Globe2, ShieldCheck } from "lucide-react";
 import { categories, stats } from "@/lib/content";
 import { img } from "@/lib/images";
@@ -16,12 +15,6 @@ const line2 = ["industry,", "trade"];
 const line3 = ["and", "export."];
 
 export default function Hero() {
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const imgY = useTransform(scrollYProgress, [0, 1], ["0%", "15%"]);
-  const contentY = useTransform(scrollYProgress, [0, 1], [0, -60]);
-  const contentOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0.2]);
-
   // gentle mouse parallax for the glass panel
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
@@ -35,9 +28,9 @@ export default function Hero() {
       <span key={t + i} className="inline-block overflow-hidden pb-[0.1em] align-bottom">
         <motion.span
           className={`inline-block ${red ? "bg-gradient-to-r from-[#ff5a60] to-red bg-clip-text text-transparent" : ""}`}
-          initial={{ y: "110%" }}
-          animate={{ y: 0 }}
-          transition={{ duration: 1, ease, delay: 0.25 + i * 0.06 }}
+          initial={{ transform: "translateY(110%)" }}
+          animate={{ transform: "translateY(0%)" }}
+          transition={{ duration: 0.9, ease, delay: 0.1 + i * 0.05 }}
         >
           {t}
         </motion.span>
@@ -48,20 +41,18 @@ export default function Hero() {
 
   return (
     <section
-      ref={ref}
       onMouseMove={(e) => {
-        const r = e.currentTarget.getBoundingClientRect();
-        mx.set((e.clientX - r.left) / r.width - 0.5);
-        my.set((e.clientY - r.top) / r.height - 0.5);
+        mx.set(e.clientX / window.innerWidth - 0.5);
+        my.set(e.clientY / window.innerHeight - 0.5);
       }}
       className="relative isolate overflow-clip bg-navy-ink pb-10 pt-40 text-white sm:pt-48"
     >
       {/* photo */}
-      <motion.div style={{ y: imgY }} className="absolute inset-0 -z-30">
-        <motion.div initial={{ scale: 1.12 }} animate={{ scale: 1 }} transition={{ duration: 2.8, ease }} className="relative size-full">
+      <div className="parallax-bg absolute inset-0 -z-30">
+        <motion.div initial={{ transform: "scale(1.12)" }} animate={{ transform: "scale(1)" }} transition={{ duration: 2, ease }} className="relative size-full">
           <Image src={img.hero} alt="Packaging warehouse" fill priority sizes="100vw" className="object-cover" />
         </motion.div>
-      </motion.div>
+      </div>
       {/* logo-blue tint + colour glows */}
       <div className="absolute inset-0 -z-20 bg-gradient-to-r from-navy-ink via-navy-deep/90 to-navy/40" />
       <div className="absolute inset-x-0 bottom-0 -z-20 h-1/2 bg-gradient-to-t from-navy-ink to-transparent" />
@@ -69,12 +60,12 @@ export default function Hero() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 2, delay: 0.4 }}
-        className="absolute -left-40 bottom-0 -z-10 size-[520px] rounded-full bg-red/25 blur-[130px]"
+        className="absolute -left-40 bottom-0 -z-10 size-[520px] glow text-red/25"
       />
-      <div className="absolute right-0 top-0 -z-10 size-[600px] rounded-full bg-blue/40 blur-[140px]" />
+      <div className="absolute right-0 top-0 -z-10 size-[600px] glow text-blue/40" />
 
       <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1.25fr_0.75fr]">
-        <motion.div style={{ y: contentY, opacity: contentOpacity }}>
+        <div className="parallax-text">
           <motion.div
             initial={{ opacity: 0, x: -16 }}
             animate={{ opacity: 1, x: 0 }}
@@ -97,7 +88,7 @@ export default function Hero() {
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, ease, delay: 0.8 }}
+            transition={{ duration: 0.9, ease, delay: 0.45 }}
             className="mt-6 max-w-xl text-lg leading-relaxed text-white/75"
           >
             Selmex Industries manufactures BOPP packaging tapes, custom printed tapes, special tapes and complete
@@ -108,7 +99,7 @@ export default function Hero() {
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, ease, delay: 0.95 }}
+            transition={{ duration: 0.9, ease, delay: 0.55 }}
             className="mt-10 flex flex-wrap gap-3"
           >
             <Link
@@ -129,7 +120,7 @@ export default function Hero() {
           <motion.ul
             initial="hidden"
             animate="show"
-            variants={{ show: { transition: { staggerChildren: 0.1, delayChildren: 1.1 } } }}
+            variants={{ show: { transition: { staggerChildren: 0.1, delayChildren: 0.65 } } }}
             className="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-sm text-white/75"
           >
             {[
@@ -142,13 +133,13 @@ export default function Hero() {
               </motion.li>
             ))}
           </motion.ul>
-        </motion.div>
+        </div>
 
         {/* glass product-range panel */}
         <motion.div
           initial={{ opacity: 0, x: 40 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 1.2, ease, delay: 0.6 }}
+          transition={{ duration: 0.9, ease, delay: 0.35 }}
           style={{ x: px, y: py }}
           className="hidden lg:block"
         >
@@ -169,7 +160,7 @@ export default function Hero() {
                   key={c.title}
                   initial={{ opacity: 0, x: 16 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.7, ease, delay: 0.9 + i * 0.08 }}
+                  transition={{ duration: 0.7, ease, delay: 0.5 + i * 0.06 }}
                 >
                   <Link
                     href="/products"
@@ -197,7 +188,7 @@ export default function Hero() {
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, ease, delay: 1.1 }}
+          transition={{ duration: 0.8, ease, delay: 0.65 }}
           className="glass-dark grid grid-cols-2 rounded-2xl lg:grid-cols-4"
         >
           {stats.map((s, i) => (

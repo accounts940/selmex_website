@@ -27,7 +27,7 @@ export default function Intro() {
           href={plantCredit.href}
           target="_blank"
           rel="noopener noreferrer license"
-          className="absolute left-3 top-3 z-10 rounded bg-black/35 px-2 py-0.5 text-[0.6rem] text-white/80 backdrop-blur-sm hover:text-white"
+          className="absolute left-3 top-3 z-10 rounded bg-black/50 px-2 py-0.5 text-[0.6rem] text-white/80 hover:text-white"
         >
           {plantCredit.text}
         </a>

@@ -6,14 +6,14 @@ export const ease = [0.22, 1, 0.36, 1] as const;
 
 type Props = HTMLMotionProps<"div"> & { delay?: number; y?: number };
 
-/** Subtle fade + lift + focus into view, once. */
+/** Fade + lift into view, once. Animates only opacity and transform, so it stays smooth while scrolling. */
 export default function Reveal({ delay = 0, y = 24, children, ...rest }: Props) {
   return (
     <motion.div
-      initial={{ opacity: 0, y, filter: "blur(6px)" }}
-      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      initial={{ opacity: 0, transform: `translateY(${y}px)` }}
+      whileInView={{ opacity: 1, transform: "translateY(0px)" }}
       viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 1, ease, delay }}
+      transition={{ duration: 0.7, ease, delay }}
       {...rest}
     >
       {children}
@@ -28,14 +28,14 @@ export function RevealImage({ children, className = "", delay = 0 }: { children:
       initial={{ clipPath: "inset(18% 0% 0% 0%)", opacity: 0 }}
       whileInView={{ clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }}
       viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 1.2, ease, delay }}
+      transition={{ duration: 0.9, ease, delay }}
       className={`relative overflow-hidden ${className}`}
     >
       <motion.div
-        initial={{ scale: 1.15 }}
-        whileInView={{ scale: 1 }}
+        initial={{ transform: "scale(1.15)" }}
+        whileInView={{ transform: "scale(1)" }}
         viewport={{ once: true, margin: "-80px" }}
-        transition={{ duration: 1.6, ease, delay }}
+        transition={{ duration: 1.2, ease, delay }}
         className="absolute inset-0"
       >
         {children}
@@ -81,7 +81,7 @@ export function H2({ children, dark = false, className = "" }: { children: React
         <span key={i} className="inline-block overflow-hidden pb-[0.08em] align-bottom">
           <motion.span
             className="inline-block"
-            variants={{ hidden: { y: "105%" }, show: { y: 0 } }}
+            variants={{ hidden: { transform: "translateY(105%)" }, show: { transform: "translateY(0%)" } }}
             transition={{ duration: 0.8, ease }}
           >
             {w}

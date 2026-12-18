@@ -1,46 +1,26 @@
 "use client";
 
 import { useEffect } from "react";
-import Lenis from "lenis";
 
+/**
+ * Smooth jumps for "#quote"-style links. Normal scrolling is left to the browser on purpose: it scrolls on its
+ * own thread and stays smooth even when the page is busy. A scroll library (Lenis) was removed because it lagged.
+ */
 export default function SmoothScroll() {
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // lerp-based: follows wheel/trackpad input closely and glides to a stop; touch keeps native momentum
-    const lenis = new Lenis({ lerp: 0.072, wheelMultiplier: 1, smoothWheel: true, syncTouch: false });
-    let id = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      id = requestAnimationFrame(raf);
-    };
-    id = requestAnimationFrame(raf);
-
-    // smooth anchor links (#quote etc.)
     const onClick = (e: MouseEvent) => {
-      const a = (e.target as HTMLElement).closest("a[href^='#'], a[href^='/#']") as HTMLAnchorElement | null;
-      if (!a) return;
-      const hash = a.getAttribute("href")!.replace(/^\//, "");
-      if (a.getAttribute("href")!.startsWith("/#") && window.location.pathname !== "/") return;
-      const el = document.querySelector(hash);
-      if (el) {
-        e.preventDefault();
-        lenis.scrollTo(el as HTMLElement, { offset: -80, duration: 1.3, easing: (t) => 1 - Math.pow(1 - t, 4) });
-      }
-    };
-    document.addEventListener("click", onClick);
-
-    // programmatic smooth scroll (e.g. product showcase thumbnails); preventDefault tells the caller it was handled
-    const onScrollTo = (e: Event) => {
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      const href = (e.target as Element).closest?.("a[href^='#'], a[href^='/#']")?.getAttribute("href");
+      if (!href || (href.startsWith("/#") && window.location.pathname !== "/")) return;
+      const el = document.getElementById(href.split("#")[1]);
+      if (!el) return;
       e.preventDefault();
-      lenis.scrollTo((e as CustomEvent<number>).detail, { duration: 1.1, easing: (t) => 1 - Math.pow(1 - t, 4) });
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); // offset: scroll-margin-top in globals.css
     };
-    window.addEventListener("selmex:scrollto", onScrollTo);
-    return () => {
-      cancelAnimationFrame(id);
-      document.removeEventListener("click", onClick);
-      window.removeEventListener("selmex:scrollto", onScrollTo);
-      lenis.destroy();
-    };
+    // capture: runs before next/link, which would otherwise jump there instantly
+    window.addEventListener("click", onClick, true);
+    return () => window.removeEventListener("click", onClick, true);
   }, []);
   return null;
 }

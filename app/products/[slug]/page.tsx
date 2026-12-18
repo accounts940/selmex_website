@@ -81,8 +81,8 @@ export default async function ProductPage({ params }: Params) {
 
       {/* ── hero: product visual + key info ── */}
       <section className="relative overflow-clip bg-surface pb-20 pt-36 sm:pt-44">
-        <div className="pointer-events-none absolute -left-40 top-24 size-[480px] rounded-full bg-blue/10 blur-[120px]" />
-        <div className="pointer-events-none absolute -right-40 bottom-0 size-[480px] rounded-full bg-red/10 blur-[120px]" />
+        <div className="pointer-events-none absolute -left-40 top-24 size-[480px] glow text-blue/10" />
+        <div className="pointer-events-none absolute -right-40 bottom-0 size-[480px] glow text-red/10" />
 
         <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
           <Reveal>
@@ -99,8 +99,8 @@ export default async function ProductPage({ params }: Params) {
             <Reveal>
               <div className="group relative aspect-square overflow-hidden rounded-3xl bg-[#eef0f6] shadow-[0_30px_70px_-40px_rgba(25,28,104,0.6)] ring-1 ring-black/5">
                 <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_30%,#f7f8fc_0%,#eef0f6_55%,#e3e7f1_100%)]" />
-                <div className="absolute -bottom-20 -left-12 size-72 rounded-full bg-blue/20 blur-3xl transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-x-8" />
-                <div className="absolute -bottom-24 -right-16 size-64 rounded-full bg-red/15 blur-3xl transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-x-8" />
+                <div className="absolute -bottom-20 -left-12 size-72 glow text-blue/20 transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-x-8" />
+                <div className="absolute -bottom-24 -right-16 size-64 glow text-red/15 transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-x-8" />
                 <div className="absolute inset-4 transition-transform duration-[1s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.04] [mask-image:radial-gradient(closest-side,#000_80%,transparent_100%)]">
                   <Image src={img.products[p.slug]} alt={p.name} fill priority sizes="(min-width:1024px) 45vw, 92vw" className="object-cover" />
                 </div>

@@ -26,14 +26,14 @@ export default function Header() {
     <header className="fixed inset-x-0 top-0 z-50">
       {/* main bar */}
       <div
-        className={`border-b backdrop-blur-xl backdrop-saturate-150 transition-all duration-500 ${
+        className={`border-b transition-[background-color,border-color,box-shadow] duration-300 ${
           scrolled
-            ? "border-white/60 bg-white/75 shadow-[0_10px_30px_-18px_rgba(25,28,104,0.35)]"
-            : "border-white/40 bg-white/85"
+            ? "border-white/60 bg-white shadow-[0_10px_30px_-18px_rgba(25,28,104,0.35)]"
+            : "border-white/40 bg-white/95"
         }`}
       >
         <div
-          className={`mx-auto flex max-w-7xl items-center justify-between px-5 transition-[height] duration-500 sm:px-8 ${
+          className={`mx-auto flex max-w-7xl items-center justify-between px-5 transition-[height] duration-300 sm:px-8 ${
             scrolled ? "h-[72px]" : "h-[72px] sm:h-[88px]"
           }`}
         >
@@ -44,11 +44,11 @@ export default function Header() {
               width={1266}
               height={482}
               priority
-              className={`w-auto transition-[height] duration-500 ${scrolled ? "h-11" : "h-11 sm:h-14"}`}
+              className={`w-auto transition-[height] duration-300 ${scrolled ? "h-11" : "h-11 sm:h-14"}`}
             />
             <span className="hidden border-l-2 border-red/70 pl-3.5 leading-none sm:block md:hidden lg:block">
               <span
-                className={`block whitespace-nowrap font-display font-bold tracking-[-0.01em] text-navy transition-[font-size] duration-500 ${
+                className={`block whitespace-nowrap font-display font-bold tracking-[-0.01em] text-navy transition-[font-size] duration-300 ${
                   scrolled ? "text-base xl:text-lg" : "text-lg xl:text-xl"
                 }`}
               >

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
-import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useSpring, useTransform, type MotionValue } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ArrowUpRight, ChevronDown, Factory, FileDown, Ruler } from "lucide-react";
 import { catalogueUrl, featuredProducts, type Product } from "@/lib/content";
 import { sectors } from "@/lib/sectors";
@@ -36,8 +36,8 @@ export default function FeaturedProducts({
   return (
     <section id="products" className="relative overflow-clip bg-surface py-24 lg:py-32">
       {/* soft brand glows */}
-      <div className="pointer-events-none absolute -left-40 top-20 size-[480px] rounded-full bg-blue/10 blur-[120px]" />
-      <div className="pointer-events-none absolute -right-40 bottom-10 size-[480px] rounded-full bg-red/10 blur-[120px]" />
+      <div className="pointer-events-none absolute -left-40 top-20 size-[480px] glow text-blue/10" />
+      <div className="pointer-events-none absolute -right-40 bottom-10 size-[480px] glow text-red/10" />
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
@@ -112,11 +112,11 @@ export default function FeaturedProducts({
               <motion.div
                 key={p.slug}
                 layout
-                initial={{ opacity: 0, y: 40, scale: 0.96 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                initial={{ opacity: 0, y: 32 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.25 } }}
                 viewport={{ once: true, margin: "-40px" }}
-                transition={{ duration: 0.8, ease, delay: (i % 3) * 0.08 }}
+                transition={{ duration: 0.6, ease, delay: (i % 3) * 0.06 }}
               >
                 <ProductCard p={p} index={items.indexOf(p) + 1} />
               </motion.div>
@@ -127,7 +127,7 @@ export default function FeaturedProducts({
         {/* custom spec banner */}
         <Reveal delay={0.1} className="mt-10">
           <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-navy-deep via-navy to-navy-deep px-7 py-8 text-white sm:px-10">
-            <div className="absolute -right-10 -top-16 size-56 rounded-full bg-red/40 blur-3xl" />
+            <div className="absolute -right-10 -top-16 size-56 glow text-red/40" />
             <div className="relative flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
               <div className="flex items-center gap-5">
                 <span className="glass-dark grid size-14 shrink-0 place-items-center rounded-xl">
@@ -164,39 +164,32 @@ export default function FeaturedProducts({
 }
 
 function ProductCard({ p, index }: { p: Product; index: number }) {
-  // spotlight that follows the cursor
-  const sx = useMotionValue(50);
-  const sy = useMotionValue(50);
-  const x = useSpring(sx, { stiffness: 200, damping: 30 });
-  const y = useSpring(sy, { stiffness: 200, damping: 30 });
-  const spotlight = useSpotlight(x, y);
   const studio = p.fit === "studio";
-  // gentle 3D tilt that follows the mouse (desktop pointers only)
-  const rotateX = useTransform(y, [0, 100], [3.5, -3.5]);
-  const rotateY = useTransform(x, [0, 100], [-3.5, 3.5]);
 
   return (
-    <motion.article
+    <article
+      // gentle 3D tilt + light that follow the mouse (desktop pointers only), written straight to the element
       onPointerMove={(e) => {
         if (e.pointerType !== "mouse") return;
-        const r = e.currentTarget.getBoundingClientRect();
-        sx.set(((e.clientX - r.left) / r.width) * 100);
-        sy.set(((e.clientY - r.top) / r.height) * 100);
+        const el = e.currentTarget;
+        const r = el.getBoundingClientRect();
+        const x = e.clientX - r.left;
+        const y = e.clientY - r.top;
+        el.style.setProperty("--mx", `${x}px`);
+        el.style.setProperty("--my", `${y}px`);
+        el.style.transform = `perspective(1100px) rotateX(${3.5 - (y / r.height) * 7}deg) rotateY(${(x / r.width) * 7 - 3.5}deg)`;
       }}
-      onPointerLeave={() => {
-        sx.set(50);
-        sy.set(50);
+      onPointerLeave={(e) => {
+        e.currentTarget.style.transform = "";
       }}
-      whileTap={{ scale: 0.985 }}
-      style={{ rotateX, rotateY, transformPerspective: 1100 }}
-      className={`group relative aspect-[4/5] overflow-hidden rounded-2xl ${studio ? "bg-[#eef0f6]" : "bg-navy-deep"} shadow-[0_20px_50px_-30px_rgba(25,28,104,0.55)] ring-1 ring-black/5 transition-shadow duration-500 will-change-transform hover:shadow-[0_40px_80px_-32px_rgba(25,28,104,0.6)]`}
+      className={`tilt-card group relative aspect-[4/5] overflow-hidden rounded-2xl ${studio ? "bg-[#eef0f6]" : "bg-navy-deep"} shadow-[0_20px_50px_-30px_rgba(25,28,104,0.55)] ring-1 ring-black/5 hover:shadow-[0_40px_80px_-32px_rgba(25,28,104,0.6)]`}
     >
       {studio ? (
         <>
           {/* cool studio backdrop matching the photo's own background + soft brand light for the glass to catch */}
           <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_30%,#f7f8fc_0%,#eef0f6_55%,#e3e7f1_100%)]" />
-          <div className="absolute -bottom-16 -left-10 size-56 rounded-full bg-blue/25 blur-3xl transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-x-6" />
-          <div className="absolute -bottom-20 -right-12 size-52 rounded-full bg-red/20 blur-3xl transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-x-6" />
+          <div className="absolute -bottom-16 -left-10 size-56 glow text-blue/25 transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-x-6" />
+          <div className="absolute -bottom-20 -right-12 size-52 glow text-red/20 transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-x-6" />
           <div className="absolute inset-x-3 top-11 bottom-[42%] transition-transform duration-[1s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-3 group-hover:scale-[1.06] lg:bottom-[5.5rem] lg:group-hover:-translate-y-10">
             {/* square frame so the soft edge fade follows the photo, not the card */}
             <div className="relative mx-auto aspect-square h-full max-w-full [mask-image:radial-gradient(closest-side,#000_80%,transparent_100%)]">
@@ -214,10 +207,10 @@ function ProductCard({ p, index }: { p: Product; index: number }) {
         <>
           {/* studio backdrop in logo blue with a soft key light */}
           <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_0%,#3b3fb0_0%,#2e3192_35%,#191c68_70%,#10124a_100%)]" />
-          <div className="absolute left-1/2 top-[38%] size-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/20 blur-3xl transition-all duration-700 group-hover:bg-white/30" />
-          <div className="absolute -right-16 -top-16 size-48 rounded-full bg-red/25 blur-3xl transition-opacity duration-700 group-hover:opacity-80" />
+          <div className="absolute left-1/2 top-[38%] size-[70%] -translate-x-1/2 -translate-y-1/2 glow text-white/20 transition-all duration-700 group-hover:text-white/30" />
+          <div className="absolute -right-16 -top-16 size-48 glow text-red/25 transition-opacity duration-700 group-hover:opacity-80" />
           {/* floor reflection */}
-          <div className="absolute inset-x-[18%] bottom-[46%] h-6 rounded-[50%] bg-black/35 blur-xl lg:bottom-[22%]" />
+          <div className="absolute inset-x-[18%] bottom-[46%] h-6 rounded-[50%] bg-[radial-gradient(closest-side,rgba(0,0,0,.35),transparent)] lg:bottom-[22%]" />
           <div className="absolute inset-x-3 top-11 bottom-[42%] transition-transform duration-[1s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-3 group-hover:scale-[1.06] lg:bottom-[5.5rem] lg:group-hover:-translate-y-10">
             <Image
               src={img.products[p.slug]}
@@ -242,10 +235,7 @@ function ProductCard({ p, index }: { p: Product; index: number }) {
         </>
       )}
       {/* cursor spotlight */}
-      <motion.div
-        className={`pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 ${studio ? "mix-blend-soft-light" : ""}`}
-        style={{ background: spotlight }}
-      />
+      <span aria-hidden className="tilt-light" />
 
       {/* whole card opens the product page */}
       <Link href={`/products/${p.slug}`} aria-label={`${p.name} — details`} className="absolute inset-0 z-[1]" />
@@ -314,10 +304,6 @@ function ProductCard({ p, index }: { p: Product; index: number }) {
       </div>
       {/* red accent line */}
       <span className="absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-red to-blue transition-transform duration-700 group-hover:scale-x-100" />
-    </motion.article>
+    </article>
   );
-}
-
-function useSpotlight(x: MotionValue<number>, y: MotionValue<number>) {
-  return useMotionTemplate`radial-gradient(420px circle at ${x}% ${y}%, rgba(255,255,255,0.16), transparent 45%)`;
 }
