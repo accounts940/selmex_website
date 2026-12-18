@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 const facts: [string, string][] = [
   ["Legal name", company.name],
-  ["Established", String(company.established)],
+  ["Established", `In business since ${company.established}, incorporated as a private limited company in 2023`],
   ["Registered office", company.offices[0].address],
   ["Manufacturing plant", company.offices[1].address],
   ["Product range", productCategories.join(", ")],
