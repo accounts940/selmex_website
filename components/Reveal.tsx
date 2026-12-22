@@ -4,14 +4,14 @@ import { motion, type HTMLMotionProps } from "framer-motion";
 
 export const ease = [0.22, 1, 0.36, 1] as const;
 
-type Props = HTMLMotionProps<"div"> & { delay?: number; y?: number };
+type Props = HTMLMotionProps<"div"> & { delay?: number; y?: number; x?: number };
 
 /** Fade + lift into view, once. Animates only opacity and transform, so it stays smooth while scrolling. */
-export default function Reveal({ delay = 0, y = 24, children, ...rest }: Props) {
+export default function Reveal({ delay = 0, y = 24, x = 0, children, ...rest }: Props) {
   return (
     <motion.div
-      initial={{ opacity: 0, transform: `translateY(${y}px)` }}
-      whileInView={{ opacity: 1, transform: "translateY(0px)" }}
+      initial={{ opacity: 0, transform: `translate(${x}px, ${y}px)` }}
+      whileInView={{ opacity: 1, transform: "translate(0px, 0px)" }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.7, ease, delay }}
       {...rest}

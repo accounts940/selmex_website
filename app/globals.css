@@ -159,6 +159,10 @@ body {
 }
 @keyframes journey-fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes journey-dot { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+/* "What's next": a gentle pulse */
+.journey-pulse { animation: journey-pulse 2s ease-in-out infinite; }
+@keyframes journey-pulse { 50% { transform: scale(.55); opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { .journey-pulse { animation: none; } }
 
 /* soft light that follows the mouse across the page */
 .pointer-light {
