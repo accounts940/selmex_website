@@ -81,7 +81,7 @@ export const chapters: Chapter[] = [
     intro: "Our own tape plant in Bahadurgarh, and every step since has added speed, automation and capacity.",
     milestones: [
       { year: "2016", title: "Commissioning our Bahadurgarh plant", text: "Our manufacturing facility in Bahadurgarh, Haryana, commences production of BOPP and adhesive tapes." },
-      { year: "2018", title: "Upgrading our manufacturing", text: "Fully automatic cutting and packing machines, plus water-based coating for foam and tape." },
+      { year: "2018", title: "Upgrading our manufacturing", text: "Fully automatic cutting and packing machines, plus water-based coating for foams and tapes." },
       { year: "2020", title: "Selmex goes international", text: "We begin exporting our premium-quality finished goods to Europe and the UK." },
       { year: "2023", title: "Selmex Industries Pvt. Ltd.", text: "The business is incorporated as a private limited company." },
       { year: "2024", title: "Expanding our plant", text: "The plant expands to 18,000\u00a0sq\u00a0ft, giving us greater output and capacity." },
