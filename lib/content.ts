@@ -319,4 +319,4 @@ export const categoryHref = (title: string) => {
 
 // Industries and their product lists live in lib/sectors.ts
 
-export const exportRegions = ["Middle East", "Africa", "South Asia", "South-East Asia", "Europe"]; // TODO: confirm
+export const exportRegions = ["Europe", "UK"]; // confirmed by Selmex, 22 Dec 2026
