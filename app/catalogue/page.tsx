@@ -314,8 +314,9 @@ export default function CataloguePage() {
                   </div>
                   <div className="mt-[2.5mm] text-[8.5pt] leading-[1.6] text-muted">
                     {o.phones.join(" · ")}
-                    <br />
-                    {o.emails.join(" · ")}
+                    {o.emails.map((e) => (
+                      <div key={e}>{e}</div>
+                    ))}
                   </div>
                 </div>
               ))}

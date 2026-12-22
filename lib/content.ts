@@ -26,7 +26,7 @@ export const company = {
       city: "Karol Bagh, New Delhi",
       address: "T-2312, Faiz Road, Karol Bagh, New Delhi – 110005",
       phones: ["011-41600641"],
-      emails: ["nitish@foamtapes.in"],
+      emails: ["nitish@foamtapes.in", "md@selmex.in"],
       // Google Maps listing "Selmex industries"
       geo: { lat: 28.6458278, lng: 77.1974975 },
       mapLink: "https://maps.app.goo.gl/vvCLja36MFkKjAZJ7",
@@ -36,7 +36,7 @@ export const company = {
       city: "Bahadurgarh, Haryana",
       address: "GR-100, Ganpati Dham Industrial Area, Bahadurgarh, Haryana – 124507",
       phones: ["01276-298820"],
-      emails: ["selmexent@gmail.com", "accounts@foamtapes.in"],
+      emails: ["selmexent@gmail.com", "info@foamtapes.in"],
       // Google Maps listing "Selmex industries haryana unit"
       geo: { lat: 28.7109888, lng: 76.9037728 },
       mapLink: "https://maps.app.goo.gl/kywHwRuAN87TGyqw7",

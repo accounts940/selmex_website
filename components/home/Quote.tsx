@@ -44,11 +44,13 @@ export default function Quote({ industry, product }: { industry?: string; produc
                     <a key={p} href={telHref(p)} className="hover:text-red">{p}</a>
                   ))}
                 </div>
-                <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
-                  <Mail className="size-4 text-red" />
-                  {o.emails.map((e) => (
-                    <a key={e} href={`mailto:${e}`} className="hover:text-red">{e}</a>
-                  ))}
+                <div className="mt-1 flex items-start gap-x-4 text-sm text-muted">
+                  <Mail className="mt-0.5 size-4 shrink-0 text-red" />
+                  <div className="flex min-w-0 flex-col items-start gap-1">
+                    {o.emails.map((e) => (
+                      <a key={e} href={`mailto:${e}`} className="hover:text-red">{e}</a>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
