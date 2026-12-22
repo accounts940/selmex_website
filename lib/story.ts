@@ -37,8 +37,8 @@ export const chapters: Chapter[] = [
     milestones: [
       { year: "1967", title: "The first office", text: "Prem Gupta opens a small office in Sita Ram Bazar, trading iron rods and sanitary pipes." },
       { year: "1985", title: "A bigger base", text: "The business moves to Karol Bagh, where the office also becomes our warehouse." },
-      { year: "1990", title: "Into foam and tape", text: "A new office in Paharganj, trading EPE foam tapes. Our first step into the products we are known for today." },
-      { year: "1997", title: "Our first machine", text: "An air bubble bag machine in Karol Bagh. From trading, we start making." },
+      { year: "1990", title: "EPE foam sheets and air bubble rolls", text: "A new office in Paharganj begins trading EPE foam sheets, foam tapes and air bubble rolls. The turning point that made us who we are today." },
+      { year: "1997", title: "Into packaging products", text: "Our first air bubble bag machine starts up in Karol Bagh, taking us from trading to making packaging products." },
     ],
   },
   {
@@ -53,7 +53,7 @@ export const chapters: Chapter[] = [
       story: "Opened a new factory in Ghaziabad making galvanised earthing poles, taking the family business further into manufacturing.",
     },
     milestones: [
-      { year: "2004", title: "Ghaziabad factory", text: "Ravi Gupta opens a factory in Navyug Market, Ghaziabad, making galvanised earthing poles." },
+      { year: "2004", title: "Diversification into the steel industry", text: "Ravi Gupta opens a factory in Navyug Market, Ghaziabad, manufacturing galvanised earthing poles." },
     ],
   },
   {
@@ -65,12 +65,12 @@ export const chapters: Chapter[] = [
     person: {
       name: "Nitish Gupta",
       note: "Managing Director",
-      story: "Took over in 2010 and turned the business towards adhesive tape: from trading and imports to our own plant, automatic lines and exports.",
+      story: "Joined the family business in 2010 and led its move into adhesive tape: from imports to our own plant, automatic lines and exports.",
     },
     milestones: [
-      { year: "2010", title: "Nitish Gupta takes over", text: "The business starts trading and importing adhesive tape." },
+      { year: "2010", title: "Nitish Gupta joins the family business", text: "The business begins importing special and adhesive tapes." },
       { year: "2011", title: "Converting tape", text: "We start converting adhesive tape into finished rolls." },
-      { year: "2014", title: "Hacker imports", text: "We become importers of Hacker PU foam and silicone." },
+      { year: "2014", title: "Entering the construction sealant market", text: "Bringing high-quality construction sealants from around the world to India." },
     ],
   },
   {
@@ -80,12 +80,12 @@ export const chapters: Chapter[] = [
     title: "The next level",
     intro: "Our own tape plant in Bahadurgarh, and every step since has added speed, automation and capacity.",
     milestones: [
-      { year: "2016", title: "Our Bahadurgarh plant", text: "We open our factory in Bahadurgarh and start making BOPP and adhesive tape." },
-      { year: "2018", title: "Built for speed", text: "Fully automatic cutting and packing machines, plus water-based coating for foam and tape." },
-      { year: "2020", title: "Going global", text: "Exports begin, with automatic slitting and packing lines in the plant." },
+      { year: "2016", title: "Commissioning our Bahadurgarh plant", text: "Our own manufacturing facility in Bahadurgarh, Haryana, commences production of BOPP and adhesive tapes." },
+      { year: "2018", title: "Upgrading our manufacturing", text: "Fully automatic cutting and packing machines, plus water-based coating for foam and tape." },
+      { year: "2020", title: "Selmex goes international", text: "We begin exporting our finished goods to Europe and the UK, supported by automatic slitting and packing lines." },
       { year: "2023", title: "Selmex Industries Pvt. Ltd.", text: "The business is incorporated as a private limited company." },
-      { year: "2024", title: "More space", text: "The plant grows to 7,000\u00a0sq\u00a0ft for more output and capacity." },
-      { year: "2026", title: "Faster coating", text: "A new high-speed hot melt coating machine joins the line." },
+      { year: "2024", title: "Expanding our plant", text: "The plant expands to 18,000\u00a0sq\u00a0ft, giving us greater output and capacity." },
+      { year: "2026", title: "Advancing our coating technology", text: "A new high-speed hot melt coating machine joins our production line." },
     ],
   },
   {
