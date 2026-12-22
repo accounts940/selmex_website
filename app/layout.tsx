@@ -9,7 +9,7 @@ import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import SiteAnalytics from "@/components/SiteAnalytics";
 import JsonLd from "@/components/JsonLd";
-import { company, siteUrl } from "@/lib/content";
+import { company, siteUrl, telHref } from "@/lib/content";
 import { leaders, team } from "@/lib/team";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -73,7 +73,7 @@ const orgSchema = [
     foundingDate: String(company.established),
     slogan: company.tagline,
     email: company.email,
-    telephone: company.phone,
+    telephone: telHref(company.phone).slice(4), // international format
     // owner, directors and sales team, so search engines know who runs the company
     ...(leaders.length + team.length
       ? { employee: [...leaders, ...team].map((p) => ({ "@type": "Person", name: p.name, jobTitle: p.roles.join(", ") })) }
@@ -82,7 +82,7 @@ const orgSchema = [
       {
         "@type": "ContactPoint",
         contactType: "sales",
-        telephone: company.phone,
+        telephone: telHref(company.phone).slice(4), // international format
         email: company.email,
         areaServed: ["IN", "Worldwide"],
         availableLanguage: ["en", "hi"],

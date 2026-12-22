@@ -10,7 +10,7 @@ export const company = {
   established: 1967,
   tagline: "Packaging & Bonding Solutions",
   // primary contact shown in the header (contact details from the brochure)
-  phone: "+91 84478 85443",
+  phone: "011-41600641", // office landline for now; new mobile numbers to come from Selmex
   email: "nitish@foamtapes.in",
   whatsapp: "918882576457", // +91 88825 76457 — digits only, with country code
   website: "www.selmex.in",
@@ -25,7 +25,7 @@ export const company = {
       label: "Registered Office",
       city: "Karol Bagh, New Delhi",
       address: "T-2312, Faiz Road, Karol Bagh, New Delhi – 110005",
-      phones: ["011-41600641", "+91 84478 85443", "+91 82878 56827"],
+      phones: ["011-41600641"],
       emails: ["nitish@foamtapes.in"],
       // Google Maps listing "Selmex industries"
       geo: { lat: 28.6458278, lng: 77.1974975 },
@@ -35,7 +35,7 @@ export const company = {
       label: "Works",
       city: "Bahadurgarh, Haryana",
       address: "GR-100, Ganpati Dham Industrial Area, Bahadurgarh, Haryana – 124507",
-      phones: ["+91 70567 67604", "01276-298820"],
+      phones: ["01276-298820"],
       emails: ["selmexent@gmail.com", "accounts@foamtapes.in"],
       // Google Maps listing "Selmex industries haryana unit"
       geo: { lat: 28.7109888, lng: 76.9037728 },
@@ -44,7 +44,7 @@ export const company = {
   ],
 };
 
-/** "011-41600641" → "tel:+911141600641", "+91 84478 85443" → "tel:+918447885443" */
+/** "011-41600641" → "tel:+911141600641", "+91 98765 43210" → "tel:+919876543210" */
 export const telHref = (n: string) => {
   const d = n.replace(/[^\d+]/g, "");
   return "tel:" + (d.startsWith("+") ? d : d.startsWith("0") ? "+91" + d.slice(1) : d);
