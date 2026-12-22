@@ -60,13 +60,13 @@ export default function Footer() {
                         <a key={p} href={telHref(p)} className="hover:text-white">{p}</a>
                       ))}
                     </div>
-                    <div className="mt-1 flex items-start gap-x-3 text-white/75">
-                      <Mail className="mt-1 size-3.5 shrink-0 text-red" />
-                      <div className="flex min-w-0 flex-col items-start gap-1">
-                        {o.emails.map((e) => (
-                          <a key={e} href={`mailto:${e}`} className="hover:text-white">{e}</a>
-                        ))}
-                      </div>
+                    <div className="mt-1 flex flex-col items-start gap-1 text-white/75">
+                      {o.emails.map((e) => (
+                        <a key={e} href={`mailto:${e}`} className="inline-flex items-center gap-x-3 hover:text-white">
+                          <Mail className="size-3.5 shrink-0 text-red" />
+                          {e}
+                        </a>
+                      ))}
                     </div>
                   </div>
                 </div>
