@@ -21,8 +21,8 @@ export type Person = {
 };
 
 export const leaders: Person[] = [
-  { name: "Swati Gupta", roles: ["Founder"] },
-  { name: "Nitish Gupta", roles: ["Managing Director"] },
+  { name: "Swati Gupta", roles: ["Founder"], qualification: "MBA, FMS Delhi" },
+  { name: "Nitish Gupta", roles: ["Managing Director"], qualification: "BBA, Guru Gobind Singh Indraprastha University" },
 ];
 
 export const team: Person[] = [
