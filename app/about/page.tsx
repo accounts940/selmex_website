@@ -88,7 +88,7 @@ export default function AboutPage() {
           </div>
           <Reveal className="lg:pt-10">
             <p className="text-lg leading-relaxed text-muted">
-              Selmex began in 1967, when Prem Gupta opened a small trading office in Sita Ram Bazar, Delhi. Today, led by
+              Selmex began in 1967, when Prem Gupta established a trading firm in Sita Ram Bazar, Delhi. Today, led by
               his grandson Nitish Gupta, we make packaging, construction, HVAC and double-sided tapes at our plant in
               Bahadurgarh, Haryana, and look after customers from our office in Karol Bagh, New Delhi.
             </p>

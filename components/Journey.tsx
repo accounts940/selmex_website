@@ -162,7 +162,7 @@ export default function Journey() {
           <H2>Three generations. One growing business.</H2>
           <Reveal>
             <p className="mt-5 text-lg leading-relaxed text-muted">
-              From a small trading office in 1967 to a modern tape plant in Bahadurgarh.
+              From a trading firm established in 1967 to a modern tape manufacturing facility in Bahadurgarh, Haryana.
             </p>
           </Reveal>
         </div>
