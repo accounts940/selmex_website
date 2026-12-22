@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import PageHero from "@/components/PageHero";
 import Quote from "@/components/home/Quote";
 import ContactMaps from "@/components/ContactMaps";
+import { SalesTeam } from "@/components/Team";
 import { img } from "@/lib/images";
 
 export const metadata: Metadata = {
@@ -20,6 +21,7 @@ export default function ContactPage() {
         text="Reach our corporate office in Karol Bagh, New Delhi or our manufacturing plant in Bahadurgarh, Haryana. Domestic and international enquiries welcome."
         image={img.port}
       />
+      <SalesTeam />
       <ContactMaps />
       <Quote />
     </>

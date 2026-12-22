@@ -10,6 +10,7 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import SiteAnalytics from "@/components/SiteAnalytics";
 import JsonLd from "@/components/JsonLd";
 import { company, siteUrl } from "@/lib/content";
+import { leaders, team } from "@/lib/team";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const interTight = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tight", display: "swap" });
@@ -73,6 +74,10 @@ const orgSchema = [
     slogan: company.tagline,
     email: company.email,
     telephone: company.phone,
+    // owner, directors and sales team, so search engines know who runs the company
+    ...(leaders.length + team.length
+      ? { employee: [...leaders, ...team].map((p) => ({ "@type": "Person", name: p.name, jobTitle: p.roles.join(", ") })) }
+      : {}),
     contactPoint: [
       {
         "@type": "ContactPoint",

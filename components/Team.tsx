@@ -1,0 +1,179 @@
+import Image from "next/image";
+import { Mail, MessageCircle, Phone } from "lucide-react";
+import Reveal, { Eyebrow, H2 } from "@/components/Reveal";
+import { company, telHref, waHref } from "@/lib/content";
+import { initials, leaders, sales, team, type Person } from "@/lib/team";
+
+const card = "rounded-2xl bg-white shadow-[0_20px_50px_-30px_rgba(25,28,104,0.55)] ring-1 ring-black/5";
+
+/** Photo space: the photo if there is one, otherwise neat initials on the brand navy. */
+function Portrait({ p, className, text, sizes }: { p: Person; className: string; text: string; sizes: string }) {
+  return (
+    <div className={`relative overflow-hidden bg-gradient-to-br from-navy-deep via-navy to-[#3b3fa8] ${className}`}>
+      {p.photo ? (
+        <Image
+          src={p.photo}
+          alt={`${p.name}, ${p.roles.join(", ")}`}
+          fill
+          sizes={sizes}
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+        />
+      ) : (
+        <>
+          <span aria-hidden className="absolute -right-1/4 -top-1/4 size-3/4 rounded-full bg-white/[0.06]" />
+          <span
+            aria-hidden
+            className="absolute -bottom-1/3 -left-1/4 size-full rounded-full bg-[radial-gradient(circle,rgba(225,35,43,0.32),transparent_65%)]"
+          />
+          <span
+            aria-hidden
+            className={`absolute inset-0 grid place-items-center font-display font-semibold tracking-wide text-white/90 transition-transform duration-700 ease-out group-hover:scale-[1.06] ${text}`}
+          >
+            {initials(p.name)}
+          </span>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Positions: the main one in navy, a second one on the line below in grey. */
+function Roles({ p, className = "" }: { p: Person; className?: string }) {
+  const [main, ...more] = p.roles;
+  return (
+    <div className={className}>
+      <div className="text-[0.82rem] font-semibold leading-snug text-navy sm:text-sm">{main}</div>
+      {more.map((r) => (
+        <div key={r} className="mt-0.5 text-[0.82rem] leading-snug text-muted sm:text-sm">
+          {r}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** One person: photo space, name, role and a line kept free for the qualification */
+function PersonCard({ p, big }: { p: Person; big?: boolean }) {
+  return (
+    <article className={`group flex h-full flex-col overflow-hidden ${card}`}>
+      <Portrait
+        p={p}
+        className={big ? "aspect-square sm:aspect-[4/5]" : "aspect-square"}
+        text={big ? "text-4xl sm:text-6xl" : "text-3xl sm:text-5xl"}
+        sizes={big ? "(min-width:640px) 300px, 45vw" : "(min-width:640px) 220px, 45vw"}
+      />
+      <div className={`flex flex-1 flex-col ${big ? "p-4 sm:p-6" : "p-4 sm:p-5"}`}>
+        <span aria-hidden className="mb-3 block h-[3px] w-8 rounded-full bg-gradient-to-r from-red to-navy" />
+        <h3 className={`mb-0 font-display font-semibold leading-snug text-ink ${big ? "text-base sm:text-xl" : "text-base sm:text-lg"}`}>
+          {p.name}
+        </h3>
+        <Roles p={p} className="mb-4 mt-1" />
+        {/* qualification: the space is kept even when empty, so all cards stay the same size */}
+        <p className="mt-auto min-h-[3.4rem] border-t border-line pt-3 text-sm leading-snug text-muted">{p.qualification}</p>
+      </div>
+    </article>
+  );
+}
+
+/** About page: founder and managing director, then the team */
+export function Leadership() {
+  if (!leaders.length && !team.length) return null;
+  return (
+    <section className="py-24 lg:py-28">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        {leaders.length > 0 && (
+          <>
+            <div className="mx-auto max-w-2xl text-center">
+              <Eyebrow>Our leadership</Eyebrow>
+              <H2>The people behind Selmex.</H2>
+            </div>
+            <div className="mt-12 flex flex-wrap justify-center gap-3 sm:mt-14 sm:gap-6">
+              {leaders.map((p, i) => (
+                <Reveal key={p.name} delay={i * 0.08} className="w-[calc(50%-0.375rem)] sm:w-[300px]">
+                  <PersonCard p={p} big />
+                </Reveal>
+              ))}
+            </div>
+          </>
+        )}
+        {team.length > 0 && (
+          <>
+            <div className={`mx-auto max-w-2xl text-center ${leaders.length ? "mt-24 lg:mt-28" : ""}`}>
+              <Eyebrow>Our team</Eyebrow>
+              <H2>The faces of Selmex Industries.</H2>
+              <Reveal>
+                <p className="mt-5 text-lg leading-relaxed text-muted">
+                  The people who run our sales, production and purchase, and the main reason for Selmex&apos;s growth.
+                </p>
+              </Reveal>
+            </div>
+            <div className="mt-12 flex flex-wrap justify-center gap-3 sm:mt-14 sm:gap-5">
+              {team.map((p, i) => (
+                <Reveal key={p.name} delay={i * 0.06} className="w-[calc(50%-0.375rem)] sm:w-[220px] lg:w-[calc(20%-1rem)]">
+                  <PersonCard p={p} />
+                </Reveal>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
+const btn = "inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors duration-300";
+
+/** Contact page: the sales people, with the company's call / WhatsApp / email */
+export function SalesTeam() {
+  if (!sales.length) return null;
+  return (
+    <section className="mx-auto max-w-7xl px-5 pt-24 sm:px-8 lg:pt-28">
+      <Reveal>
+        <Eyebrow>Sales team</Eyebrow>
+        <H2>Talk to our sales team.</H2>
+        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
+          Call, WhatsApp or email us and our sales team will get back to you with pricing and availability.
+        </p>
+      </Reveal>
+      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {sales.map((p, i) => (
+          <Reveal key={p.name} delay={i * 0.08} className="h-full">
+            <article className={`group flex h-full items-center gap-4 p-4 sm:p-5 ${card}`}>
+              <Portrait p={p} className="size-[4.5rem] shrink-0 rounded-xl" text="text-2xl" sizes="72px" />
+              <div className="min-w-0">
+                <h3 className="font-display text-lg font-semibold leading-snug text-ink">{p.name}</h3>
+                <Roles p={p} className="mt-1" />
+                {/* qualification: space kept for later */}
+                <p className="mt-1 min-h-[1.25rem] text-sm text-muted">{p.qualification}</p>
+                {(p.phone || p.email) && (
+                  <div className="mt-1 flex flex-wrap gap-x-3 text-sm">
+                    {p.phone && <a href={telHref(p.phone)} className="text-navy hover:text-red">{p.phone}</a>}
+                    {p.email && <a href={`mailto:${p.email}`} className="text-navy hover:text-red">{p.email}</a>}
+                  </div>
+                )}
+              </div>
+            </article>
+          </Reveal>
+        ))}
+      </div>
+      <Reveal delay={0.15}>
+        <div className="mt-6 flex flex-wrap gap-2.5">
+          <a href={telHref(company.phone)} className={`${btn} bg-navy text-white hover:bg-navy-deep`}>
+            <Phone className="size-4" /> {company.phone}
+          </a>
+          <a
+            href={waHref("Hello Selmex, I have an enquiry.")}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${btn} border border-line bg-white text-navy hover:border-[#25D366] hover:text-[#128C4B]`}
+          >
+            <MessageCircle className="size-4" /> WhatsApp
+          </a>
+          <a href={`mailto:${company.email}`} className={`${btn} border border-line bg-white text-navy hover:border-navy`}>
+            <Mail className="size-4" /> {company.email}
+          </a>
+        </div>
+      </Reveal>
+    </section>
+  );
+}

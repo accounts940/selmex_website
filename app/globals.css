@@ -147,6 +147,19 @@ body {
     .tilt-card:hover .card-bar { opacity: 0; visibility: hidden; transform: translate3d(0, -14px, 0); }
   }
 }
+/* ---------- Our journey (About page) ----------
+   The red line fills and each dot lights up as you scroll past it. Transform and opacity only.
+   Without scroll timelines (or with reduced motion) everything is simply shown filled. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .journey-rail { view-timeline: --rail block; }
+    .journey-fill { transform-origin: top; animation: journey-fill linear both; animation-timeline: --rail; animation-range: cover 20% cover 75%; }
+    .journey-dot { animation: journey-dot linear both; animation-timeline: view(); animation-range: entry 100% cover 45%; }
+  }
+}
+@keyframes journey-fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes journey-dot { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
 /* soft light that follows the mouse across the page */
 .pointer-light {
   position: fixed;

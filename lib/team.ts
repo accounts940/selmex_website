@@ -1,0 +1,42 @@
+/**
+ * People shown on the website.
+ *  - leaders: About page, "Our leadership" (large cards)
+ *  - team:    About page, "Our team" (smaller cards)
+ *             People marked sales: true also appear on the Contact page under "Talk to our sales team".
+ * Leave a list empty and its section is hidden.
+ *
+ * photo:         optional. Put the picture in public/team/ and write e.g. "/team/swati-gupta.jpg".
+ *                Without a photo, the person's initials are shown in the photo space.
+ * qualification: optional. The line is kept free in the design until it is filled in.
+ * phone / email: optional. Shown on that person's card on the Contact page.
+ */
+export type Person = {
+  name: string;
+  roles: string[]; // one or two positions, each shown on its own line
+  qualification?: string;
+  photo?: string;
+  phone?: string;
+  email?: string;
+  sales?: boolean;
+};
+
+export const leaders: Person[] = [
+  { name: "Swati Gupta", roles: ["Founder"] },
+  { name: "Nitish Gupta", roles: ["Managing Director"] },
+];
+
+export const team: Person[] = [
+  { name: "Hanumant Singh", roles: ["General Manager", "Head Sales Manager"], sales: true },
+  { name: "Shivanand Goand", roles: ["Assistant General Manager", "Head Production Manager"] },
+  { name: "Manjeet Singh", roles: ["Senior Sales Executive"], sales: true },
+  { name: "Preeti", roles: ["Senior Sales Executive"], sales: true },
+  { name: "Vipin Yadav", roles: ["Executive Assistant", "Purchase Executive"] },
+];
+
+export const sales = team.filter((p) => p.sales);
+
+/** "Mr. Rajesh Kumar Sharma" -> "RS", "Preeti" -> "P" */
+export const initials = (name: string) => {
+  const w = name.replace(/\b(mr|mrs|ms|dr|shri|smt)\.?\s+/gi, "").trim().split(/\s+/);
+  return ((w[0]?.[0] ?? "") + (w.length > 1 ? w[w.length - 1][0] : "")).toUpperCase();
+};
