@@ -52,19 +52,19 @@ function Roles({ p, className = "" }: { p: Person; className?: string }) {
   );
 }
 
-/** One person: photo space, name, role and a line kept free for the qualification */
-function PersonCard({ p, big }: { p: Person; big?: boolean }) {
+/** Founder and managing director: large card with photo space, name, role and qualification */
+function LeaderCard({ p }: { p: Person }) {
   return (
     <article className={`group flex h-full flex-col overflow-hidden ${card}`}>
       <Portrait
         p={p}
-        className={big ? "aspect-square sm:aspect-[4/5]" : "aspect-square"}
-        text={big ? "text-4xl sm:text-6xl" : "text-3xl sm:text-5xl"}
-        sizes={big ? "(min-width:640px) 300px, 45vw" : "(min-width:640px) 240px, (min-width:520px) 30vw, 45vw"}
+        className="aspect-square sm:aspect-[4/5]"
+        text="text-4xl sm:text-6xl"
+        sizes="(min-width:640px) 300px, 45vw"
       />
-      <div className={`flex flex-1 flex-col ${big ? "p-4 sm:p-6" : "p-4 sm:p-5"}`}>
+      <div className="flex flex-1 flex-col p-4 sm:p-6">
         <span aria-hidden className="mb-3 block h-[3px] w-8 rounded-full bg-gradient-to-r from-red to-navy" />
-        <h3 className={`mb-0 font-display font-semibold leading-snug text-ink ${big ? "text-base sm:text-xl" : "text-base sm:text-lg"}`}>
+        <h3 className="font-display text-base font-semibold leading-snug text-ink sm:text-xl">
           {p.name}
         </h3>
         <Roles p={p} className="mb-4 mt-1" />
@@ -75,11 +75,32 @@ function PersonCard({ p, big }: { p: Person; big?: boolean }) {
   );
 }
 
+/** Small card used for the team on the About and Contact pages: close-up photo, name and position beside it */
+function StaffCard({ p }: { p: Person }) {
+  return (
+    <article className={`group flex h-full items-center gap-4 p-4 sm:p-5 ${card}`}>
+      <Portrait p={p} className="size-20 shrink-0 rounded-xl sm:size-24" text="text-2xl" sizes="144px" close />
+      <div className="min-w-0">
+        <h3 className="font-display text-lg font-semibold leading-snug text-ink">{p.name}</h3>
+        <Roles p={p} className="mt-1" />
+        {/* qualification: space kept for later */}
+        <p className="mt-1 min-h-[1.25rem] text-sm text-muted">{p.qualification}</p>
+        {(p.phone || p.email) && (
+          <div className="mt-1 flex flex-wrap gap-x-3 text-sm">
+            {p.phone && <a href={telHref(p.phone)} className="text-navy hover:text-red">{p.phone}</a>}
+            {p.email && <a href={`mailto:${p.email}`} className="text-navy hover:text-red">{p.email}</a>}
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}
+
 /** About page: founder and managing director, then the team */
 export function Leadership() {
   if (!leaders.length && !team.length) return null;
   return (
-    <section className="later [--hd:2156px] [--hm:2160px] py-24 lg:py-28">
+    <section className="later [--hd:1555px] [--hm:1812px] py-24 lg:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         {leaders.length > 0 && (
           <>
@@ -90,7 +111,7 @@ export function Leadership() {
             <div className="mt-12 flex flex-wrap justify-center gap-3 sm:mt-14 sm:gap-6">
               {leaders.map((p, i) => (
                 <Reveal key={p.name} delay={i * 0.08} className="w-[calc(50%-0.375rem)] sm:w-[300px]">
-                  <PersonCard p={p} big />
+                  <LeaderCard p={p} />
                 </Reveal>
               ))}
             </div>
@@ -107,10 +128,10 @@ export function Leadership() {
                 </p>
               </Reveal>
             </div>
-            <div className="mx-auto mt-12 flex max-w-[760px] flex-wrap justify-center gap-3 sm:mt-14 sm:gap-5">
+            <div className="mt-12 grid gap-3 min-[560px]:grid-cols-2 sm:mt-14 sm:gap-4 lg:grid-cols-3">
               {team.map((p, i) => (
-                <Reveal key={p.name} delay={i * 0.06} className="w-[calc(50%-0.375rem)] min-[520px]:w-[calc(33.333%-0.5rem)] sm:w-[calc(33.333%-0.85rem)]">
-                  <PersonCard p={p} />
+                <Reveal key={p.name} delay={i * 0.06} className="h-full">
+                  <StaffCard p={p} />
                 </Reveal>
               ))}
             </div>
@@ -138,21 +159,7 @@ export function SalesTeam() {
       <div className="mt-10 grid gap-4 sm:grid-cols-2">
         {sales.map((p, i) => (
           <Reveal key={p.name} delay={i * 0.08} className="h-full">
-            <article className={`group flex h-full items-center gap-4 p-4 sm:p-5 ${card}`}>
-              <Portrait p={p} className="size-20 shrink-0 rounded-xl sm:size-24" text="text-2xl" sizes="144px" close />
-              <div className="min-w-0">
-                <h3 className="font-display text-lg font-semibold leading-snug text-ink">{p.name}</h3>
-                <Roles p={p} className="mt-1" />
-                {/* qualification: space kept for later */}
-                <p className="mt-1 min-h-[1.25rem] text-sm text-muted">{p.qualification}</p>
-                {(p.phone || p.email) && (
-                  <div className="mt-1 flex flex-wrap gap-x-3 text-sm">
-                    {p.phone && <a href={telHref(p.phone)} className="text-navy hover:text-red">{p.phone}</a>}
-                    {p.email && <a href={`mailto:${p.email}`} className="text-navy hover:text-red">{p.email}</a>}
-                  </div>
-                )}
-              </div>
-            </article>
+            <StaffCard p={p} />
           </Reveal>
         ))}
       </div>

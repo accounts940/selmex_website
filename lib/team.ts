@@ -1,7 +1,7 @@
 /**
  * People shown on the website.
  *  - leaders: About page, "Our leadership" (large cards)
- *  - team:    About page, "Our team" (smaller cards)
+ *  - team:    About page, "Our team" (small cards, photo beside the name)
  *             People marked sales: true also appear on the Contact page under "Talk to our sales team".
  * Leave a list empty and its section is hidden.
  *
