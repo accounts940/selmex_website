@@ -9,6 +9,7 @@ const PEOPLE = [
   { file: "76.webp", out: "hanumant-singh", x: 628, top: 74, head: 470, collar: [523, 752] },
   { file: "77.webp", out: "pradeep-tiwari", x: 603, top: 92, head: 475, collar: [520, 734], collarTop: 529 },
   { file: "78.webp", out: "manjeet-singh", x: 628, top: 150, head: 478, collar: [515, 754] },
+  { file: "80.webp", out: "vipin-yadav", x: 626, top: 100, head: 507, collar: [517, 732] },
 ];
 const SIZE = 800, HEAD = 0.38, TOP = 0.14; // head height and space above it, as a part of the picture
 const src = process.argv[2], dest = path.join(__dirname, "../public/team");

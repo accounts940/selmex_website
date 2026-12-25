@@ -31,7 +31,7 @@ export const team: Person[] = [
   { name: "Manjeet Singh", roles: ["Senior Sales Executive"], photo: "/team/manjeet-singh.webp", sales: true },
   { name: "Pradeep Tiwari", roles: ["Senior Sales Executive"], photo: "/team/pradeep-tiwari.webp", sales: true },
   { name: "Preeti", roles: ["Senior Sales Executive"], sales: true },
-  { name: "Vipin Yadav", roles: ["Executive Assistant", "Purchase Executive"] },
+  { name: "Vipin Yadav", roles: ["Executive Assistant", "Purchase Executive"], photo: "/team/vipin-yadav.webp" },
 ];
 
 export const sales = team.filter((p) => p.sales);
