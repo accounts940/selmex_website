@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { products, siteUrl } from "@/lib/content";
 import { sectors } from "@/lib/sectors";
+import { testReportSlugs } from "@/lib/testReports";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
@@ -14,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("", 1, "weekly"),
     page("/products", 0.9, "weekly"),
     ...products.map((p) => page(`/products/${p.slug}`, 0.8)),
+    ...testReportSlugs.map((slug) => page(`/products/${slug}/test-report`, 0.5)),
     page("/industries", 0.7),
     ...sectors.map((s) => page(`/industries/${s.slug}`, 0.6)),
     page("/about", 0.6),

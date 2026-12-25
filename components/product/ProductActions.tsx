@@ -1,13 +1,14 @@
 ﻿"use client";
 
 import { useState } from "react";
-import { ArrowRight, Check, FileDown, Link2 } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Check, FileDown, FlaskConical, Link2 } from "lucide-react";
 import { catalogueUrl, waHref } from "@/lib/content";
 import { track } from "@/lib/track";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 
-/** Quote / WhatsApp / catalogue / share buttons on a product page */
-export default function ProductActions({ name, slug }: { name: string; slug: string }) {
+/** Quote / WhatsApp / catalogue / test report / share buttons on a product page */
+export default function ProductActions({ name, slug, report = false }: { name: string; slug: string; report?: boolean }) {
   const [copied, setCopied] = useState(false);
 
   function quote() {
@@ -58,6 +59,11 @@ export default function ProductActions({ name, slug }: { name: string; slug: str
         >
           <FileDown className="size-4" /> Download catalogue (PDF)
         </a>
+        {report && (
+          <Link href={`/products/${slug}/test-report`} className="inline-flex items-center gap-2 text-navy transition-colors hover:text-red">
+            <FlaskConical className="size-4" /> Test report
+          </Link>
+        )}
         <button onClick={share} className="inline-flex items-center gap-2 text-navy transition-colors hover:text-red">
           {copied ? <Check className="size-4" /> : <Link2 className="size-4" />}
           {copied ? "Link copied" : "Share product"}

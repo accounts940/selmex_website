@@ -32,6 +32,7 @@ export default function SiteAnalytics() {
       const page = window.location.pathname;
       if (href.startsWith("tel:")) track("phone_click", { page });
       else if (href.startsWith("mailto:")) track("email_click", { page });
+      else if (href.startsWith("/test-reports/")) track("test_report_download", { page });
       else if (href.endsWith(".pdf")) track("catalogue_download", { page });
       else if (href.includes("maps.app.goo.gl") || href.includes("google.com/maps")) track("directions_click", { page });
     };
