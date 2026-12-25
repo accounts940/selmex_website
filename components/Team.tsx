@@ -6,17 +6,17 @@ import { initials, leaders, sales, team, type Person } from "@/lib/team";
 
 const card = "rounded-2xl bg-white shadow-[0_20px_50px_-30px_rgba(25,28,104,0.55)] ring-1 ring-black/5";
 
-/** Photo space: the photo if there is one, otherwise neat initials on the brand navy. */
-function Portrait({ p, className, text, sizes }: { p: Person; className: string; text: string; sizes: string }) {
+/** Photo space: the photo if there is one (close = zoomed in on the face, for small pictures), otherwise neat initials on the brand navy. */
+function Portrait({ p, className, text, sizes, close }: { p: Person; className: string; text: string; sizes: string; close?: boolean }) {
   return (
-    <div className={`relative overflow-hidden ${p.photo ? "bg-[#dcdce0]" : "bg-gradient-to-br from-navy-deep via-navy to-[#3b3fa8]"} ${className}`}>
+    <div className={`relative overflow-hidden ${p.photo ? "bg-[#dcdfe8]" : "bg-gradient-to-br from-navy-deep via-navy to-[#3b3fa8]"} ${className}`}>
       {p.photo ? (
         <Image
           src={p.photo}
           alt={`${p.name}, ${p.roles.join(", ")}`}
           fill
           sizes={sizes}
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+          className={`object-cover transition-transform duration-700 ease-out ${close ? "origin-[50%_24%] scale-[1.5] group-hover:scale-[1.56]" : "group-hover:scale-[1.04]"}`}
         />
       ) : (
         <>
@@ -60,7 +60,7 @@ function PersonCard({ p, big }: { p: Person; big?: boolean }) {
         p={p}
         className={big ? "aspect-square sm:aspect-[4/5]" : "aspect-square"}
         text={big ? "text-4xl sm:text-6xl" : "text-3xl sm:text-5xl"}
-        sizes={big ? "(min-width:640px) 300px, 45vw" : "(min-width:1024px) 260px, (min-width:640px) 210px, 45vw"}
+        sizes={big ? "(min-width:640px) 300px, 45vw" : "(min-width:640px) 240px, (min-width:520px) 30vw, 45vw"}
       />
       <div className={`flex flex-1 flex-col ${big ? "p-4 sm:p-6" : "p-4 sm:p-5"}`}>
         <span aria-hidden className="mb-3 block h-[3px] w-8 rounded-full bg-gradient-to-r from-red to-navy" />
@@ -79,7 +79,7 @@ function PersonCard({ p, big }: { p: Person; big?: boolean }) {
 export function Leadership() {
   if (!leaders.length && !team.length) return null;
   return (
-    <section className="later [--hd:2200px] [--hm:2160px] py-24 lg:py-28">
+    <section className="later [--hd:2156px] [--hm:2160px] py-24 lg:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         {leaders.length > 0 && (
           <>
@@ -107,9 +107,9 @@ export function Leadership() {
                 </p>
               </Reveal>
             </div>
-            <div className="mx-auto mt-12 flex max-w-[860px] flex-wrap justify-center gap-3 sm:mt-14 sm:gap-5">
+            <div className="mx-auto mt-12 flex max-w-[760px] flex-wrap justify-center gap-3 sm:mt-14 sm:gap-5">
               {team.map((p, i) => (
-                <Reveal key={p.name} delay={i * 0.06} className="w-[calc(50%-0.375rem)] sm:w-[210px] lg:w-[260px]">
+                <Reveal key={p.name} delay={i * 0.06} className="w-[calc(50%-0.375rem)] min-[520px]:w-[calc(33.333%-0.5rem)] sm:w-[calc(33.333%-0.85rem)]">
                   <PersonCard p={p} />
                 </Reveal>
               ))}
@@ -139,7 +139,7 @@ export function SalesTeam() {
         {sales.map((p, i) => (
           <Reveal key={p.name} delay={i * 0.08} className="h-full">
             <article className={`group flex h-full items-center gap-4 p-4 sm:p-5 ${card}`}>
-              <Portrait p={p} className="size-20 shrink-0 rounded-xl sm:size-24" text="text-2xl" sizes="96px" />
+              <Portrait p={p} className="size-20 shrink-0 rounded-xl sm:size-24" text="text-2xl" sizes="144px" close />
               <div className="min-w-0">
                 <h3 className="font-display text-lg font-semibold leading-snug text-ink">{p.name}</h3>
                 <Roles p={p} className="mt-1" />
