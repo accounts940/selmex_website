@@ -11,7 +11,7 @@ import ProductActions from "@/components/product/ProductActions";
 import JsonLd from "@/components/JsonLd";
 import { company, productBySlug, products, siteUrl } from "@/lib/content";
 import { productDetails } from "@/lib/productDetails";
-import { hasTestReport } from "@/lib/testReports";
+import { hasTestReport, testReportPdf } from "@/lib/testReports";
 import { sectorsForProduct } from "@/lib/sectors";
 import { img } from "@/lib/images";
 
@@ -138,7 +138,7 @@ export default async function ProductPage({ params }: Params) {
                 </div>
               )}
 
-              <ProductActions name={p.name} slug={p.slug} report={hasTestReport(p.slug)} />
+              <ProductActions name={p.name} slug={p.slug} reportPdf={hasTestReport(p.slug) ? testReportPdf(p.slug) : undefined} />
             </Reveal>
           </div>
         </div>

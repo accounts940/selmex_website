@@ -1,33 +1,17 @@
 ﻿"use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, FileDown, FlaskConical, Link2 } from "lucide-react";
+import { ArrowRight, Download, FileDown, FlaskConical } from "lucide-react";
 import { catalogueUrl, waHref } from "@/lib/content";
 import { track } from "@/lib/track";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 
-/** Quote / WhatsApp / catalogue / test report / share buttons on a product page */
-export default function ProductActions({ name, slug, report = false }: { name: string; slug: string; report?: boolean }) {
-  const [copied, setCopied] = useState(false);
-
+/** Quote / WhatsApp / catalogue / test report buttons on a product page */
+export default function ProductActions({ name, slug, reportPdf }: { name: string; slug: string; reportPdf?: string }) {
   function quote() {
     // pre-select this product in the quote form below, then scroll to it
     window.dispatchEvent(new CustomEvent("selmex:product", { detail: name }));
     document.getElementById("quote")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-
-  async function share() {
-    const url = window.location.href;
-    try {
-      if (navigator.share) await navigator.share({ title: `${name} | Selmex Industries`, url });
-      else {
-        await navigator.clipboard.writeText(url);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-      }
-      track("share_product", { product: slug });
-    } catch {}
   }
 
   return (
@@ -59,15 +43,21 @@ export default function ProductActions({ name, slug, report = false }: { name: s
         >
           <FileDown className="size-4" /> Download catalogue (PDF)
         </a>
-        {report && (
-          <Link href={`/products/${slug}/test-report`} className="inline-flex items-center gap-2 text-navy transition-colors hover:text-red">
-            <FlaskConical className="size-4" /> Test report
-          </Link>
+        {reportPdf && (
+          <span className="inline-flex items-center gap-3">
+            <Link href={`/products/${slug}/test-report`} className="inline-flex items-center gap-2 text-navy transition-colors hover:text-red">
+              <FlaskConical className="size-4" /> Test report
+            </Link>
+            <a
+              href={reportPdf}
+              download
+              aria-label={`Download ${name} test report (PDF)`}
+              className="inline-flex items-center gap-1.5 border-l border-navy/20 pl-3 text-navy transition-colors hover:text-red"
+            >
+              <Download className="size-4" /> PDF
+            </a>
+          </span>
         )}
-        <button onClick={share} className="inline-flex items-center gap-2 text-navy transition-colors hover:text-red">
-          {copied ? <Check className="size-4" /> : <Link2 className="size-4" />}
-          {copied ? "Link copied" : "Share product"}
-        </button>
       </div>
     </div>
   );
