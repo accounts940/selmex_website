@@ -11,7 +11,7 @@ const reasons = [
 
 export default function Quote({ industry, product }: { industry?: string; product?: string } = {}) {
   return (
-    <section id="quote" className="scroll-mt-20 mx-auto grid max-w-7xl gap-14 px-5 py-24 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20 lg:py-28">
+    <section id="quote" className="later [--hd:1090px] [--hm:2360px] scroll-mt-20 mx-auto grid max-w-7xl gap-14 px-5 py-24 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20 lg:py-28">
       <div>
         <Reveal>
           <Eyebrow>Request a quote</Eyebrow>

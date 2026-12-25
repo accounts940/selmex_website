@@ -164,6 +164,29 @@ body {
 @keyframes journey-pulse { 50% { transform: scale(.55); opacity: .4; } }
 @media (prefers-reduced-motion: reduce) { .journey-pulse { animation: none; } }
 
+/* ---------- top of the page first (LaterSections.tsx) ----------
+   --hm / --hd: about how tall the section is on phones / computers, so nothing jumps */
+html:not([data-ready]) .later { content-visibility: auto; contain-intrinsic-size: auto var(--hm, 1200px); }
+@media (min-width: 1024px) { html:not([data-ready]) .later { contain-intrinsic-size: auto var(--hd, 800px); } }
+
+/* ---------- fade-in effects (Reveal.tsx, started by RevealObserver) ---------- */
+.rv { opacity: 0; transform: translate(var(--rx, 0px), var(--ry, 24px)); }
+.rv[data-in] {
+  opacity: 1; transform: translate(0px, 0px);
+  transition: opacity .7s cubic-bezier(.22,1,.36,1) var(--rd, 0s), transform .7s cubic-bezier(.22,1,.36,1) var(--rd, 0s);
+}
+.rv-now { animation: rv-now .7s cubic-bezier(.22,1,.36,1) var(--rd, 0s) backwards; }
+@keyframes rv-now { from { opacity: 0; transform: translate(var(--rx, 0px), var(--ry, 24px)); } }
+.rv-image { opacity: 0; clip-path: inset(18% 0% 0% 0%); }
+.rv-zoom { transform: scale(1.15); }
+.rv-image[data-in] { opacity: 1; clip-path: inset(0% 0% 0% 0%); transition: opacity .9s cubic-bezier(.22,1,.36,1) var(--rd, 0s), clip-path .9s cubic-bezier(.22,1,.36,1) var(--rd, 0s); }
+.rv-image[data-in] > .rv-zoom { transform: scale(1); transition: transform 1.2s cubic-bezier(.22,1,.36,1) var(--rd, 0s); }
+.rv-word { transform: translateY(105%); }
+[data-in] > span > .rv-word { transform: translateY(0%); transition: transform .8s cubic-bezier(.22,1,.36,1) var(--rd, 0s); }
+@media (scripting: none) { .rv, .rv-image, .rv-zoom, .rv-word { opacity: 1; transform: none; clip-path: none; } }
+.fade-in { animation: fade-in .3s ease-out backwards; }
+@keyframes fade-in { from { opacity: 0; } }
+
 /* soft light that follows the mouse across the page */
 .pointer-light {
   position: fixed;

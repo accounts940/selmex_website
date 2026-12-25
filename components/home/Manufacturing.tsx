@@ -5,7 +5,7 @@ import Reveal, { Eyebrow, H2, RevealImage } from "@/components/Reveal";
 
 export default function Manufacturing() {
   return (
-    <section className="relative isolate overflow-clip bg-gradient-to-br from-navy-ink via-navy-deep to-navy text-white">
+    <section className="later [--hd:930px] [--hm:2040px] relative isolate overflow-clip bg-gradient-to-br from-navy-ink via-navy-deep to-navy text-white">
       <div className="absolute -left-40 top-1/3 -z-10 size-[520px] glow text-red/20" />
       <div className="absolute -right-20 -top-20 -z-10 size-[520px] glow text-[#5b5fd6]/40" />
 

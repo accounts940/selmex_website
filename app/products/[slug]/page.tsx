@@ -85,7 +85,7 @@ export default async function ProductPage({ params }: Params) {
         <div className="pointer-events-none absolute -right-40 bottom-0 size-[480px] glow text-red/10" />
 
         <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
-          <Reveal>
+          <Reveal now>
             <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-muted">
               <Link href="/" className="hover:text-red">Home</Link>
               <ChevronRight className="size-3.5" />
@@ -96,7 +96,7 @@ export default async function ProductPage({ params }: Params) {
           </Reveal>
 
           <div className="mt-10 grid items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
-            <Reveal>
+            <Reveal now>
               <div className="tilt-card group relative aspect-square overflow-hidden rounded-3xl bg-[#eef0f6] shadow-[0_30px_70px_-40px_rgba(25,28,104,0.6)] ring-1 ring-black/5">
                 <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_30%,#f7f8fc_0%,#eef0f6_55%,#e3e7f1_100%)]" />
                 <div className="absolute -bottom-20 -left-12 size-72 glow text-blue/20 transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-x-8" />
@@ -115,7 +115,7 @@ export default async function ProductPage({ params }: Params) {
               </div>
             </Reveal>
 
-            <Reveal delay={0.1}>
+            <Reveal now delay={0.1}>
               <Eyebrow>{p.category}</Eyebrow>
               <h1 className="mt-4 font-display text-4xl font-semibold leading-[1.08] tracking-[-0.02em] text-navy-ink sm:text-5xl text-balance">
                 {p.name}

@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { productCategories, products } from "@/lib/content";
 import { sectors } from "@/lib/sectors";
@@ -35,6 +34,7 @@ function leadSource() {
 export default function QuoteForm({ industry: initialIndustry = "", product: initialProduct = "" }: { industry?: string; product?: string }) {
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState("");
+  const formRef = useRef<HTMLFormElement>(null);
   const [industry, setIndustry] = useState(initialIndustry);
   const [product, setProduct] = useState(initialProduct || NOT_SURE);
 
@@ -76,6 +76,8 @@ export default function QuoteForm({ industry: initialIndustry = "", product: ini
       const out = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(out.error || "Could not send your enquiry.");
       track("enquiry_submitted", { product, page: data.page });
+      // the form fades out before the thank-you message fades in
+      await formRef.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, easing: "ease-out", fill: "forwards" }).finished.catch(() => {});
       form.reset();
       setIndustry(initialIndustry);
       setProduct(initialProduct || NOT_SURE);
@@ -92,13 +94,10 @@ export default function QuoteForm({ industry: initialIndustry = "", product: ini
 
   return (
     <div className="rounded-lg border border-line bg-surface p-6 sm:p-10">
-      <AnimatePresence mode="wait">
         {state === "done" ? (
-          <motion.div
+          <div
             key="done"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="flex min-h-[460px] flex-col items-center justify-center text-center"
+            className="fade-in flex min-h-[460px] flex-col items-center justify-center text-center"
           >
             <CheckCircle2 className="size-14 text-navy" strokeWidth={1.5} />
             <h3 className="mt-5 font-display text-2xl font-semibold text-ink">Enquiry received</h3>
@@ -106,9 +105,9 @@ export default function QuoteForm({ industry: initialIndustry = "", product: ini
             <button onClick={() => setState("idle")} className="mt-6 text-sm font-semibold text-navy underline underline-offset-4">
               Submit another enquiry
             </button>
-          </motion.div>
+          </div>
         ) : (
-          <motion.form key="form" onSubmit={onSubmit} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="grid gap-5 sm:grid-cols-2">
+          <form key="form" ref={formRef} onSubmit={onSubmit} className="fade-in grid gap-5 sm:grid-cols-2">
             <div>
               <label className={label} htmlFor="q-name">Full name *</label>
               <input required name="name" id="q-name" autoComplete="name" className={field} />
@@ -194,9 +193,8 @@ export default function QuoteForm({ industry: initialIndustry = "", product: ini
                 We typically respond within one business day.
               </p>
             </div>
-          </motion.form>
+          </form>
         )}
-      </AnimatePresence>
     </div>
   );
 }

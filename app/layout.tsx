@@ -4,6 +4,8 @@ import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
 import Header from "@/components/Header";
 import PointerFX from "@/components/PointerFX";
+import RevealObserver from "@/components/RevealObserver";
+import LaterSections from "@/components/LaterSections";
 import ScrollProgress from "@/components/ScrollProgress";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
@@ -125,6 +127,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SmoothScroll />
         <ScrollProgress />
         <PointerFX />
+        <RevealObserver />
+        <LaterSections />
         <Header />
         <main id="main" tabIndex={-1} className="outline-none">{children}</main>
         <Footer />

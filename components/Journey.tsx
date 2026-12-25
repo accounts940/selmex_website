@@ -154,7 +154,7 @@ function ChapterBlock({ c }: { c: Chapter }) {
 /** About page: the Selmex story, chapter by chapter */
 export default function Journey() {
   return (
-    <section id="journey" className="relative bg-white py-24 lg:py-32">
+    <section id="journey" className="later [--hd:3850px] [--hm:6700px] relative bg-white py-24 lg:py-32">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div data-journey-start>
         <div className="mx-auto max-w-3xl text-center">
@@ -182,7 +182,7 @@ export default function Journey() {
         </div>
 
         <div className="mt-14">
-          <JourneyNav />
+          <JourneyNav chapters={chapters.map(({ id, no, title }) => ({ id, no, title }))} />
           <div className="mt-10 space-y-20 lg:mt-14 lg:space-y-28">
             {chapters.map((c) => (
               <ChapterBlock key={c.id} c={c} />

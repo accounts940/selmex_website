@@ -10,7 +10,7 @@ const kinds = [
 /** Office + plant locations with embedded Google Maps (no API key needed). */
 export default function ContactMaps() {
   return (
-    <section className="mx-auto max-w-7xl px-5 pt-24 sm:px-8 lg:pt-28">
+    <section className="later [--hd:840px] [--hm:1160px] mx-auto max-w-7xl px-5 pt-24 sm:px-8 lg:pt-28">
       <Reveal>
         <Eyebrow>Our locations</Eyebrow>
         <H2>Visit our office or plant.</H2>

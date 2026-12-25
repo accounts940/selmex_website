@@ -5,7 +5,7 @@ import { company, nav, featuredProducts, telHref, catalogueUrl } from "@/lib/con
 
 export default function Footer() {
   return (
-    <footer className="bg-navy-deep text-white">
+    <footer className="later [--hd:560px] [--hm:1440px] bg-navy-deep text-white">
       <div className="mx-auto max-w-7xl px-5 pb-10 pt-16 sm:px-8">
         <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr_1.1fr_1.4fr]">
           <div>

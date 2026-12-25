@@ -35,7 +35,7 @@ const info: { icon: typeof Building2; label: string; lines: string[]; note?: str
 
 function CompanyInfo() {
   return (
-    <section className="bg-surface py-24 lg:py-28">
+    <section className="later [--hd:775px] [--hm:1540px] bg-surface py-24 lg:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="max-w-2xl">
           <Eyebrow>Company information</Eyebrow>

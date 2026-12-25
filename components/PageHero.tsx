@@ -31,7 +31,7 @@ export default function PageHero({
         }`}
       />
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <Reveal>
+        <Reveal now>
           <nav className="flex items-center gap-2 text-sm text-white/60">
             <Link href="/" className="hover:text-white">Home</Link>
             <ChevronRight className="size-3.5" />

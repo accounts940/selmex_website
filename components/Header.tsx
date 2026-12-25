@@ -3,8 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { company, nav } from "@/lib/content";
 
@@ -21,6 +20,21 @@ export default function Header() {
   }, []);
 
   useEffect(() => setOpen(false), [pathname]);
+
+  // the red line under the current page slides over from the page you came from
+  const line = useRef<HTMLSpanElement>(null);
+  const last = useRef<{ left: number; width: number } | null>(null);
+  useEffect(() => {
+    const box = line.current?.getBoundingClientRect();
+    const from = last.current;
+    last.current = box && box.width ? { left: box.left, width: box.width } : null;
+    if (!from || !box?.width || (from.left === box.left && from.width === box.width)) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    line.current?.animate(
+      [{ transform: `translateX(${from.left - box.left}px) scaleX(${from.width / box.width})` }, { transform: "none" }],
+      { duration: 450, easing: "cubic-bezier(.4,0,.1,1)" },
+    );
+  }, [pathname]);
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
@@ -70,7 +84,7 @@ export default function Header() {
                   }`}
                 >
                   {item.label}
-                  {active && <motion.span layoutId="nav-line" className="absolute inset-x-0 bottom-0 h-[2px] bg-red" />}
+                  {active && <span ref={line} className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-red" />}
                 </Link>
               );
             })}
@@ -94,28 +108,22 @@ export default function Header() {
           </div>
         </div>
 
-        <AnimatePresence>
-          {open && (
-            <motion.div
-              initial={{ opacity: 0, transform: "translateY(-10px)" }}
-              animate={{ opacity: 1, transform: "translateY(0px)" }}
-              exit={{ opacity: 0, transform: "translateY(-10px)" }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-x-0 top-full border-t shadow-[0_30px_40px_-24px_rgba(25,28,104,0.35)] border-line bg-white md:hidden"
-            >
+        <div
+          className={`absolute inset-x-0 top-full border-t border-line bg-white shadow-[0_30px_40px_-24px_rgba(25,28,104,0.35)] transition-[opacity,transform,visibility] duration-[280ms] ease-[cubic-bezier(.22,1,.36,1)] md:hidden ${
+            open ? "visible opacity-100 [transform:translateY(0px)]" : "invisible opacity-0 [transform:translateY(-10px)]"
+          }`}
+        >
               <div className="px-5 py-3">
                 {nav.map((item) => (
-                  <Link key={item.href} href={item.href} className="block border-b border-line py-3.5 font-medium text-navy last:border-0">
+                  <Link key={item.href} href={item.href} prefetch={open ? null : false} className="block border-b border-line py-3.5 font-medium text-navy last:border-0">
                     {item.label}
                   </Link>
                 ))}
-                <Link href="/#quote" className="mt-3 block rounded-md bg-red px-4 py-3 text-center font-semibold text-white">
+                <Link href="/#quote" prefetch={open ? null : false} className="mt-3 block rounded-md bg-red px-4 py-3 text-center font-semibold text-white">
                   Request a Quote
                 </Link>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        </div>
       </div>
     </header>
   );

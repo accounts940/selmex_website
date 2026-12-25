@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Script from "next/script";
-import { AnimatePresence, motion } from "framer-motion";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { track } from "@/lib/track";
@@ -64,14 +63,9 @@ export default function SiteAnalytics() {
         </>
       )}
 
-      <AnimatePresence>
-        {GA_ID && consent === null && (
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 24 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="glass-light fixed bottom-5 left-5 right-24 z-50 max-w-md rounded-2xl p-5 shadow-[0_20px_50px_-20px_rgba(25,28,104,0.5)] sm:right-auto"
+      {GA_ID && consent === null && (
+          <div
+            className="rv-now glass-light fixed bottom-5 left-5 right-24 z-50 max-w-md rounded-2xl p-5 shadow-[0_20px_50px_-20px_rgba(25,28,104,0.5)] sm:right-auto"
             role="dialog"
             aria-label="Cookie preferences"
           >
@@ -90,9 +84,8 @@ export default function SiteAnalytics() {
                 Decline
               </button>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+      )}
     </>
   );
 }

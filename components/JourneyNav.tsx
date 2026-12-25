@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { chapters } from "@/lib/story";
 
 /** Chapter buttons for "Our journey": stay on screen while you read, show the chapter you are in, and glide to a chapter when tapped. */
-export default function JourneyNav() {
+export default function JourneyNav({ chapters }: { chapters: { id: string; no: string; title: string }[] }) {
   const [active, setActive] = useState(chapters[0].id);
   const list = useRef<HTMLUListElement>(null);
 
@@ -27,6 +26,7 @@ export default function JourneyNav() {
       if (el) io.observe(el);
     });
     return () => io.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the chapters never change
   }, []);
 
   // phones: keep the current chapter button in view

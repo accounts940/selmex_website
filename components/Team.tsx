@@ -79,7 +79,7 @@ function PersonCard({ p, big }: { p: Person; big?: boolean }) {
 export function Leadership() {
   if (!leaders.length && !team.length) return null;
   return (
-    <section className="py-24 lg:py-28">
+    <section className="later [--hd:1690px] [--hm:2160px] py-24 lg:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         {leaders.length > 0 && (
           <>
