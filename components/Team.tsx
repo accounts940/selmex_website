@@ -9,7 +9,7 @@ const card = "rounded-2xl bg-white shadow-[0_20px_50px_-30px_rgba(25,28,104,0.55
 /** Photo space: the photo if there is one, otherwise neat initials on the brand navy. */
 function Portrait({ p, className, text, sizes }: { p: Person; className: string; text: string; sizes: string }) {
   return (
-    <div className={`relative overflow-hidden bg-gradient-to-br from-navy-deep via-navy to-[#3b3fa8] ${className}`}>
+    <div className={`relative overflow-hidden ${p.photo ? "bg-[#dcdce0]" : "bg-gradient-to-br from-navy-deep via-navy to-[#3b3fa8]"} ${className}`}>
       {p.photo ? (
         <Image
           src={p.photo}
@@ -60,7 +60,7 @@ function PersonCard({ p, big }: { p: Person; big?: boolean }) {
         p={p}
         className={big ? "aspect-square sm:aspect-[4/5]" : "aspect-square"}
         text={big ? "text-4xl sm:text-6xl" : "text-3xl sm:text-5xl"}
-        sizes={big ? "(min-width:640px) 300px, 45vw" : "(min-width:640px) 220px, 45vw"}
+        sizes={big ? "(min-width:640px) 300px, 45vw" : "(min-width:1024px) 260px, (min-width:640px) 210px, 45vw"}
       />
       <div className={`flex flex-1 flex-col ${big ? "p-4 sm:p-6" : "p-4 sm:p-5"}`}>
         <span aria-hidden className="mb-3 block h-[3px] w-8 rounded-full bg-gradient-to-r from-red to-navy" />
@@ -79,7 +79,7 @@ function PersonCard({ p, big }: { p: Person; big?: boolean }) {
 export function Leadership() {
   if (!leaders.length && !team.length) return null;
   return (
-    <section className="later [--hd:1690px] [--hm:2160px] py-24 lg:py-28">
+    <section className="later [--hd:2200px] [--hm:2160px] py-24 lg:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         {leaders.length > 0 && (
           <>
@@ -107,9 +107,9 @@ export function Leadership() {
                 </p>
               </Reveal>
             </div>
-            <div className="mt-12 flex flex-wrap justify-center gap-3 sm:mt-14 sm:gap-5">
+            <div className="mx-auto mt-12 flex max-w-[860px] flex-wrap justify-center gap-3 sm:mt-14 sm:gap-5">
               {team.map((p, i) => (
-                <Reveal key={p.name} delay={i * 0.06} className="w-[calc(50%-0.375rem)] sm:w-[220px] lg:w-[calc(20%-1rem)]">
+                <Reveal key={p.name} delay={i * 0.06} className="w-[calc(50%-0.375rem)] sm:w-[210px] lg:w-[260px]">
                   <PersonCard p={p} />
                 </Reveal>
               ))}
@@ -135,11 +135,11 @@ export function SalesTeam() {
           Call, WhatsApp or email us and our sales team will get back to you with pricing and availability.
         </p>
       </Reveal>
-      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-10 grid gap-4 sm:grid-cols-2">
         {sales.map((p, i) => (
           <Reveal key={p.name} delay={i * 0.08} className="h-full">
             <article className={`group flex h-full items-center gap-4 p-4 sm:p-5 ${card}`}>
-              <Portrait p={p} className="size-[4.5rem] shrink-0 rounded-xl" text="text-2xl" sizes="72px" />
+              <Portrait p={p} className="size-20 shrink-0 rounded-xl sm:size-24" text="text-2xl" sizes="96px" />
               <div className="min-w-0">
                 <h3 className="font-display text-lg font-semibold leading-snug text-ink">{p.name}</h3>
                 <Roles p={p} className="mt-1" />

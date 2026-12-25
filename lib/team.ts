@@ -5,7 +5,7 @@
  *             People marked sales: true also appear on the Contact page under "Talk to our sales team".
  * Leave a list empty and its section is hidden.
  *
- * photo:         optional. Put the picture in public/team/ and write e.g. "/team/swati-gupta.jpg".
+ * photo:         optional. Put the picture in public/team/ and write e.g. "/team/swati-gupta.webp" (square, face centred).
  *                Without a photo, the person's initials are shown in the photo space.
  * qualification: optional. The line is kept free in the design until it is filled in.
  * phone / email: optional. Shown on that person's card on the Contact page.
@@ -26,9 +26,10 @@ export const leaders: Person[] = [
 ];
 
 export const team: Person[] = [
-  { name: "Hanumant Singh", roles: ["General Manager", "Head Sales Manager"], sales: true },
-  { name: "Shivanand Goand", roles: ["Assistant General Manager", "Head Production Manager"] },
-  { name: "Manjeet Singh", roles: ["Senior Sales Executive"], sales: true },
+  { name: "Hanumant Singh", roles: ["General Manager", "Head Sales Manager"], photo: "/team/hanumant-singh.webp", sales: true },
+  { name: "Shivanand Goand", roles: ["Assistant General Manager", "Head Production Manager"], photo: "/team/shivanand-goand.webp" },
+  { name: "Manjeet Singh", roles: ["Senior Sales Executive"], photo: "/team/manjeet-singh.webp", sales: true },
+  { name: "Pradeep Tiwari", roles: ["Senior Sales Executive"], photo: "/team/pradeep-tiwari.webp", sales: true },
   { name: "Preeti", roles: ["Senior Sales Executive"], sales: true },
   { name: "Vipin Yadav", roles: ["Executive Assistant", "Purchase Executive"] },
 ];
