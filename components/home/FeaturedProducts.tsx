@@ -2,14 +2,17 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useSearchParams } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ArrowUpRight, ChevronDown, Factory, FileDown, Ruler } from "lucide-react";
 import { catalogueUrl, featuredProducts, type Product } from "@/lib/content";
 import { sectors } from "@/lib/sectors";
 import { img } from "@/lib/images";
-import Reveal, { Eyebrow, H2, ease } from "@/components/Reveal";
+import { EASE, reducedMotion } from "@/lib/motion";
+import Reveal, { Eyebrow, H2 } from "@/components/Reveal";
+import GlidePill, { type PillTrack } from "@/components/GlidePill";
+
+type Box = { left: number; top: number; width: number; height: number };
 
 type Props = {
   items?: Product[];
@@ -19,6 +22,8 @@ type Props = {
   dense?: boolean;
   /** show a "By industry" filter */
   industryFilter?: boolean;
+  /** far below the top of the page: prepared a moment after the page opens (LaterSections.tsx) */
+  later?: boolean;
 };
 
 export default function FeaturedProducts({
@@ -27,23 +32,96 @@ export default function FeaturedProducts({
   title = "Best-selling tapes for packaging, construction and HVAC.",
   dense = false,
   industryFilter = false,
+  later = false,
 }: Props) {
   const tabs = ["All", ...Array.from(new Set(items.map((p) => p.category)))];
   const [tab, setTab] = useState("All");
   const [sector, setSector] = useState("");
-  const inSector = sector ? new Set(sectors.find((s) => s.slug === sector)?.items.map((i) => i.slug)) : null;
-  const list = items.filter((p) => (tab === "All" || p.category === tab) && (!inSector || inSector.has(p.slug)));
+  const pill = useRef<PillTrack>(null);
+
+  const matching = (t: string, sec: string) => {
+    const inSector = sec ? new Set(sectors.find((s) => s.slug === sec)?.items.map((i) => i.slug)) : null;
+    return items.filter((p) => (t === "All" || p.category === t) && (!inSector || inSector.has(p.slug)));
+  };
+  const list = matching(tab, sector);
+
+  // Changing the filter: cards that stay glide to their new place, cards that go fade out where they were.
+  const grid = useRef<HTMLDivElement>(null);
+  const before = useRef<Map<string, Box> | null>(null);
+  const glides = useRef(new Map<HTMLElement, Animation>());
+  const [gone, setGone] = useState<Map<string, Box>>(new Map());
+
+  const filter = (t: string, sec: string) => {
+    if (t === tab && sec === sector) return;
+    const box = grid.current?.getBoundingClientRect();
+    if (box) {
+      const now = new Map<string, Box>();
+      for (const el of grid.current!.querySelectorAll<HTMLElement>(":scope > [data-in]:not(.card-out)")) {
+        const r = el.getBoundingClientRect();
+        now.set(el.dataset.slug!, { left: r.left - box.left, top: r.top - box.top, width: r.width, height: r.height });
+      }
+      before.current = now;
+      const stay = new Set(matching(t, sec).map((p) => p.slug));
+      setGone(new Map([...now].filter(([slug]) => !stay.has(slug))));
+    }
+    setTab(t);
+    setSector(sec);
+  };
+
+  useLayoutEffect(() => {
+    const from = before.current;
+    before.current = null;
+    const root = grid.current;
+    if (!from || !root || reducedMotion()) return;
+    glides.current.forEach((a) => a.cancel());
+    glides.current.clear();
+    const box = root.getBoundingClientRect();
+    const cards = [...root.querySelectorAll<HTMLElement>(":scope > [data-in]:not(.card-out)")];
+    // read every place first, then move: the page is measured only once
+    const to = cards.map((el) => el.getBoundingClientRect());
+    cards.forEach((el, i) => {
+      const old = from.get(el.dataset.slug!);
+      if (!old) return;
+      const x = old.left - (to[i].left - box.left);
+      const y = old.top - (to[i].top - box.top);
+      if (Math.abs(x) < 1 && Math.abs(y) < 1) return;
+      const a = el.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: "translate(0px, 0px)" }], {
+        duration: 600,
+        delay: (i % 3) * 60,
+        easing: EASE,
+        fill: "backwards",
+      });
+      glides.current.set(el, a);
+      a.onfinish = () => glides.current.delete(el);
+    });
+  }, [tab, sector]);
+
+  useEffect(() => {
+    if (!gone.size) return;
+    const t = setTimeout(() => setGone(new Map()), 250);
+    return () => clearTimeout(t);
+  }, [gone]);
 
   const pick = (t: string) => {
-    setTab(t);
+    filter(t, sector);
     // drop ?category= so the same category link works again later
     if (window.location.search) window.history.replaceState(null, "", window.location.pathname);
   };
+  // the same function on every render, so an address is only followed when it really changes
+  const latest = useRef(filter);
+  latest.current = filter;
+  const sectorNow = useRef(sector);
+  sectorNow.current = sector;
+  const fromUrl = useCallback((t: string) => latest.current(t, sectorNow.current), []);
 
   return (
-    <section id="products" className="relative overflow-clip bg-surface py-24 lg:py-32">
+    <section
+      id="products"
+      className={`relative overflow-clip bg-surface py-24 lg:py-32 ${later ? "later" : ""}`}
+      style={later ? ({ "--hd": `${564 + 510 * Math.ceil(items.length / 3)}px`, "--hm": `${757 + 237 * Math.ceil(items.length / 2)}px` } as CSSProperties) : undefined}
+    >
       <Suspense>
-        <CategoryFromUrl tabs={tabs} onPick={setTab} />
+        <CategoryFromUrl tabs={tabs} onPick={fromUrl} />
       </Suspense>
       {/* soft brand glows */}
       <div className="pointer-events-none absolute -left-40 top-20 size-[480px] glow text-blue/10" />
@@ -67,13 +145,7 @@ export default function FeaturedProducts({
                     tab === t ? "text-white" : "text-navy hover:text-red"
                   }`}
                 >
-                  {tab === t && (
-                    <motion.span
-                      layoutId="prod-tab"
-                      className="absolute inset-0 rounded-lg bg-gradient-to-r from-navy to-navy-deep shadow-md"
-                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    />
-                  )}
+                  {tab === t && <GlidePill track={pill} />}
                   <span className="relative">{t}</span>
                 </button>
               ))}
@@ -90,7 +162,7 @@ export default function FeaturedProducts({
             <div className="relative">
               <select
                 value={sector}
-                onChange={(e) => setSector(e.target.value)}
+                onChange={(e) => filter(tab, e.target.value)}
                 className="glass-light cursor-pointer appearance-none rounded-lg py-2.5 pl-4 pr-10 text-sm font-semibold text-navy shadow-[0_10px_30px_-20px_rgba(25,28,104,0.5)] outline-none focus:ring-2 focus:ring-navy/15"
               >
                 <option value="">All industries</option>
@@ -116,23 +188,24 @@ export default function FeaturedProducts({
           </p>
         )}
 
-        <motion.div layout className={`mt-10 grid grid-cols-2 gap-3 sm:mt-14 sm:gap-6 lg:grid-cols-3 ${dense ? "xl:grid-cols-4" : ""}`}>
-          <AnimatePresence mode="popLayout">
-            {list.map((p, i) => (
-              <motion.div
+        <div ref={grid} className={`relative mt-10 grid grid-cols-2 gap-3 sm:mt-14 sm:gap-6 lg:grid-cols-3 ${dense ? "xl:grid-cols-4" : ""}`}>
+          {items.map((p) => {
+            const i = list.indexOf(p);
+            const out = i < 0 ? gone.get(p.slug) : undefined;
+            if (i < 0 && !out) return null;
+            return (
+              <div
                 key={p.slug}
-                layout
-                initial={{ opacity: 0, y: 32 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.25 } }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{ duration: 0.6, ease, delay: (i % 3) * 0.06 }}
+                data-slug={p.slug}
+                data-rv="40"
+                className={out ? "rv card-out" : !later && i > 7 ? "rv later [--hd:357px] [--hm:225px]" : "rv"}
+                style={out ? { position: "absolute", ...out } : ({ "--ry": "32px", "--rt": ".6s", "--rd": `${(i % 3) * 0.06}s` } as CSSProperties)}
               >
                 <ProductCard p={p} index={items.indexOf(p) + 1} dense={dense} />
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </motion.div>
+              </div>
+            );
+          })}
+        </div>
 
         {/* custom spec banner */}
         <Reveal delay={0.1} className="mt-10">
@@ -201,13 +274,13 @@ function ProductCard({ p, index, dense }: { p: Product; index: number; dense: bo
           <div className="absolute -bottom-12 -left-10 size-24 glow sm:-bottom-16 sm:size-56 text-blue/25 transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-x-6" />
           <div className="absolute -bottom-14 -right-10 size-24 glow sm:-bottom-20 sm:-right-12 sm:size-52 text-red/20 transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-x-6" />
           <div className="absolute inset-x-2 top-5 bottom-[4.6rem] sm:inset-x-3 sm:top-11 sm:bottom-[5.5rem] transition-transform duration-[1s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-3 group-hover:scale-[1.06] lg:group-hover:-translate-y-10">
-            {/* square frame so the soft edge fade follows the photo, not the card */}
+            {/* square frame so the soft edge fade follows the photo, not the card; "sizes" = how large it really is shown */}
             <div className="relative mx-auto aspect-square h-full max-w-full [mask-image:radial-gradient(closest-side,#000_80%,transparent_100%)]">
               <Image
                 src={img.products[p.slug]}
                 alt={p.name}
                 fill
-                sizes="(min-width:1024px) 30vw, 45vw"
+                sizes={dense ? "(min-width:1024px) 264px, (min-width:640px) 45vw, 34vw" : "(min-width:1024px) 376px, (min-width:640px) 45vw, 34vw"}
                 className="object-cover"
               />
             </div>

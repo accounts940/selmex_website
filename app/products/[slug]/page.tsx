@@ -146,7 +146,7 @@ export default async function ProductPage({ params }: Params) {
 
       {/* ── applications + specifications ── */}
       {d && (
-        <section className="mx-auto grid max-w-7xl gap-14 px-5 py-24 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
+        <section className="later [--hd:593px] [--hm:1199px] mx-auto grid max-w-7xl gap-14 px-5 py-24 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
           <Reveal>
             <Eyebrow>Applications</Eyebrow>
             <h2 className="mt-4 font-display text-3xl font-semibold tracking-[-0.02em] text-navy-ink sm:text-4xl">Where it&apos;s used</h2>
@@ -198,7 +198,7 @@ export default async function ProductPage({ params }: Params) {
       )}
 
       {/* ── why buy from Selmex ── */}
-      <section className="bg-surface py-16">
+      <section className="later [--hd:310px] [--hm:926px] bg-surface py-16">
         <div className="mx-auto grid max-w-7xl gap-6 px-5 sm:grid-cols-2 sm:px-8 lg:grid-cols-4">
           {promises.map(({ icon: I, title, text }, i) => (
             <Reveal key={title} delay={i * 0.06}>
@@ -215,7 +215,7 @@ export default async function ProductPage({ params }: Params) {
       </section>
 
       {related.length > 0 && (
-        <FeaturedProducts items={related} eyebrow="Related products" title={`More ${p.category.toLowerCase()}`} />
+        <FeaturedProducts items={related} later eyebrow="Related products" title={`More ${p.category.toLowerCase()}`} />
       )}
 
       <Quote product={p.name} />

@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import GlidePill, { type PillTrack } from "@/components/GlidePill";
 import Icon from "@/components/Icon";
 
 /** Sticky glass bar of sectors; highlights the one in view. */
 export default function SectorNav({ items }: { items: { slug: string; name: string; icon: string }[] }) {
   const [active, setActive] = useState(items[0]?.slug);
   const bar = useRef<HTMLDivElement>(null);
+  const pill = useRef<PillTrack>(null);
 
   useEffect(() => {
     const io = new IntersectionObserver(
@@ -45,13 +46,7 @@ export default function SectorNav({ items }: { items: { slug: string; name: stri
               active === s.slug ? "text-white" : "text-navy hover:text-red"
             }`}
           >
-            {active === s.slug && (
-              <motion.span
-                layoutId="sector-pill"
-                className="absolute inset-0 rounded-lg bg-gradient-to-r from-navy to-navy-deep shadow-md"
-                transition={{ type: "spring", stiffness: 380, damping: 32 }}
-              />
-            )}
+            {active === s.slug && <GlidePill track={pill} />}
             <Icon name={s.icon} className="relative size-4" strokeWidth={1.8} />
             <span className="relative whitespace-nowrap">{s.name}</span>
           </a>

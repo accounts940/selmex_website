@@ -13,7 +13,7 @@ const specs = [
 
 export default function CustomPrint() {
   return (
-    <section className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-24 sm:px-8 lg:grid-cols-2 lg:gap-20 lg:py-28">
+    <section className="later [--hd:906px] [--hm:1408px] mx-auto grid max-w-7xl items-center gap-12 px-5 py-24 sm:px-8 lg:grid-cols-2 lg:gap-20 lg:py-28">
       <div>
         <Reveal>
           <Eyebrow>Custom printed tapes</Eyebrow>

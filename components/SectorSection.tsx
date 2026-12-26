@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
@@ -8,8 +9,11 @@ import Reveal, { Eyebrow } from "@/components/Reveal";
 import Icon from "@/components/Icon";
 import SectorQuoteButton from "@/components/SectorQuoteButton";
 
-/** One industry: intro + photo cards for catalogue products + "also supplied" list. */
-export default function SectorSection({ s, index, standalone = false }: { s: Sector; index?: number; standalone?: boolean }) {
+/**
+ * One industry: intro + photo cards for catalogue products + "also supplied" list.
+ * later: about how tall it is (px); it is then prepared a moment after the page opens (LaterSections.tsx).
+ */
+export default function SectorSection({ s, index, standalone = false, later }: { s: Sector; index?: number; standalone?: boolean; later?: [computer: number, phone: number] }) {
   // variants that share one catalogue product (e.g. Transparent / Brown / Printed BOPP) become one card
   const groups = new Map<string, string[]>();
   for (const i of s.items) if (i.slug) groups.set(i.slug, [...(groups.get(i.slug) ?? []), i.name]);
@@ -17,7 +21,11 @@ export default function SectorSection({ s, index, standalone = false }: { s: Sec
   const onRequest = s.items.filter((i) => !i.slug);
 
   return (
-    <section id={s.slug} className="scroll-mt-40 border-t border-line py-16 first:border-t-0 lg:py-20">
+    <section
+      id={s.slug}
+      className={`scroll-mt-40 border-t border-line py-16 first:border-t-0 lg:py-20 ${later ? "later" : ""}`}
+      style={later && ({ "--hd": `${later[0]}px`, "--hm": `${later[1]}px` } as CSSProperties)}
+    >
       <div className="grid gap-10 lg:grid-cols-[0.8fr_2fr] lg:gap-14">
         {/* intro */}
         <Reveal className="lg:sticky lg:top-40 lg:self-start">

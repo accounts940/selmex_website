@@ -55,10 +55,10 @@ export default function Header() {
             <Image
               src="/selmex-logo.png"
               alt="Selmex"
-              width={300}
-              height={114}
+              width={147}
+              height={56}
               priority
-              className="h-11 w-auto sm:h-14"
+              className="aspect-[1266/482] h-11 w-auto sm:h-14"
             />
             <span className="hidden border-l-2 border-red/70 pl-3.5 leading-none sm:block md:hidden lg:block">
               <span

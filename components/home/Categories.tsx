@@ -6,7 +6,7 @@ import Icon from "@/components/Icon";
 
 export default function Categories() {
   return (
-    <section className="mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:py-28">
+    <section className="later [--hd:1090px] [--hm:2560px] mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:py-28">
       <div className="grid gap-6 lg:grid-cols-2 lg:items-end">
         <Reveal>
           <Eyebrow>Product categories & services</Eyebrow>

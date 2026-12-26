@@ -173,9 +173,9 @@ html:not([data-ready]) .later { content-visibility: auto; contain-intrinsic-size
 .rv { opacity: 0; transform: translate(var(--rx, 0px), var(--ry, 24px)); }
 .rv[data-in] {
   opacity: 1; transform: translate(0px, 0px);
-  transition: opacity .7s cubic-bezier(.22,1,.36,1) var(--rd, 0s), transform .7s cubic-bezier(.22,1,.36,1) var(--rd, 0s);
+  transition: opacity var(--rt, .7s) cubic-bezier(.22,1,.36,1) var(--rd, 0s), transform var(--rt, .7s) cubic-bezier(.22,1,.36,1) var(--rd, 0s);
 }
-.rv-now { animation: rv-now .7s cubic-bezier(.22,1,.36,1) var(--rd, 0s) backwards; }
+.rv-now { animation: rv-now var(--rt, .7s) cubic-bezier(.22,1,.36,1) var(--rd, 0s) backwards; }
 @keyframes rv-now { from { opacity: 0; transform: translate(var(--rx, 0px), var(--ry, 24px)); } }
 .rv-image { opacity: 0; clip-path: inset(18% 0% 0% 0%); }
 .rv-zoom { transform: scale(1.15); }
@@ -183,6 +183,29 @@ html:not([data-ready]) .later { content-visibility: auto; contain-intrinsic-size
 .rv-image[data-in] > .rv-zoom { transform: scale(1); transition: transform 1.2s cubic-bezier(.22,1,.36,1) var(--rd, 0s); }
 .rv-word { transform: translateY(105%); }
 [data-in] > span > .rv-word { transform: translateY(0%); transition: transform .8s cubic-bezier(.22,1,.36,1) var(--rd, 0s); }
+/* top of the home page */
+.hero-word { animation: hero-word .9s cubic-bezier(.22,1,.36,1) backwards; }
+@keyframes hero-word { from { transform: translateY(110%); } }
+.hero-photo { animation: hero-photo 2s cubic-bezier(.22,1,.36,1) backwards; }
+@keyframes hero-photo { from { transform: scale(1.12); } }
+.hero-glow { animation: fade-in 2s ease-out .4s backwards; }
+.hero-point { animation: fade-in .3s cubic-bezier(.25,.1,.35,1) var(--rd) backwards, hero-point .5s linear(0, 0.084, 0.277, 0.505, 0.721, 0.895, 1.016, 1.088, 1.117, 1.117, 1.099, 1.073, 1.045, 1.022, 1.004, 0.993, 0.987, 0.986, 0.987, 0.990, 0.993, 0.996, 0.999, 1.000, 1.001, 1) var(--rd) backwards; }
+@keyframes hero-point { from { transform: translateY(8px); } }
+/* product filter: a card that no longer matches fades out where it was */
+.rv.card-out { animation: card-out .25s ease-out forwards; pointer-events: none; }
+@keyframes card-out { to { opacity: 0; transform: scale(.94); } }
+/* product spotlight: colour wash behind the product */
+.wash-in { animation: fade-in .8s linear backwards; }
+.wash-out { animation: wash-out .8s linear forwards; }
+@keyframes wash-out { to { opacity: 0; } }
+/* product spotlight: the text of the next product comes in line by line */
+.spot-text { animation: fade-in .3s cubic-bezier(.25,.1,.35,1) backwards; }
+.spot-text > * { animation: spot-line .5s cubic-bezier(.22,1,.36,1) backwards; }
+.spot-text > :nth-child(2) { animation-delay: .06s; }
+.spot-text > :nth-child(3) { animation-delay: .12s; }
+.spot-text > :nth-child(4) { animation-delay: .18s; }
+.spot-text > :nth-child(5) { animation-delay: .24s; }
+@keyframes spot-line { from { opacity: 0; transform: translateY(var(--sy)); } }
 @media (scripting: none) { .rv, .rv-image, .rv-zoom, .rv-word { opacity: 1; transform: none; clip-path: none; } }
 .fade-in { animation: fade-in .3s ease-out backwards; }
 @keyframes fade-in { from { opacity: 0; } }

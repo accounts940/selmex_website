@@ -14,7 +14,7 @@ export default function Home() {
       <Hero />
       <Intro />
       <ProductShowcase />
-      <FeaturedProducts eyebrow="Explore the range" />
+      <FeaturedProducts eyebrow="Explore the range" later />
       <Categories />
       <Manufacturing />
       <CustomPrint />

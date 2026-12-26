@@ -11,7 +11,7 @@ export default function Industries({ showGrid = true }: { showGrid?: boolean }) 
   return (
     <>
       {showGrid && (
-      <section className="bg-surface py-24 lg:py-28">
+      <section className="later [--hd:749px] [--hm:1235px] bg-surface py-24 lg:py-28">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <Reveal className="max-w-2xl">
@@ -51,7 +51,7 @@ export default function Industries({ showGrid = true }: { showGrid?: boolean }) 
       )}
 
       {/* Export */}
-      <section className="relative isolate overflow-clip bg-navy-deep text-white">
+      <section className="later [--hd:727px] [--hm:677px] relative isolate overflow-clip bg-navy-deep text-white">
         <Image src={img.port} alt="Container port" fill sizes="100vw" className="-z-20 object-cover" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy-ink/90 via-navy-deep/60 to-navy/20" />
         <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:py-32">

@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { memo, useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useInView } from "framer-motion";
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { products } from "@/lib/content";
 import { img } from "@/lib/images";
-import { ease } from "@/components/Reveal";
+import { EASE, reducedMotion, spring } from "@/lib/motion";
+import useInView from "@/lib/useInView";
 
 /** seconds each product stays in the spotlight */
 const SLIDE = 2.5;
@@ -38,6 +38,9 @@ const accent: Record<string, string> = {
   "pu-foam": "#f3d34a",
 };
 
+/** one product's turn on the stage; dir: 1 = comes in from the right, -1 = from the left */
+type Turn = { id: number; i: number; dir: number };
+
 /**
  * Auto-playing product spotlight: every product in the range takes its turn on the stage.
  * Changes every SLIDE seconds while on screen; arrows, thumbnails and swipe also work.
@@ -48,21 +51,52 @@ export default function ProductShowcase() {
   const ref = useRef<HTMLElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: 0.35 });
-  const [active, setActive] = useState(0);
-  const current = useRef(0);
-  const [dir, setDir] = useState(1);
+  // the last turn is on stage; earlier ones are still on their way out
+  const [turns, setTurns] = useState<Turn[]>([{ id: 0, i: 0, dir: 1 }]);
+  const turn = turns[turns.length - 1];
+  const active = turn.i;
+  const dir = turn.dir;
   // keeps changing on its own; only waits while the section is off-screen
   const running = inView;
 
   const go = useCallback(
-    (i: number, d?: number) => {
-      const next = (i + n) % n;
-      setDir(d ?? (next > current.current ? 1 : -1));
-      current.current = next;
-      setActive(next);
-    },
+    (i: number, d?: number) =>
+      setTurns((all) => {
+        const cur = all[all.length - 1];
+        const next = (i + n) % n;
+        if (next === cur.i) return all;
+        return [...all.slice(-3), { id: cur.id + 1, i: next, dir: d ?? (next > cur.i ? 1 : -1) }];
+      }),
     [n],
   );
+  useEffect(() => {
+    if (turns.length < 2) return;
+    const t = setTimeout(() => setTurns((all) => all.slice(-1)), 520);
+    return () => clearTimeout(t);
+  }, [turns]);
+
+  // text: the old one fades out first, then the new one comes in line by line
+  const text = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState({ i: 0, turn: 0 });
+  const swap = useRef(0);
+  const newest = useRef(shown);
+  newest.current = { i: active, turn: turn.id };
+  useEffect(() => {
+    const el = text.current;
+    if (shown.turn === turn.id || swap.current || !el) return;
+    if (!reducedMotion()) {
+      const now = +getComputedStyle(el).opacity;
+      el.animate([1, 0.38, 0.14, 0.02, 0].map((o) => ({ opacity: o * now })), { duration: 200, fill: "forwards" });
+    }
+    swap.current = window.setTimeout(() => {
+      swap.current = 0;
+      setShown(newest.current);
+    }, 300);
+  }, [shown, turn.id]);
+  useEffect(() => () => clearTimeout(swap.current), []);
+
+  const stage = useRef<HTMLDivElement>(null);
+  const drag = useSwipe(stage, (d) => go(active + d, d));
 
   // autoplay
   useEffect(() => {
@@ -79,29 +113,19 @@ export default function ProductShowcase() {
     s.scrollTo({ left: el.offsetLeft - s.clientWidth / 2 + el.clientWidth / 2, behavior: "smooth" });
   }, [active]);
 
-  const p = items[active];
+  const p = items[shown.i];
   const nextP = items[(active + 1) % n];
-  const color = accent[p.slug] ?? "#8ea6ff";
+  const color = accent[items[active].slug] ?? "#8ea6ff";
 
   return (
     <section
       ref={ref}
       aria-label="Featured products"
       aria-roledescription="carousel"
-      className="relative overflow-hidden bg-surface py-20 lg:py-28"
+      className="later [--hd:784px] [--hm:916px] relative overflow-hidden bg-surface py-20 lg:py-28"
     >
       {/* colour wash that follows the active product */}
-      <AnimatePresence initial={false}>
-        <motion.div
-          key={color}
-          className="pointer-events-none absolute inset-0"
-          style={{ background: `radial-gradient(55% 65% at 72% 50%, ${color}3d 0%, transparent 62%)` }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.8, ease: "linear" }}
-        />
-      </AnimatePresence>
+      <Wash color={color} />
       <div className="pointer-events-none absolute -left-40 top-24 size-[460px] glow text-blue/10" />
 
       <div className="relative mx-auto grid w-full max-w-7xl items-center gap-8 px-5 sm:px-8 lg:grid-cols-[1fr_1.05fr] lg:gap-12">
@@ -118,44 +142,29 @@ export default function ProductShowcase() {
           </div>
 
           <div className="relative mt-4 min-h-[14rem] sm:min-h-[16rem] lg:min-h-[19.5rem]" aria-live="polite">
-            <AnimatePresence mode="wait" custom={dir}>
-              <motion.div
-                key={p.slug}
-                initial="enter"
-                animate="show"
-                exit="leave"
-                variants={{
-                  enter: { opacity: 0 },
-                  show: { opacity: 1, transition: { staggerChildren: 0.06 } },
-                  leave: { opacity: 0, transition: { duration: 0.2 } },
-                }}
-              >
-                <motion.div variants={line} custom={dir} className="text-sm font-semibold uppercase tracking-wider text-navy/55">
+              <div key={shown.turn} ref={text} className={shown.turn ? "spot-text" : undefined} style={{ "--sy": `${22 * dir}px` } as CSSProperties}>
+                <div className="text-sm font-semibold uppercase tracking-wider text-navy/55">
                   {p.category}
                   {p.badge && <span className="ml-3 rounded-full bg-red px-2.5 py-0.5 text-[0.68rem] text-white">{p.badge}</span>}
-                </motion.div>
-                <motion.h2
-                  variants={line}
-                  custom={dir}
+                </div>
+                <h2
                   className="mt-2 font-display text-[2rem] font-semibold leading-[1.05] tracking-[-0.02em] text-navy-ink sm:mt-3 sm:text-5xl lg:text-[3.4rem] text-balance"
                 >
                   {p.name}
-                </motion.h2>
-                <motion.p
-                  variants={line}
-                  custom={dir}
+                </h2>
+                <p
                   className="mt-3 line-clamp-2 max-w-lg text-[0.95rem] leading-relaxed text-muted sm:mt-4 sm:line-clamp-3 sm:text-base lg:text-lg"
                 >
                   {p.blurb}
-                </motion.p>
-                <motion.div variants={line} custom={dir} className="mt-5 hidden flex-wrap gap-2 sm:flex">
+                </p>
+                <div className="mt-5 hidden flex-wrap gap-2 sm:flex">
                   {p.specs.map((s) => (
                     <span key={s} className="rounded-md border border-navy/15 bg-white/85 px-3 py-1.5 text-sm text-navy">
                       {s}
                     </span>
                   ))}
-                </motion.div>
-                <motion.div variants={line} custom={dir} className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 sm:mt-7">
+                </div>
+                <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 sm:mt-7">
                   <Link
                     href={`/products/${p.slug}`}
                     className="btn-shine group inline-flex items-center gap-2 rounded-md bg-navy px-6 py-3.5 font-semibold text-white transition-colors hover:bg-navy-deep"
@@ -170,9 +179,8 @@ export default function ProductShowcase() {
                   >
                     Request price <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
                   </Link>
-                </motion.div>
-              </motion.div>
-            </AnimatePresence>
+                </div>
+              </div>
           </div>
 
           {/* controls */}
@@ -205,15 +213,11 @@ export default function ProductShowcase() {
         </div>
 
         {/* ── product stage (swipe on phones) ── */}
-        <motion.div
-          className="relative order-1 mx-auto aspect-square w-[min(76vw,400px)] touch-pan-y lg:order-2 lg:w-[min(40vw,560px)]"
-          drag="x"
-          dragConstraints={{ left: 0, right: 0 }}
-          dragElastic={0.15}
-          onDragEnd={(_, info) => {
-            if (info.offset.x < -60) go(active + 1, 1);
-            else if (info.offset.x > 60) go(active - 1, -1);
-          }}
+        <div
+          ref={stage}
+          draggable={false}
+          onPointerDown={drag}
+          className="relative order-1 mx-auto aspect-square w-[min(76vw,400px)] touch-pan-y select-none lg:order-2 lg:w-[min(40vw,560px)]"
         >
           {/* slowly orbiting ring */}
           <div
@@ -229,37 +233,15 @@ export default function ProductShowcase() {
             {inView && (
               <Image key={nextP.slug} src={img.products[nextP.slug]} alt="" fill loading="eager" sizes={STAGE} className="pointer-events-none opacity-0" />
             )}
-            <AnimatePresence mode="popLayout" custom={dir} initial={false}>
-              <motion.div key={p.slug} custom={dir} variants={photo} initial="enter" animate="show" exit="leave" className="absolute inset-0">
-                <Image
-                  src={img.products[p.slug]}
-                  alt={p.name}
-                  fill
-                  draggable={false}
-                  sizes={STAGE}
-                  className="pointer-events-none scale-[1.12] select-none object-cover"
-                  priority={active === 0}
-                />
-              </motion.div>
-            </AnimatePresence>
+            {turns.map((t) => (
+              <Photo key={t.id} slug={items[t.i].slug} name={items[t.i].name} first={t.id === 0} dir={t === turn ? t.dir : dir} out={t !== turn} />
+            ))}
           </div>
           {/* next product peek */}
-          <AnimatePresence mode="popLayout">
-            <motion.button
-              key={nextP.slug}
-              onClick={() => go(active + 1, 1)}
-              initial={{ opacity: 0, scale: 0.6 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.6 }}
-              transition={{ duration: 0.5, ease }}
-              aria-label={`Next: ${nextP.name}`}
-              className="absolute -bottom-[2%] -right-[2%] hidden size-[24%] overflow-hidden rounded-full bg-[#eceef3] ring-[6px] ring-white shadow-[0_20px_40px_-20px_rgba(25,28,104,0.6)] lg:block"
-            >
-              <Image src={img.products[nextP.slug]} alt="" fill sizes="160px" className="scale-[1.2] object-cover" />
-              <span className="absolute inset-x-0 bottom-[14%] text-center text-[0.62rem] font-semibold uppercase tracking-widest text-navy/70">Next</span>
-            </motion.button>
-          </AnimatePresence>
-        </motion.div>
+          {turns.map((t) => (
+            <Peek key={t.id} p={items[(t.i + 1) % n]} first={t.id === 0} out={t !== turn} onClick={() => go(active + 1, 1)} />
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -275,20 +257,127 @@ const Thumb = memo(function Thumb({ i, slug, name, on, go }: { i: number; slug: 
         on ? "scale-105 ring-red shadow-[0_12px_24px_-14px_rgba(225,35,43,0.7)]" : "opacity-55 ring-transparent hover:opacity-100"
       }`}
     >
-      <Image src={img.products[slug]} alt="" fill sizes="64px" className="scale-[1.25] object-cover" />
+      <Image src={img.products[slug]} alt="" fill sizes="80px" className="scale-[1.25] object-cover" />
     </button>
   );
 });
 
 // only opacity and transform are animated: the graphics chip handles both without redrawing the page
-const line = {
-  enter: (d: number) => ({ opacity: 0, transform: `translateY(${22 * d}px)` }),
-  show: { opacity: 1, transform: "translateY(0px)", transition: { duration: 0.5, ease } },
-  leave: { opacity: 0 },
-};
 
-const photo = {
-  enter: (d: number) => ({ opacity: 0, transform: `translateX(${36 * d}%) rotate(${18 * d}deg) scale(0.78)` }),
-  show: { opacity: 1, transform: "translateX(0%) rotate(0deg) scale(1)", transition: { duration: 0.8, ease } },
-  leave: (d: number) => ({ opacity: 0, transform: `translateX(${-36 * d}%) rotate(${-18 * d}deg) scale(0.78)`, transition: { duration: 0.5, ease } }),
-};
+/** Plays `from` → resting place when the element arrives, and resting place → `to` once `out` is set. */
+function useEnterLeave(ref: RefObject<HTMLElement | null>, out: boolean, first: boolean, from: string, to: string, rest: string, inMs: number, outMs: number) {
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || reducedMotion()) return;
+    if (out) {
+      const now = getComputedStyle(el); // may still be on its way in
+      const start = { opacity: now.opacity, transform: now.transform === "none" ? rest : now.transform };
+      el.animate([start, { opacity: 0, transform: to }], { duration: outMs, easing: EASE, fill: "forwards" });
+    } else if (!first) {
+      el.animate([{ opacity: 0, transform: from }, { opacity: 1, transform: rest }], { duration: inMs, easing: EASE });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [out]);
+}
+
+const side = (d: number) => `translateX(${36 * d}%) rotate(${18 * d}deg) scale(0.78)`;
+
+const Photo = memo(function Photo({ slug, name, first, dir, out }: { slug: string; name: string; first: boolean; dir: number; out: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEnterLeave(ref, out, first, side(dir), side(-dir), "translateX(0%) rotate(0deg) scale(1)", 800, 500);
+  return (
+    <div ref={ref} className="absolute inset-0">
+      <Image
+        src={img.products[slug]}
+        alt={name}
+        fill
+        draggable={false}
+        sizes={STAGE}
+        className="pointer-events-none scale-[1.12] select-none object-cover"
+        loading={first ? "lazy" : "eager"} // the first one is far below the top of the page: let the top load first
+      />
+    </div>
+  );
+});
+
+function Peek({ p, first, out, onClick }: { p: (typeof products)[number]; first: boolean; out: boolean; onClick: () => void }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  useEnterLeave(ref, out, first, "scale(0.6)", "scale(0.6)", "scale(1)", 500, 500);
+  return (
+    <button
+      ref={ref}
+      onClick={onClick}
+      aria-label={`Next: ${p.name}`}
+      className="absolute -bottom-[2%] -right-[2%] hidden size-[24%] overflow-hidden rounded-full bg-[#eceef3] ring-[6px] ring-white shadow-[0_20px_40px_-20px_rgba(25,28,104,0.6)] lg:block"
+    >
+      <Image src={img.products[p.slug]} alt="" fill sizes="160px" className="scale-[1.2] object-cover" />
+      <span className="absolute inset-x-0 bottom-[14%] text-center text-[0.62rem] font-semibold uppercase tracking-widest text-navy/70">Next</span>
+    </button>
+  );
+}
+
+/** Colour wash that cross-fades when the next product has another colour. */
+function Wash({ color }: { color: string }) {
+  const [layers, setLayers] = useState([{ id: 0, color }]);
+  const top = layers[layers.length - 1];
+  if (top.color !== color) setLayers([...layers.slice(-2), { id: top.id + 1, color }]);
+  useEffect(() => {
+    if (layers.length < 2) return;
+    const t = setTimeout(() => setLayers((all) => all.slice(-1)), 820);
+    return () => clearTimeout(t);
+  }, [layers]);
+  return layers.map((l) => (
+    <div
+      key={l.id}
+      className={`pointer-events-none absolute inset-0 ${l !== top ? "wash-out" : l.id ? "wash-in" : ""}`}
+      style={{ background: `radial-gradient(55% 65% at 72% 50%, ${l.color}3d 0%, transparent 62%)` }}
+    />
+  ));
+}
+
+/** Swipe or drag sideways: the stage gives a little (15%), then springs back; more than 60 px changes the product. */
+function useSwipe(ref: RefObject<HTMLElement | null>, onSwipe: (d: 1 | -1) => void) {
+  const latest = useRef(onSwipe);
+  latest.current = onSwipe;
+  const stop = useRef<() => void>(() => {});
+  useEffect(() => () => stop.current(), []);
+  return useCallback(
+    (down: ReactPointerEvent) => {
+      const el = ref.current;
+      if (!el || !down.isPrimary || down.button !== 0) return;
+      stop.current();
+      el.getAnimations().forEach((a) => a.cancel());
+      let moved = 0;
+      const pos = () => moved * 0.15;
+      const move = (e: PointerEvent) => {
+        if (e.pointerId !== down.pointerId) return;
+        const x = e.clientX - down.clientX;
+        if (!moved && Math.abs(x) < 3) return;
+        moved = x;
+        el.style.transform = `translateX(${pos()}px)`;
+      };
+      const end = (e: PointerEvent) => {
+        if (e.pointerId !== down.pointerId) return;
+        stop.current();
+        if (!moved) return;
+        if (!reducedMotion())
+          el.animate(
+            Array.from({ length: 21 }, (_, i) => ({ transform: `translateX(${i === 20 ? 0 : pos() * (1 - spring(i * 0.035, 200, 40))}px)` })),
+            { duration: 700 },
+          );
+        if (moved < -60) latest.current(1);
+        else if (moved > 60) latest.current(-1);
+      };
+      stop.current = () => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", end);
+        window.removeEventListener("pointercancel", end);
+        el.style.transform = "";
+      };
+      window.addEventListener("pointermove", move, { passive: true });
+      window.addEventListener("pointerup", end);
+      window.addEventListener("pointercancel", end);
+    },
+    [ref],
+  );
+}

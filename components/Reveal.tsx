@@ -6,9 +6,6 @@ import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from "react";
  * sections still open quickly.
  */
 
-/** the site's easing, for the few components that still animate with framer-motion */
-export const ease = [0.22, 1, 0.36, 1] as const;
-
 const vars = (v: Record<string, string>, style?: CSSProperties) => ({ ...v, ...style }) as CSSProperties;
 
 type Props = ComponentPropsWithoutRef<"div"> & {
