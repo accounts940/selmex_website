@@ -11,9 +11,9 @@ import Journey from "@/components/Journey";
 import { img } from "@/lib/images";
 
 export const metadata: Metadata = {
-  title: "About Us — Tape Manufacturer Since 1967",
+  title: "About Us: Tape Manufacturer, Established 1967",
   description:
-    "Selmex Industries Pvt. Ltd. — manufacturer of packaging tapes, construction & HVAC tapes, sealants and packaging films since 1967, with a plant in Bahadurgarh, Haryana.",
+    "Selmex Industries Pvt. Ltd., established in 1967: maker of packaging, construction and HVAC tapes with its own plant in Bahadurgarh, Haryana, near Delhi.",
   alternates: { canonical: "/about" },
 };
 

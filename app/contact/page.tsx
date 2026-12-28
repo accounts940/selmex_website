@@ -8,7 +8,7 @@ import { img } from "@/lib/images";
 export const metadata: Metadata = {
   title: "Contact Us — Karol Bagh Office & Bahadurgarh Plant",
   description:
-    "Contact Selmex Industries for bulk tape, sealant and packaging quotes. Corporate office in Karol Bagh, New Delhi; manufacturing plant in Bahadurgarh, Haryana. Call, WhatsApp or send an enquiry.",
+    "Contact Selmex Industries for bulk tape and packaging quotes. Office in Karol Bagh, New Delhi; plant in Bahadurgarh, Haryana. Call, WhatsApp or enquire.",
   alternates: { canonical: "/contact" },
 };
 

@@ -2,13 +2,16 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CheckCircle2, ChevronRight, Factory, Ruler, ShieldCheck, Truck } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronRight, Factory, Ruler, ShieldCheck, Truck } from "lucide-react";
 import Quote from "@/components/home/Quote";
 import FeaturedProducts from "@/components/home/FeaturedProducts";
 import Reveal, { Eyebrow } from "@/components/Reveal";
 import Icon from "@/components/Icon";
 import ProductActions from "@/components/product/ProductActions";
 import JsonLd from "@/components/JsonLd";
+import Faqs from "@/components/Faqs";
+import { buyerInfo } from "@/lib/buyerInfo";
+import { guidesForProduct } from "@/lib/guides";
 import { company, productBySlug, products, siteUrl } from "@/lib/content";
 import { productDetails } from "@/lib/productDetails";
 import { hasTestReport, testReportPdf } from "@/lib/testReports";
@@ -24,9 +27,10 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const p = productBySlug((await params).slug);
   if (!p) return {};
-  const description = `${p.blurb} Manufacturer & supplier: ${company.name}, Bahadurgarh (Delhi NCR), India. Bulk & export orders.`;
+  const role = imported(p.category) || p.slug === "tape-dispenser" ? "Supplier" : "Manufacturer & supplier";
+  const description = `${p.blurb} ${role} in Delhi NCR, India.`;
   return {
-    title: `${p.name} Manufacturer & Supplier in India`,
+    title: { absolute: `${p.name} ${imported(p.category) || p.slug === "tape-dispenser" ? "Supplier" : "Manufacturer & Supplier"} in India | Selmex` },
     description,
     alternates: { canonical: `/products/${p.slug}` },
     openGraph: {
@@ -37,10 +41,22 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
+/** sealants and adhesives are supplied by Selmex, not made in the tape plant */
+const imported = (category: string) => category === "Sealants & Adhesives";
+
 const promises = [
   { icon: Factory, title: "Factory direct", text: "Manufactured and supplied from our Bahadurgarh plant." },
   { icon: Ruler, title: "Custom specification", text: "Width, length, thickness, colour and print to order." },
   { icon: ShieldCheck, title: "Batch-tested quality", text: "Adhesion, thickness and length checked every batch." },
+  { icon: Truck, title: "Pan-India & export", text: "Dispatch to distributors, industries and overseas buyers." },
+];
+
+const brands: Record<string, string> = { "silicone-sealant-789": "Glass Seal", "nail-free-glue": "Superr Bond", "pu-foam": "Hacker" };
+
+const supplyPromises = [
+  { icon: Factory, title: "Direct supply", text: "Supplied by Selmex from our Bahadurgarh works." },
+  { icon: Ruler, title: "Help with selection", text: "Tell us the surface and the joint, and we will guide you." },
+  { icon: ShieldCheck, title: "One supplier", text: "Order sealants and adhesives together with your tapes." },
   { icon: Truck, title: "Pan-India & export", text: "Dispatch to distributors, industries and overseas buyers." },
 ];
 
@@ -51,6 +67,8 @@ export default async function ProductPage({ params }: Params) {
   const sectors = sectorsForProduct(p.slug);
   const related = products.filter((x) => x.category === p.category && x.slug !== p.slug);
   const url = `${siteUrl}/products/${p.slug}`;
+  const info = buyerInfo[p.slug];
+  const guides = guidesForProduct(p.slug);
 
   return (
     <>
@@ -64,8 +82,8 @@ export default async function ProductPage({ params }: Params) {
             image: `${siteUrl}${img.products[p.slug]}`,
             category: p.category,
             url,
-            brand: { "@type": "Brand", name: "Selmex" },
-            manufacturer: { "@type": "Organization", name: company.name, url: siteUrl },
+            brand: { "@type": "Brand", name: brands[p.slug] ?? "Selmex" },
+            ...(imported(p.category) ? {} : { manufacturer: { "@type": "Organization", name: company.name, url: siteUrl } }),
             additionalProperty: d?.options.map(([name, value]) => ({ "@type": "PropertyValue", name, value })),
           },
           {
@@ -197,10 +215,39 @@ export default async function ProductPage({ params }: Params) {
         </section>
       )}
 
+      {/* ── how to choose + buyer questions ── */}
+      {info && (
+        <section className="later [--hd:695px] [--hm:1300px] mx-auto grid max-w-7xl gap-12 px-5 pb-24 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
+          <Reveal>
+            <Eyebrow>Good to know</Eyebrow>
+            <h2 className="mt-4 font-display text-3xl font-semibold tracking-[-0.02em] text-navy-ink sm:text-4xl">How to choose {p.name}</h2>
+            {info.about.map((t) => (
+              <p key={t} className="mt-5 leading-relaxed text-muted">{t}</p>
+            ))}
+            {guides.length > 0 && (
+              <ul className="mt-8 space-y-3">
+                {guides.map((g) => (
+                  <li key={g.slug}>
+                    <Link href={`/guides/${g.slug}`} className="group inline-flex items-start gap-2 font-semibold text-navy hover:text-red">
+                      <ArrowRight className="mt-1 size-4 shrink-0 text-red transition-transform group-hover:translate-x-1" />
+                      {g.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Reveal>
+          <Reveal delay={0.1}>
+            <h2 className="sr-only">Common questions about {p.name}</h2>
+            <Faqs items={info.faqs} />
+          </Reveal>
+        </section>
+      )}
+
       {/* ── why buy from Selmex ── */}
       <section className="later [--hd:310px] [--hm:926px] bg-surface py-16">
         <div className="mx-auto grid max-w-7xl gap-6 px-5 sm:grid-cols-2 sm:px-8 lg:grid-cols-4">
-          {promises.map(({ icon: I, title, text }, i) => (
+          {(imported(p.category) ? supplyPromises : promises).map(({ icon: I, title, text }, i) => (
             <Reveal key={title} delay={i * 0.06}>
               <div className="h-full rounded-2xl bg-white p-6 ring-1 ring-black/5">
                 <span className="grid size-11 place-items-center rounded-xl bg-navy/[0.07] text-navy">

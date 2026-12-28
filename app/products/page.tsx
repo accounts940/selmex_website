@@ -8,9 +8,9 @@ import { products } from "@/lib/content";
 import { img } from "@/lib/images";
 
 export const metadata: Metadata = {
-  title: "Products — Packaging, Construction & HVAC Tapes, Sealants, Films",
+  title: "Packaging, Construction and HVAC Tapes",
   description:
-    "Full Selmex range: BOPP, kraft, cross filament, masking, acrylic foam (XHB), aluminium foil, double-sided and PVC tapes, silicone sealant, PU foam, stretch film, bubble film and more. Bulk and custom orders.",
+    "The full Selmex range: BOPP, kraft, masking, acrylic foam, foil, double-sided and PVC tapes, sealants, PU foam and packaging films. Bulk and custom orders.",
   alternates: { canonical: "/products" },
 };
 

@@ -18,7 +18,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 const interTight = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tight", display: "swap" });
 
 const description =
-  "Selmex Industries Pvt. Ltd. — manufacturer of BOPP & kraft packaging tapes, construction and HVAC tapes, double-sided and electrical tapes, sealants, PU foam and packaging films in Bahadurgarh (Delhi NCR), India. Bulk, custom-printed and export orders since 1967.";
+  "Tape manufacturer in Bahadurgarh, Delhi NCR, established 1967. BOPP, kraft, masking, foam, foil and double-sided tapes. Custom printed, bulk and export orders.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -74,6 +74,7 @@ const orgSchema = [
     logo: `${siteUrl}/selmex-logo.png`,
     foundingDate: String(company.established),
     slogan: company.tagline,
+    sameAs: ["https://www.indiamart.com/selmexindustries/", ...company.offices.map((o) => o.mapLink)],
     email: company.email,
     telephone: telHref(company.phone).slice(4), // international format
     // owner, directors and sales team, so search engines know who runs the company

@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!s) return {};
   return {
     title: `Tapes for ${s.name}`,
-    description: `${s.intro} ${s.items.length} products from Selmex Industries, manufacturer in Bahadurgarh, India.`,
+    description: `${s.intro} ${s.items.length} products from Selmex, Bahadurgarh, India.`,
     alternates: { canonical: `/industries/${s.slug}` },
   };
 }
