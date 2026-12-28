@@ -2,7 +2,7 @@
  * People shown on the website.
  *  - leaders: About page, "Our leadership" (large cards)
  *  - team:    About page, "Our team" (small cards, photo beside the name)
- *  - contacts: Contact page. Leaders with an email first, then everyone marked sales: true, then others with an email.
+ * Contact page: "Management" shows the leaders with an email, "Sales team" shows everyone marked sales: true.
  * Leave a list empty and its section is hidden.
  *
  * photo:         optional. Put the picture in public/team/ and write e.g. "/team/swati-gupta.webp" (square, face centred).
@@ -27,18 +27,16 @@ export const leaders: Person[] = [
 
 export const team: Person[] = [
   { name: "Hanumant Singh", roles: ["General Manager", "Head Sales Manager"], photo: "/team/hanumant-singh.webp", emails: ["sales@foamtapes.in"], sales: true },
-  { name: "Shivanand Goand", roles: ["Assistant General Manager", "Head Production Manager"], photo: "/team/shivanand-goand.webp", emails: ["info@foamtapes.in"] },
+  { name: "Shivanand Goand", roles: ["Assistant General Manager", "Head Production Manager"], photo: "/team/shivanand-goand.webp" },
   { name: "Manjeet Singh", roles: ["Senior Sales Executive"], photo: "/team/manjeet-singh.webp", emails: ["admin@foamtapes.in"], sales: true },
   { name: "Pradeep Tiwari", roles: ["Senior Sales Executive"], photo: "/team/pradeep-tiwari.webp", emails: ["sales@selmex.in"], sales: true },
   { name: "Preeti", roles: ["Senior Sales Executive"], emails: ["rsm@foamtapes.in"], sales: true },
   { name: "Vipin Yadav", roles: ["Executive Assistant", "Purchase Executive"], photo: "/team/vipin-yadav.webp" },
 ];
 
-export const contacts: Person[] = [
-  ...leaders.filter((p) => p.emails),
-  ...team.filter((p) => p.sales),
-  ...team.filter((p) => !p.sales && p.emails),
-];
+/** Contact page: management above, sales team below */
+export const management = leaders.filter((p) => p.emails);
+export const sales = team.filter((p) => p.sales);
 
 /** "Mr. Rajesh Kumar Sharma" -> "RS", "Preeti" -> "P" */
 export const initials = (name: string) => {

@@ -2,7 +2,7 @@ import Image from "next/image";
 import { Mail, MessageCircle, Phone } from "lucide-react";
 import Reveal, { Eyebrow, H2 } from "@/components/Reveal";
 import { company, telHref, waHref } from "@/lib/content";
-import { contacts, initials, leaders, team, type Person } from "@/lib/team";
+import { initials, leaders, management, sales, team, type Person } from "@/lib/team";
 
 const card = "rounded-2xl bg-white shadow-[0_20px_50px_-30px_rgba(25,28,104,0.55)] ring-1 ring-black/5";
 
@@ -155,21 +155,36 @@ export function Leadership() {
 
 const btn = "inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors duration-300";
 
-/** Contact page: managing director, sales people and production head, with the company's call / WhatsApp / email */
+/** Contact page: management first, then the sales team, with the company's call / WhatsApp / email */
 export function SalesTeam() {
-  if (!contacts.length) return null;
+  if (!sales.length) return null;
   return (
     <section className="mx-auto max-w-7xl px-5 pt-24 sm:px-8 lg:pt-28">
+      {management.length > 0 && (
+        <div className="mb-20 grid items-center gap-x-4 gap-y-10 border-b border-line pb-20 sm:grid-cols-2 lg:mb-24 lg:pb-24">
+          <Reveal>
+            <Eyebrow>Management</Eyebrow>
+            <H2>Talk to our management.</H2>
+          </Reveal>
+          <div className="grid gap-4">
+            {management.map((p) => (
+              <Reveal key={p.name} delay={0.08}>
+                <StaffCard p={p} contact />
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      )}
       <Reveal>
-        <Eyebrow>Management &amp; sales team</Eyebrow>
-        <H2>Talk to the right person.</H2>
+        <Eyebrow>Sales team</Eyebrow>
+        <H2>Talk to our sales team.</H2>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
-          Email our management or sales team directly, or call and WhatsApp us for pricing and availability.
+          Call, WhatsApp or email us and our sales team will get back to you with pricing and availability.
         </p>
       </Reveal>
-      <div className="mt-10 grid gap-3 min-[560px]:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-        {contacts.map((p, i) => (
-          <Reveal key={p.name} delay={i * 0.06} className="h-full">
+      <div className="mt-10 grid gap-4 sm:grid-cols-2">
+        {sales.map((p, i) => (
+          <Reveal key={p.name} delay={i * 0.08} className="h-full">
             <StaffCard p={p} contact />
           </Reveal>
         ))}
