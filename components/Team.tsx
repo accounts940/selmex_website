@@ -164,7 +164,10 @@ export function SalesTeam() {
         <div className="mb-20 grid items-center gap-x-4 gap-y-10 border-b border-line pb-20 sm:grid-cols-2 lg:mb-24 lg:pb-24">
           <Reveal>
             <Eyebrow>Management</Eyebrow>
-            <H2>Talk to our management.</H2>
+            <H2>{"Meet our Managing\u00a0Director."}</H2>
+            <p className="mt-5 max-w-md text-lg leading-relaxed text-muted">
+              For partnerships, bulk orders and export business, write directly to Nitish Gupta.
+            </p>
           </Reveal>
           <div className="grid gap-4">
             {management.map((p) => (
