@@ -22,7 +22,7 @@ const FIELDS: [Field, string, string?][] = [
 ];
 
 /** The last step of the chat enquiry: check the details, change them if needed, agree and send (app/api/enquiry). */
-export default function ChatReview({ details, onSent, onLink }: { details: Details; onSent: (name: string) => void; onLink: () => void }) {
+export default function ChatReview({ details, onSent, onChange, onLink }: { details: Details; onSent: (d: Details) => void; onChange: (d: Details) => void; onLink: () => void }) {
   const id = useId();
   const [d, setD] = useState<Details>({ ...details, product: details.product || NOT_SURE });
   const [edit, setEdit] = useState(false);
@@ -49,7 +49,7 @@ export default function ChatReview({ details, onSent, onLink }: { details: Detai
       if (!res.ok) throw new Error(out.error || "Could not send your enquiry.");
       track("enquiry_submitted", { product: d.product ?? "", page: window.location.pathname, place: "chat" });
       setState("done");
-      onSent(d.name.trim().split(/\s+/)[0]);
+      onSent(d);
     } catch (err) {
       setError(err instanceof TypeError ? "No connection. Please check your internet and try again." : err instanceof Error ? err.message : "Could not send your enquiry.");
       setState("idle");
@@ -100,7 +100,11 @@ export default function ChatReview({ details, onSent, onLink }: { details: Detai
                 type={k === "email" ? "email" : k === "phone" ? "tel" : "text"}
                 autoComplete={fill ?? "off"}
                 maxLength={k === "note" ? 1000 : k === "phone" ? 40 : 120}
-                onChange={(e) => setD({ ...d, [k]: e.target.value })}
+                onChange={(e) => {
+                  const now = { ...d, [k]: e.target.value };
+                  setD(now);
+                  onChange(now);
+                }}
                 className="w-full rounded-md border border-line bg-white px-3 py-2.5 text-base text-ink outline-none transition focus:border-navy focus:ring-2 focus:ring-navy/10 sm:text-[0.92rem]"
               />
             </div>

@@ -2,7 +2,8 @@
  * The enquiry inside the chat, one short question at a time:
  * product → size → quantity → name → company → location → phone or email → check and send.
  * The name and one way to reach the customer are needed; everything else can be skipped.
- * Details the customer has already given ("500 rolls of 48 mm brown tape") are not asked again.
+ * Details the customer has already given ("500 rolls of 48 mm brown tape", "I am Rahul") are not asked again,
+ * also not in a second enquiry in the same chat. They are kept only while the page is open.
  */
 import { featuredProducts, products } from "@/lib/content";
 import { sizeQuestion } from "@/lib/chatRange";
@@ -52,6 +53,53 @@ const tidy = (s: string, max: number) => s.trim().replace(/\s+/g, " ").slice(0, 
 const isSkip = (s: string) => /^\s*(skip|no|none|nil|na|n\/a|nahi|nahin|nope|-+|not (sure|decided|now|yet)( yet)?|do(n'?| no)t (know|have)( one| any)?|no (idea|company|need)|any|anything|pata nahi|later)\s*[.!]*\s*$/i.test(s);
 const nice = (s: string) => (s === s.toLowerCase() ? s.replace(/(^|[\s.'-])([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase()) : s);
 
+/* ───────────── who is writing ───────────── */
+
+export type Person = Pick<Details, "name" | "company" | "city" | "phone" | "email">;
+/** words after "I am" / "this is" that do not start a name */
+const NOT_NAME = /^(a|an|the|is|are|any\w*|some\w*|every\w*|who|which|where|when|why|my|our|your|in|on|at|of|for|from|to|not|no|here|it|what|how|so|very|just|also|still|only|now|new|sorry|sure|ok|okay|fine|good|bad|great|nice|happy|ready|able|unable|busy|back|confused|worried|urgent|wrong|right|correct|true|interested|based|located|planning|asking|going|having|(?:look|search|call|writ|buy|sell|try|us|mak|manufactur|pack|work|contact|enquir|inquir|deal|need|want|hop|wait|fac|gett|do)ing|need|want|purchase|sales|manager|owner|director|buyer|purchaser|dealer|distributor|trader|supplier|manufacturer|exporter|importer|contractor|customer|wholesaler|retailer|reseller|engineer|architect|electrician|painter|carpenter|student|designer|shopkeeper|tape|this|that|there|he|she|we|you|i|and|or)$/i;
+/** after "from": a place, not a company */
+const PLACE = /^(new delhi|delhi|ncr|noida|greater noida|gurgaon|gurugram|faridabad|ghaziabad|bahadurgarh|rohtak|sonipat|panipat|karnal|ambala|hisar|chandigarh|mohali|ludhiana|amritsar|jalandhar|jaipur|jodhpur|udaipur|kota|bhiwadi|alwar|agra|kanpur|lucknow|varanasi|meerut|moradabad|aligarh|dehradun|haridwar|baddi|shimla|jammu|srinagar|mumbai|navi mumbai|thane|pune|nagpur|nashik|aurangabad|ahmedabad|surat|vadodara|rajkot|vapi|indore|bhopal|raipur|ranchi|patna|kolkata|howrah|guwahati|bhubaneswar|hyderabad|secunderabad|visakhapatnam|vijayawada|bangalore|bengaluru|mysore|chennai|coimbatore|madurai|tirupur|hosur|kochi|cochin|goa|haryana|punjab|rajasthan|gujarat|maharashtra|karnataka|kerala|tamil nadu|telangana|andhra pradesh|uttar pradesh|up|uttarakhand|himachal|bihar|jharkhand|odisha|west bengal|assam|madhya pradesh|india|nepal|bangladesh|sri lanka|dubai|uae|uk|england|london|germany|france|italy|spain|europe|usa|america|canada|australia|singapore)\b/i;
+const NAME = "[\\p{L}][\\p{L}.'-]*(?:\\s+(?!(?:and|from|of|i|we|want|need|looking|require|hai|here|speaking|my|chahiye|this|phone|mobile|email|company)\\b)[\\p{L}][\\p{L}.'-]*){0,3}";
+const FROM = "(?:\\s+(?:hai|here|speaking))?(?:\\s*,?\\s*(?:from|of)\\s+([^,;\\n]+?)(?=\\s*(?:[,;\\n]|\\.(?:\\s|$)|$|\\b(?:and|i|we)\\b\\s+(?:i |we |want|need|am|are|require|looking))))?";
+const SAID = new RegExp(`\\b(?:my (?:good )?name(?:\\s+is|'s|\\s*[:=-])?|mera na+m|name\\s*(?:is|[:=-]))\\s*(${NAME})${FROM}`, "iu");
+const IAM = new RegExp(`(?:^|[,.;!]\\s*|\\b(?:hi|hello|hey|sir)\\s+)(?:i am|i'm|im|this is|myself)\\s+(${NAME})${FROM}(?=\\s*(?:$|[,.;!\\n]|(?:and|i|we)\\b))`, "iu");
+const HERE = new RegExp(`^(?:(?:hi|hello|hey)[\\s,]+)?(${NAME})\\s+(?:here|this side|speaking)(?=\\s*(?:$|[,.;!]))()`, "iu");
+
+/** "I am Rahul from ABC Traders, 98765 43210, need masking tape" → who it is, and `rest`: "need masking tape" */
+export function personIn(raw: string, clear = false): { who: Person; rest: string } {
+  const who: Person = {};
+  let rest = raw;
+  const m = [SAID, ...(clear ? [] : [IAM, HERE])].map((r) => rest.match(r)).find((x) => x && !NOT_NAME.test(x[1].split(/\s+/)[0]) && x[1].replace(/[^\p{L}]/gu, "").length > 1);
+  if (m) {
+    who.name = nice(tidy(m[1].replace(/[.\s-]+$/, ""), 120));
+    if (m[2]) who[PLACE.test(m[2]) ? "city" : "company"] = tidy(m[2], 120);
+    rest = rest.replace(m[0], " ");
+  }
+  const email = rest.match(EMAIL)?.[0];
+  if (email) {
+    who.email = tidy(email, 200);
+    rest = rest.replace(email, " ");
+  }
+  const phone = rest.match(PHONE)?.[0];
+  if (phone && realPhone(phone)) {
+    who.phone = tidy(phone, 40);
+    rest = rest.replace(phone, " ");
+  }
+  if (!Object.keys(who).length) return { who, rest: raw };
+  rest = rest.replace(/\b(my |our )?(phone|mobile|contact|whatsapp|email|e-mail|mail)( (no|number|id|address))?\.?( is|\s*[:-])?\s*(?=[,;.]|$)/gi, " ").replace(/\s+/g, " ");
+  return { who, rest: rest.replace(/^(?:[\s,;:.!&-]|\band\b)+|(?:[\s,;:&-]|\band\b)+$/gi, "").replace(/^(hi|hello|hey|sir|namaste)$/i, "") };
+}
+
+/** one or two words we do not know, e.g. "Nitish": perhaps a name */
+export const maybeName = (raw: string) => {
+  const t = raw.trim();
+  return /^\p{L}[\p{L}.'-]+(\s+\p{L}[\p{L}.'-]*)?$/u.test(t) && !NOT_NAME.test(t.split(/\s+/)[0]) && !/\b(tapes?|films?|foams?|glue|sealants?|bags?|rolls?)\b/i.test(t) ? nice(t) : undefined;
+};
+
+/** what stays known when an enquiry has been sent */
+export const personOf = (d: Details): Details => ({ name: d.name, company: d.company, city: d.city, phone: d.phone, email: d.email, skip: d.skip.filter((s) => s === "company" || s === "city") });
+
 /* ───────────── asking ───────────── */
 
 const first = (d: Details) => d.name?.split(" ")[0] ?? "";
@@ -61,8 +109,8 @@ const CANCEL = { label: "Cancel enquiry", act: "enquiry:cancel" };
 
 export function question(step: Step, d: Details, before = ""): Reply {
   const sure = d.product && d.product !== NOT_SURE ? d.product : "";
-  const n = STEPS.indexOf(step);
-  const ask = (text: string, chips: Reply["chips"]): Reply => ({ about: n ? `Your enquiry · ${n} of 6` : undefined, text: [before, text].filter(Boolean), chips });
+  const left = STEPS.filter((s) => !has(d, s)).length;
+  const ask = (text: string, chips: Reply["chips"]): Reply => ({ about: `Your enquiry · ${left > 1 ? `${left} short questions` : "last question"}`, text: [before, text].filter(Boolean), chips });
   switch (step) {
     case "product":
       return ask("Which product do you need? Type its name or pick one.", [...featuredProducts.map((p) => ({ label: p.name, act: `enquiry:pick:${p.name}` })), { label: "Not sure", act: "enquiry:skip" }, CANCEL]);
@@ -87,7 +135,16 @@ export function question(step: Step, d: Details, before = ""): Reply {
 
 /** Put the answer to `step` into the details. `again` is set when the question has to be asked once more. */
 export function take(step: Step, raw: string, old: Details): { d: Details; again?: string } {
-  const d: Details = { ...old, skip: [...old.skip] };
+  let d: Details = { ...old, skip: [...old.skip] };
+  // "my name is Rahul" is a name, whatever was asked
+  if (step !== "name") {
+    const { who, rest } = personIn(raw, step === "company" || step === "city");
+    if (who.name) {
+      d = { ...d, ...who };
+      if (!rest || has(d, step)) return { d, again: `Thank you, ${first(d)}.` };
+      raw = rest;
+    }
+  }
   const f = pick(raw);
   // anything recognisable is kept, whichever question it answers
   if (f.email) d.email = tidy(f.email, 200);
@@ -119,7 +176,8 @@ export function take(step: Step, raw: string, old: Details): { d: Details; again
       if (isSkip(raw) || (text.match(/\p{L}/gu) ?? []).length < 2) return { d, again: d.phone || d.email ? "Thank you, noted." : isSkip(raw) ? "I only need a name, so that our team knows whom to ask for." : "Sorry, I did not catch that." };
       const [name, company, ...city] = text.split(/\s*(?:,|;|\n|\s+from\s+)\s*/i).filter(Boolean);
       d.name = nice(tidy(name, 120));
-      if (company) d.company ??= tidy(company, 160);
+      if (company && !city.length && PLACE.test(company)) d.city ??= nice(tidy(company, 120));
+      else if (company) d.company ??= tidy(company, 160);
       if (city.length) d.city ??= tidy(city.join(", "), 120);
       return { d };
     }
@@ -144,10 +202,24 @@ export function take(step: Step, raw: string, old: Details): { d: Details; again
   }
 }
 
-/** start with everything the first message already says */
-export function begin(q: NonNullable<Reply["quote"]>): Details {
+/** start with everything the first message says and everything given earlier in this chat (`known`) */
+export function begin(q: NonNullable<Reply["quote"]>, known: Details = { skip: [] }): Details {
   const f = pick(q.note ?? "");
-  return { product: q.product, note: q.note, size: f.size, quantity: f.quantity, phone: f.phone, email: f.email, skip: [...(q.skip ?? [])] };
+  const who = personOf(known);
+  // size, quantity and notes belong to one product
+  const same = known.product === q.product || !known.product;
+  const old: Details = same ? known : { skip: [] };
+  const note = [...new Set([old.note, q.note])].filter(Boolean).join("\n") || undefined;
+  return {
+    ...who,
+    product: q.product,
+    note,
+    size: f.size ?? old.size,
+    quantity: f.quantity ?? old.quantity,
+    phone: f.phone ?? who.phone,
+    email: f.email ?? who.email,
+    skip: [...who.skip, ...(q.skip ?? [])],
+  };
 }
 
 /** what is sent to app/api/enquiry */
