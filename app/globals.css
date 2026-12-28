@@ -210,6 +210,15 @@ html:not([data-ready]) .later { content-visibility: auto; contain-intrinsic-size
 .fade-in { animation: fade-in .3s ease-out backwards; }
 @keyframes fade-in { from { opacity: 0; } }
 
+/* chat assistant (components/chat): the window rises in, answers settle in. Opacity and movement only. */
+.chat-panel { opacity: 0; visibility: hidden; transform: translate3d(0, 18px, 0) scale(.985); transform-origin: 100% 100%; transition: opacity .2s ease, transform .3s cubic-bezier(.22,1,.36,1), visibility .2s; }
+.chat-panel[data-open] { opacity: 1; visibility: visible; transform: none; }
+@starting-style { .chat-panel[data-open] { opacity: 0; transform: translate3d(0, 18px, 0) scale(.985); } }
+.chat-in { animation: chat-in .35s cubic-bezier(.22,1,.36,1) backwards; }
+@keyframes chat-in { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
+.chat-dot { animation: chat-dot 1s ease-in-out infinite; }
+@keyframes chat-dot { 0%, 60%, 100% { opacity: .3; transform: none; } 30% { opacity: 1; transform: translate3d(0, -3px, 0); } }
+
 /* soft light that follows the mouse across the page */
 .pointer-light {
   position: fixed;

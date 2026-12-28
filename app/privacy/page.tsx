@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
 };
 
-const UPDATED = "15 December 2026";
+const UPDATED = "28 December 2026";
 
 const sections: { h: string; body: React.ReactNode }[] = [
   {
@@ -32,6 +32,11 @@ const sections: { h: string; body: React.ReactNode }[] = [
           <strong>Information you give us.</strong> When you send an enquiry we collect your name, company, business email, phone /
           WhatsApp number, buyer type, product of interest, industry, city or country, approximate quantity and any details you write
           in the message.
+        </p>
+        <p>
+          <strong>The chat assistant.</strong> Its answers are automated and come from this website. The questions you type stay in
+          your browser and are not stored. Only the enquiry you choose to send from the chat reaches us, in the same way as the
+          enquiry form.
         </p>
         <p>
           <strong>Information collected automatically.</strong> The page you sent the enquiry from and, where available, how you
@@ -62,7 +67,7 @@ const sections: { h: string; body: React.ReactNode }[] = [
     h: "4. Legal basis and consent",
     body: (
       <p>
-        We process your data because you chose to contact us and gave your consent by ticking the consent box on the enquiry form, and to take steps
+        We process your data because you chose to contact us and gave your consent by ticking the consent box on the enquiry form or in the chat, and to take steps
         you request before entering into a contract with us. You may withdraw consent at any time by writing to us (see section 9);
         this does not affect processing that already took place.
       </p>

@@ -9,10 +9,12 @@ import LaterSections from "@/components/LaterSections";
 import ScrollProgress from "@/components/ScrollProgress";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import ChatButton from "@/components/chat/ChatButton";
 import SiteAnalytics from "@/components/SiteAnalytics";
 import JsonLd from "@/components/JsonLd";
 import { company, siteUrl, telHref } from "@/lib/content";
 import { leaders, team } from "@/lib/team";
+import { testReports } from "@/lib/testReports";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const interTight = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tight", display: "swap" });
@@ -134,6 +136,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="main" tabIndex={-1} className="outline-none">{children}</main>
         <Footer />
         <WhatsAppButton />
+        <ChatButton reports={Object.keys(testReports)} />
         <SiteAnalytics />
       </body>
     </html>

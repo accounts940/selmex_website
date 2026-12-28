@@ -6,30 +6,11 @@ import { CheckCircle2, Loader2 } from "lucide-react";
 import { productCategories, products } from "@/lib/content";
 import { sectors } from "@/lib/sectors";
 import { track } from "@/lib/track";
+import { leadSource } from "@/lib/leadSource";
 
 const buyerTypes = ["Trader / Distributor", "Manufacturer / Industry", "E-commerce / Brand", "Importer / Overseas buyer"];
 const industries = [...sectors.map((s) => s.name), "Other"];
 const NOT_SURE = "Not sure / multiple products";
-
-/** Where the visitor came from (Google, an ad campaign, WhatsApp link…) — saved with the enquiry */
-function leadSource() {
-  try {
-    const KEY = "selmex:source";
-    const saved = sessionStorage.getItem(KEY);
-    if (saved) return JSON.parse(saved) as Record<string, string>;
-    const q = new URLSearchParams(window.location.search);
-    const src: Record<string, string> = {};
-    for (const k of ["utm_source", "utm_medium", "utm_campaign", "gclid"]) {
-      const v = q.get(k);
-      if (v) src[k] = v.slice(0, 120);
-    }
-    if (document.referrer && !document.referrer.startsWith(window.location.origin)) src.referrer = document.referrer.slice(0, 300);
-    sessionStorage.setItem(KEY, JSON.stringify(src));
-    return src;
-  } catch {
-    return {};
-  }
-}
 
 export default function QuoteForm({ industry: initialIndustry = "", product: initialProduct = "" }: { industry?: string; product?: string }) {
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
