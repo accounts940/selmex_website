@@ -27,6 +27,7 @@ const BOX: Record<Step, { hint: string; fill?: string }> = {
 };
 /** a question in the middle of the enquiry, not an answer to it ("Will Smith" is a name) */
 const asksBack = (t: string) => /\?\s*$/.test(t) || /^\s*(what|which|how|why|when|where|who|do you|can you|can i|are you|is it|is there|kya|kaise)\b/i.test(t);
+const greets = (t: string) => /^\s*(hi+|hello+|hey+|namaste|namaskar|good (morning|afternoon|evening))( there| sir| ji)?[\s!.,]*$/i.test(t);
 const phone = () => window.matchMedia("(max-width: 639px)").matches;
 
 export default function ChatPanel({ open, onClose, reports }: ChatPanelProps) {
@@ -42,8 +43,8 @@ export default function ChatPanel({ open, onClose, reports }: ChatPanelProps) {
   const nextId = useRef(1);
   const timer = useRef(0);
 
-  const ctx = () => ({ product: product.current, item: item.current, pending: pending.current, yes: yes.current, reports });
-  const [messages, setMessages] = useState<Message[]>(() => [{ id: 0, from: "assistant", reply: welcome({ product: onProduct, reports }) }]);
+  const ctx = () => ({ product: product.current ?? (item.current ? undefined : onProduct), fromPage: !product.current && !item.current, item: item.current, pending: pending.current, yes: yes.current, reports });
+  const [messages, setMessages] = useState<Message[]>(() => [{ id: 0, from: "assistant", reply: welcome() }]);
   const [typing, setTyping] = useState(false);
   const [text, setText] = useState("");
 
@@ -51,13 +52,11 @@ export default function ChatPanel({ open, onClose, reports }: ChatPanelProps) {
   const log = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
 
-  // opening another product page changes what "it" means; a chat that has not started greets with that product
+  // opening another product page changes what "it" means
   useEffect(() => {
-    product.current = onProduct ?? product.current;
-    if (onProduct) item.current = undefined;
+    if (onProduct && onProduct !== product.current) product.current = item.current = undefined;
     pending.current = undefined;
-    setMessages((m) => (m.length === 1 ? [{ ...m[0], reply: welcome({ product: onProduct, reports }) }] : m));
-  }, [onProduct, reports]);
+  }, [onProduct]);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -147,7 +146,7 @@ export default function ChatPanel({ open, onClose, reports }: ChatPanelProps) {
     goOn(begin(reply.quote, known.current), before, false);
   };
 
-  const greet = () => say({ text: [`Nice to meet you, ${known.current.name?.split(" ")[0]}. How can I help you?`], chips: welcome(ctx()).chips });
+  const greet = () => say({ text: [`Nice to meet you, ${known.current.name?.split(" ")[0]}. How can I help you?`], chips: welcome().chips });
 
   function send(raw: string) {
     const q = raw.trim().slice(0, 500);
@@ -155,6 +154,7 @@ export default function ChatPanel({ open, onClose, reports }: ChatPanelProps) {
     setText("");
     add({ from: "visitor", reply: { text: [q] } });
     const d = details.current;
+    if (/^\s*(cancel|stop|exit|quit)\b/i.test(q)) return enquiryButton("cancel");
     if (!d || !step) {
       // "I am Rahul from ABC Traders": remember it, then answer the rest
       const { who, rest } = personIn(q);
@@ -165,9 +165,9 @@ export default function ChatPanel({ open, onClose, reports }: ChatPanelProps) {
         return say({ text: [`Is "${guess}" your name, or a product you need?`], chips: [{ label: "It is my name", act: `name:${guess}` }, { label: "I need this product", act: `need:${q}` }] });
       }
       if (rest || !Object.keys(who).length) return show(answer(rest || q, ctx()), name ? `Thank you, ${name}.` : "");
-      return name ? greet() : say({ text: ["Thank you, I have noted that for your enquiry. What do you need?"], chips: welcome(ctx()).chips });
+      return name ? greet() : say({ text: ["Thank you, I have noted that for your enquiry. What do you need?"], chips: welcome().chips });
     }
-    if (/^\s*(cancel|stop|exit|quit)\b/i.test(q)) return enquiryButton("cancel");
+    if (greets(q)) return say(question(step, d, "Hello!"));
     if (asksBack(q)) {
       // answer it, then carry on where we were
       const reply = answer(q, ctx());
@@ -193,9 +193,11 @@ export default function ChatPanel({ open, onClose, reports }: ChatPanelProps) {
     const d = details.current;
     if (what === "cancel" || !d || !step) {
       stop();
+      if (!d) return say({ ...welcome(), text: ["No problem. What else are you looking for?"] });
       return say({ text: ["No problem, I have stopped the enquiry. Ask me anything about our products."], chips: [{ label: "Help me choose", act: "choose:start" }, { label: "See all products", act: "categories" }] });
     }
     if (what === "skip") return goOn({ ...d, skip: [...d.skip, step] });
+    if (what.startsWith("group:")) return say(question("product", d, "", what.slice(6)));
     goOn({ ...d, product: what.replace(/^pick:/, "") });
   }
 

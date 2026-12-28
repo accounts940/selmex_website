@@ -5,7 +5,7 @@
  * Details the customer has already given ("500 rolls of 48 mm brown tape", "I am Rahul") are not asked again,
  * also not in a second enquiry in the same chat. They are kept only while the page is open.
  */
-import { featuredProducts, products } from "@/lib/content";
+import { productCategories, products } from "@/lib/content";
 import { sizeQuestion } from "@/lib/chatRange";
 import { namedProducts, type Reply } from "@/lib/chat";
 
@@ -107,16 +107,18 @@ const slugOf = (name?: string) => products.find((p) => p.name === name)?.slug;
 const SKIP = { label: "Skip", act: "enquiry:skip" };
 const CANCEL = { label: "Cancel enquiry", act: "enquiry:cancel" };
 
-export function question(step: Step, d: Details, before = ""): Reply {
+export function question(step: Step, d: Details, before = "", group = ""): Reply {
   const sure = d.product && d.product !== NOT_SURE ? d.product : "";
   const left = STEPS.filter((s) => !has(d, s)).length;
   const ask = (text: string, chips: Reply["chips"]): Reply => ({ about: `Your enquiry · ${left > 1 ? `${left} short questions` : "last question"}`, text: [before, text].filter(Boolean), chips });
   switch (step) {
     case "product":
-      return ask("Which product do you need? Type its name or pick one.", [...featuredProducts.map((p) => ({ label: p.name, act: `enquiry:pick:${p.name}` })), { label: "Not sure", act: "enquiry:skip" }, CANCEL]);
+      return group
+        ? ask(`${group}: which one do you need?`, [...products.filter((p) => p.category === group).map((p) => ({ label: p.name, act: `enquiry:pick:${p.name}` })), { label: "Other groups", act: "enquiry:group:" }, CANCEL])
+        : ask("Which product do you need? Type its name or pick a group.", [...productCategories.map((c) => ({ label: c, act: `enquiry:group:${c}` })), { label: "Not sure", act: "enquiry:skip" }, CANCEL]);
     case "size": {
       const [text, example] = sizeQuestion[slugOf(d.product) ?? ""] ?? ["Which size do you need? Width, length and thickness, whatever you know.", "25 mm wide, 33 m long"];
-      return ask(`${sure ? `${sure}, noted. ` : ""}${text} For example: ${example}.`, [{ label: "Not sure yet", act: "enquiry:skip" }, CANCEL]);
+      return ask(`${sure && !before ? `${sure}, noted. ` : ""}${text} For example: ${example}.`, [{ label: "Not sure yet", act: "enquiry:skip" }, CANCEL]);
     }
     case "quantity":
       return ask("How much do you need? For example: 500 rolls, or 200 rolls a month.", [{ label: "Not decided yet", act: "enquiry:skip" }, CANCEL]);

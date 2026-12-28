@@ -49,7 +49,11 @@ export type Reply = {
   /** start the enquiry */
   quote?: { product?: string; note?: string; skip?: Step[] };
 };
-export type Context = { product?: string; item?: string; pending?: string; yes?: string; reports: string[] };
+export type Context = {
+  product?: string;
+  /** the product is only the page that is open; the visitor has not spoken about it */
+  fromPage?: boolean;
+  item?: string; pending?: string; yes?: string; reports: string[] };
 
 /* ───────────── words ───────────── */
 
@@ -589,28 +593,20 @@ const isQuestion = (t: string) => /\?\s*$/.test(t) || /^\s*(what|which|how|why|w
 export { isQuestion };
 
 /** first message of the chat */
-export function welcome(ctx: Context): Reply {
-  const p = ctx.product ? productBySlug(ctx.product) : undefined;
-  if (p) return { text: [`Hello! You are looking at our ${p.name}. What would you like to know?`], chips: [QUOTE(p.slug), ...questionChips(p.slug, undefined, 4)], product: p.slug };
-  return {
-    text: ["Hello! Welcome to Selmex. Ask me about our tapes, films, foams and sealants, or tell me what you need and I will pass it to our sales team."],
-    chips: [
-      { label: "Help me choose", act: "choose:start" },
-      QUOTE(),
-      { label: "See all products", act: "categories" },
-      { label: "Can you print our logo on tape?", ask: "Can you print our logo on tape?" },
-      { label: "Test reports", ask: "Test reports" },
-      { label: "Address and phone", ask: "What is your address?" },
-    ],
-  };
-}
+/** the same open greeting on every page: ask what the customer wants, and show the whole range */
+export const welcome = (): Reply => ({
+  text: ["Hello! Welcome to Selmex. How may I help you?", "Tell me what you are looking for, or pick a product group."],
+  chips: [...productCategories.map((c) => ({ label: c, act: `category:${c}` })), { label: "Help me choose", act: "choose:start" }, { label: "Get a quote", act: "quote:any" }],
+});
 
 /** a button under an answer was pressed */
+const talkedAbout = (ctx: Context) => ctx.item ?? (ctx.fromPage ? undefined : productBySlug(ctx.product ?? "")?.name);
+
 export function act(id: string, ctx: Context): Reply {
   const [what, ...more] = id.split(":");
   const arg = more.join(":");
   if (what === "categories") return categoryList(["Here is our range. Which group are you interested in?"]);
-  if (what === "category") return { text: [`${arg}:`], chips: productChips(products.filter((p) => p.category === arg).map((p) => p.slug)), pending: ctx.pending };
+  if (what === "category") return { text: [`${arg}: which one are you interested in?`], chips: productChips(products.filter((p) => p.category === arg).map((p) => p.slug)), pending: ctx.pending };
   if (what === "product") return ctx.pending ? answer(`${NAMES[arg][0]} ${ctx.pending}`, { ...ctx, pending: undefined }) : productCard(arg, ctx);
   if (what === "faq") {
     const d = docs.find((x) => x.kind === "faq" && x.slug === more[0] && x.n === Number(more[1]));
@@ -628,7 +624,7 @@ export function act(id: string, ctx: Context): Reply {
   if (what === "question") return { text: [], quote: { product: productBySlug(ctx.product ?? "")?.name ?? ctx.item, note: `Question: ${arg}`, skip: ["product", "size", "quantity"] } };
   // "quote", with the product if one is known
   const note: Record<string, string> = { sample: "Please send a sample.", printed: "Tape printed with our logo.", export: "Export enquiry." };
-  return { text: [], quote: { product: productBySlug(more[0])?.name ?? ctx.item ?? productBySlug(ctx.product ?? "")?.name, note: note[more[1]], skip: more[1] === "sample" ? ["quantity"] : undefined } };
+  return { text: [], quote: { product: productBySlug(more[0])?.name ?? (more[0] === "any" ? undefined : talkedAbout(ctx)), note: note[more[1]], skip: more[1] === "sample" ? ["quantity"] : undefined } };
 }
 
 /** products and special tapes named in a message, as written on the website */
@@ -654,7 +650,7 @@ function find(raw: string, ctx: Context): Reply {
   const { slugs, family, special, rest } = findProducts(all);
 
   // small talk
-  if (/^(hi+|hello|hey+|namaste|namaskar|good (morning|afternoon|evening)|hii+)( there| sir| selmex| ji)?$/.test(t)) return { ...welcome({ ...ctx, product: undefined }), text: ["Hello! How can I help you?"] };
+  if (/^(hi+|hello|hey+|namaste|namaskar|good (morning|afternoon|evening)|hii+)( there| sir| selmex| ji)?$/.test(t)) return { ...welcome(), text: ["Hello! How may I help you?", "Tell me what you are looking for, or pick a product group."] };
   if (/^(thanks?( you)?( so much| very much)?|thank u|ok(ay)?( thanks?( you)?)?|great|nice|dhanyawad|shukriya|bye|good ?bye)$/.test(t)) return { text: ["You are welcome. Ask me anything else about our products whenever you like."], chips: [QUOTE(ctx.product), { label: "See all products", act: "categories" }] };
   if (/\b(are you (a |an )?(bot|robot|human|real|ai|person)|who am i (talking|chatting))\b/.test(t))
     return { text: ["I am an automated assistant. My answers come from this website. For anything else, our sales team is happy to help."], links: [callUs, whatsapp()] };
@@ -692,7 +688,7 @@ function find(raw: string, ctx: Context): Reply {
   if (asksToBuy(t) && !isQuestion(raw)) {
     const names = namedProducts(raw);
     const more = /\d/.test(t) || rest.some((w) => !/^(place|order|buy|purchase|quot\w*|enquir\w*|inquir\w*|bulk|send|make|give)$/.test(w));
-    const known = ctx.item ?? productBySlug(ctx.product ?? "")?.name;
+    const known = talkedAbout(ctx);
     return { text: [], quote: { product: names.length ? names.join(", ").slice(0, 120) : more ? undefined : known, note: more ? raw : undefined } };
   }
 
@@ -760,6 +756,6 @@ function find(raw: string, ctx: Context): Reply {
   if (found.length) return fits();
 
   if (hit && hit.cover >= 0.6) return fromDoc(hit.d);
-  if (/\b(help|menu|start|question)\b/.test(t) && full.length <= 2) return { ...welcome({ ...ctx, product: undefined }), text: ["Of course. What would you like to know?"] };
+  if (/\b(help|menu|start|question)\b/.test(t) && full.length <= 2) return { ...welcome(), text: ["Of course. What are you looking for?"] };
   return fallback(raw, t);
 }
