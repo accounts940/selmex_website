@@ -4,10 +4,10 @@
  */
 import { productBySlug } from "@/lib/content";
 
-type Fact = "moq" | "time" | "drum" | "sample" | "price";
+export type Fact = "moq" | "time" | "drum" | "sample" | "price";
 
 export const DRUM_COST = 7000; // rupees, for each colour of each design
-const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+export const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 const BOPP = "bopp-packaging-tape";
 /** products with their own minimum order; every other product: OTHER_MOQ */
@@ -33,7 +33,7 @@ const ASK: [Fact, RegExp][] = [
 /** which order facts a message asks for; empty when it is about something else */
 export function orderAsked(t: string): Fact[] {
   if (/\bhow many (rolls?|pieces?|tapes?|sheets?|bags?)\b.*\b(in|per)\b/.test(t)) return [];
-  const found = ASK.filter(([, r]) => r.test(t)).map(([f]) => f);
+  const found = ASK.filter(([f, r]) => r.test(t) || (f === "time" && /\bmoq\b.*\btime\b|\btime\b.*\bmoq\b/.test(t))).map(([f]) => f);
   if (!found.includes("moq") && !found.includes("drum") && NOT_ORDER.test(t)) return found.filter((f) => f === "sample");
   if (NOT_ORDER.test(t) && !/\b(moq|order|quantity)\b/.test(t)) return found.filter((f) => f !== "moq" && f !== "time");
   // "printing cost" is the drum, not a second question about the price
@@ -41,6 +41,17 @@ export function orderAsked(t: string): Fact[] {
   if (found.length === 1 && found[0] === "price") return /\b(print\w*|logo)\b/.test(t) ? ["price", "drum"] : [];
   return found;
 }
+
+/** the question when we do not know the product yet: [title, text] */
+export const whichProduct: Record<Fact, [title: string, text: string]> = {
+  moq: ["Minimum order (MOQ)", "Our minimum order depends on the product. Which product do you need?"],
+  time: ["Delivery time", "Our delivery time depends on the product. Which product do you need?"],
+  sample: ["Free samples", "Yes, our samples are free anywhere in India. Outside India you pay only the shipping. Which product would you like to test?"],
+  price: ["Price", "The price depends on the product, size, quantity and printing. Which product do you need?"],
+  drum: ["", ""],
+};
+/** what "Show all products" lists */
+export const allProducts = (f: Fact) => orderFacts([f]);
 
 /* ───────────── what we say ───────────── */
 

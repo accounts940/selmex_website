@@ -6,6 +6,7 @@
  * New products, questions and guides added there are answered here automatically.
  * Special tapes, "which tape for which job" and product comparisons are in lib/chatRange.ts.
  * Minimum order, delivery time, printing drum cost and samples are in lib/chatOrder.ts.
+ * Questions of packaging buyers (carton weight, machines, artwork, freight …) are in lib/chatPackaging.ts.
  * The enquiry is in lib/chatEnquiry.ts.
  * To teach it another name for a product, add it to NAMES below.
  */
@@ -16,7 +17,9 @@ import { delhiPage, foamPage, guides, printedPage, type Article } from "@/lib/gu
 import { sectors, type Sector } from "@/lib/sectors";
 import { leaders } from "@/lib/team";
 import { chooser, compare, needs, specials, type Special } from "@/lib/chatRange";
-import { orderAsked, orderFacts } from "@/lib/chatOrder";
+import { allProducts, orderAsked, orderFacts, whichProduct, type Fact } from "@/lib/chatOrder";
+import { testReports } from "@/lib/testReports";
+import { findPacking, type Packing } from "@/lib/chatPackaging";
 
 /** A button under an answer: `ask` is sent as a question, `act` does something ("quote:slug", "product:slug", "category:name", "faq:slug:1") */
 export type Chip = { label: string; ask?: string; act?: string };
@@ -48,7 +51,7 @@ export type Reply = {
   /** a question that waits for the visitor to name a product */
   pending?: string;
   /** start the enquiry; `message`: a question or complaint, so no product, size or quantity is asked */
-  quote?: { product?: string; note?: string; message?: boolean };
+  quote?: { product?: string; note?: string; message?: boolean; sample?: boolean };
 };
 export type Context = {
   product?: string;
@@ -359,6 +362,44 @@ function fromDoc(d: Doc): Reply {
 
 const productChips = (slugs: string[]): Chip[] => slugs.map((s) => ({ label: productBySlug(s)!.name, act: `product:${s}` }));
 
+/** "Which product do you need?": the answer to `f` follows when the product is chosen */
+const which = (f: Fact, lead = ""): Reply => ({
+  ...categoryList([lead, whichProduct[f][1]].filter(Boolean), f),
+  title: whichProduct[f][0],
+  chips: [...productCategories.map((c) => ({ label: c, act: `category:${c}` })), ...(f === "moq" || f === "time" ? [{ label: "Show all products", act: `facts:${f}` }] : [])],
+});
+/** the form for a free sample */
+const sampleForm = (product?: string): Reply => ({ text: ["Samples are free anywhere in India. Outside India you pay only the shipping."], quote: { product, note: "Please send a sample.", sample: true } });
+
+/** measured values from the test report of a product */
+function figures(slug: string): Reply {
+  const r = testReports[slug][0];
+  return {
+    title: `${productBySlug(slug)!.name}: test values`,
+    text: ["These are typical values from our test report:"],
+    rows: r.keys.map(([label, value, unit]): [string, string] => [label, `${value} ${unit}`]),
+    links: [reportLink(slug), callUs],
+    chips: [QUOTE(slug), { label: "Request a free sample", act: `quote:${slug}:sample` }],
+    product: slug,
+  };
+}
+
+function fromPacking(p: Packing, t: string): Reply {
+  if (p.go === "choose") return { ...choose("start"), text: ["I will help you to find the right product. What do you want to do?"] };
+  if (p.go === "products") return categoryList([`We have ${products.length} products in six groups. Which group are you interested in?`]);
+  if (p.go === "quote") return { text: [], quote: {} };
+  return {
+    title: p.title,
+    text: typeof p.text === "function" ? p.text(t) : (p.text ?? []),
+    list: p.list,
+    end: p.end,
+    chips: [QUOTE(p.quote || (p.slugs?.length === 1 ? p.slugs[0] : undefined)), ...productChips(p.slugs ?? [])],
+    links: [...(p.link ? [p.link] : []), callUs, ...(p.slugs ? [] : [emailUs()])],
+    product: p.quote || undefined,
+    yes: `quote:${p.quote || p.slugs?.[0] || ""}`,
+  };
+}
+
 const categoryList = (text: string[], pending?: string): Reply => ({
   text,
   chips: productCategories.map((c) => ({ label: c, act: `category:${c}` })),
@@ -397,7 +438,7 @@ function productDetail(slug: string, rest: string[], ctx: Context, hit?: Hit): R
     if (sizes) return { ...fromDoc(sizes), rows: rows.filter(([label]) => !/supply|formats/i.test(label)), product: slug };
     if (rows.length) return { ...base, title: p.name, text: faq && faq.cover >= 0.9 ? faq.d.text : [], rows };
     if (faq && faq.cover >= 0.6) return fromDoc(faq.d);
-    return { ...base, title: p.name, text: [`Our website does not give the ${asked[0].name} for this product. Our sales team can confirm it with your quotation.`] };
+    return { ...base, title: p.name, text: [`Our sales team will confirm the ${asked[0].name} for your requirement. Please tell us what you will use it for.`] };
   }
   if (rest.some(isUse)) return { ...base, title: `${p.name}: where it is used`, text: [], list: productDetails[slug]?.uses };
 
@@ -405,7 +446,7 @@ function productDetail(slug: string, rest: string[], ctx: Context, hit?: Hit): R
   const own = docs.find((d) => d.kind === "product" && d.slug === slug)!;
   if (rest.length && rest.every((w) => isFiller(w) || own.w.has(w))) return { ...card, rows: undefined, list: productDetails[slug]?.uses };
   if (rest.length && hit?.d.article && hit.cover >= 0.8) return { ...fromDoc(hit.d), product: slug };
-  return rest.some((w) => !isFiller(w)) ? { ...card, text: [`I do not have an exact answer to that, but our sales team does. This is what I know about our ${p.name}: ${p.blurb}`], unsure: true } : card;
+  return rest.some((w) => !isFiller(w)) ? { ...card, text: [`Our sales team will confirm this detail for you. Our ${p.name} in short: ${p.blurb}`], unsure: true } : card;
 }
 
 const works = company.offices[1];
@@ -423,9 +464,15 @@ const WRONG = "bad|poor|worst|terrible|horrible|pathetic|awful|useless|disappoin
 const COMPLAINT = new RegExp(`\\b(complain\\w*|grievance|refund|damaged (goods|material|product|rolls?|box|boxes|tapes?|order)|(received|got|sent|sending|delivered)( me)?( the)? (wrong|damaged|defective|bad|less|short)|wrong (item|product|material|size|order)|defective|replacement|return (the|my|this|goods|material|order)|(no ?(one|body)|nobody|not|never) (is |are )?(reply\\w*|repl(y|ies|ied)|respond\\w*|answer(s|ed|ing)?|call(s|ed|ing)? (me|back)|pick\\w*)|no (reply|response)|(delivery|order|material|goods) (is |was |are |were )?(very |so |too )?(late|delayed|pending|not (received|delivered|reached|come))|late delivery|not (received|delivered)|(facing|have|having|got) (a |an |some )?(problem|issue)s?|waste of (time|money))\\b|\\b(service|staff|team|company|selmex|behaviou?r|support|quality|product|material|goods|experience|you|your|(?:your|my|this|the) tapes?|order)\\b.*\\b(${WRONG})\\b|\\b(${WRONG})\\b.*\\b(service|staff|team|company|selmex|behaviou?r|support|quality|product|material|goods|experience|people)\\b`);
 const aboutBot = /\b(bot|chat ?bot|assistant|robot|stupid|idiot|dumb|nonsense|(do|did|can) ?not (understand|answer|help)|not (able|answering|understanding)|wrong answer|no use)\b/;
 
+/** from the test report, if it is measured there */
+const shelfLife = (slug?: string) => {
+  const months = slug && testReports[slug]?.[0].tables.flatMap((x) => x.rows).find(([k]) => /shelf life/i.test(k))?.[1];
+  return months ? `The shelf life of our ${productBySlug(slug)!.name} is ${months}.` : "Our sales team will confirm the shelf life of the grade you choose.";
+};
+
 const clients = (): Reply => ({
   title: "Who we work with",
-  text: ["The names of our customers are not listed on the website, but these are the industries we supply:"],
+  text: ["We do not publish the names of our customers. These are the industries we supply:"],
   list: sectors.map((s) => s.name),
   end: "Which industry are you in? I can show you the right tapes for it.",
   links: [{ label: "Industries we serve", href: "/industries" }, callUs],
@@ -487,7 +534,7 @@ const TOPICS: { when: RegExp; say: (slug: string | undefined, ctx: Context) => R
   },
   {
     when: /\b(shelf life|expiry|expire\w*|how (to|do i|should i|should we|long can i) (store|keep)|storage|storing|purana)\b/,
-    say: (slug) => ({ text: ["Keep tape in a cool, dry place, away from sunlight, and use the oldest rolls first. The shelf life of each product is not listed on the website, so please ask our sales team for it."], chips: [QUOTE(slug)], links: [callUs] }),
+    say: (slug) => ({ title: "Storage and shelf life", text: [shelfLife(slug), "Keep tape in a cool, dry place, away from sunlight, and use the oldest rolls first."], chips: [QUOTE(slug)], links: [callUs] }),
   },
   {
     when: /\b(machines?|capacity|production|coating|factory size|plant size)\b.*\b(you|your|selmex|have)\b|\b(your|selmex) (machines?|capacity|production|plant|infrastructure|coating)\b/,
@@ -498,15 +545,15 @@ const TOPICS: { when: RegExp; say: (slug: string | undefined, ctx: Context) => R
     say: (slug, ctx) => ({
       text: ["Every batch is checked for thickness, adhesion and length. You can see measured values in our test reports, and you can ask for a sample to try on your own material first."],
       links: slug && ctx.reports.includes(slug) ? [reportLink(slug)] : undefined,
-      chips: [{ label: "See test reports", ask: "Test reports" }, { label: "Ask for a sample", act: `quote:${slug ?? ""}:sample` }],
+      chips: [{ label: "See test reports", ask: "Test reports" }, slug ? { label: "Request a free sample", act: `quote:${slug}:sample` } : { label: "Request a free sample", act: "which:sample" }],
       product: slug,
     }),
   },
   {
     when: /\b(price|prices|pricing|prise|rates?|cost|costs|kimat|keemat|daam|dam|bhav)\b/,
-    say: (slug) => ({
+    say: (slug, ctx) => !slug && !ctx.item ? which("price") : ({
       text: [
-        `Prices depend on the size, quantity and printing${slug ? ` of the ${productBySlug(slug)!.name}` : ""}, so they are not listed on the website. The more you order, the better the rate.`,
+        `Prices depend on the size, quantity and printing${slug ? ` of the ${productBySlug(slug)!.name}` : ""}, so we quote for each requirement. The more you order, the better the rate.`,
         "Shall I take your size and quantity? Our sales team will then send you a quotation.",
       ],
       yes: `quote:${slug ?? ""}`,
@@ -515,15 +562,15 @@ const TOPICS: { when: RegExp; say: (slug: string | undefined, ctx: Context) => R
   },
   {
     when: /\b(payment|credit|cod|cash on delivery|upi|bank details|advance)\b/,
-    say: () => ({ text: ["Payment terms are not listed on the website. Our sales team will confirm them with your quotation."], chips: [QUOTE()], links: [callUs, whatsapp()] }),
+    say: () => ({ text: ["Our sales team will give you the payment terms with your quotation. If you need credit or a special arrangement, please mention it in your enquiry."], chips: [QUOTE()], links: [callUs, whatsapp()] }),
   },
   {
-    when: /\b(my order|order status|track\w*|cancel (the|an|my) order|where is my)\b/,
+    when: /\b(my order|order status|track\w*|cancel (the |an |my )?order|order cancel\w*|where is my|my (material|goods|dispatch))\b/,
     say: () => ({ text: ["I cannot see orders here. Please contact our team with your company name and order number, and they will help you."], rows: contactRows, links: [callUs, whatsapp("Hello Selmex, I need help with my order."), emailUs("", "Help with my order")] }),
   },
   {
     when: /\b(jobs?|careers?|vacanc\w*|hiring|internship|naukri)\b/,
-    say: () => ({ text: ["The website does not list job openings. You can send us your details by email."], links: [emailUs("", "Job application")] }),
+    say: () => ({ text: ["Please send us your details by email, with the position you are interested in."], links: [emailUs("", "Job application")] }),
   },
   {
     when: /\b(dealer(ship)?|distributor(ship)?|franchise|reseller|agency)\b/,
@@ -546,7 +593,7 @@ const TOPICS: { when: RegExp; say: (slug: string | undefined, ctx: Context) => R
   {
     when: /\b(iso|certificat\w*|certified|certification|bis|isi|rohs|msds|approved|fire rat\w+)\b/,
     say: (slug) => ({
-      text: ["Certificates are not listed on the website. Tell us which one or which standard you need, and our sales team will confirm it before you order.", "Test reports for many of our products can be downloaded here."],
+      text: ["Please tell us which certificate or standard you need, and our sales team will confirm it before you order.", "Test reports for many of our products can be downloaded here."],
       chips: [{ label: "See test reports", ask: "Test reports" }, { label: "Ask the sales team", act: `quote:${slug ?? ""}` }],
     }),
   },
@@ -557,7 +604,7 @@ const TOPICS: { when: RegExp; say: (slug: string | undefined, ctx: Context) => R
   },
   {
     when: /\b(timings?|(opening|working|office|business) hours|sunday|holiday|open (today|now|on))\b/,
-    say: () => ({ text: ["Opening hours are not listed on the website. Please call before you visit."], links: [callUs, whatsapp()] }),
+    say: () => ({ text: ["Please call us before you visit, so that the right person is there to meet you."], links: [callUs, whatsapp()] }),
   },
   {
     when: /\b(address|locat\w+|directions?|maps?|office|factory|plant|visit|kahan|kaha|where (are|is) (you|your|selmex))\b/,
@@ -572,7 +619,7 @@ const TOPICS: { when: RegExp; say: (slug: string | undefined, ctx: Context) => R
     say: () => ({ text: ["Selmex is a family business, established in 1967."], rows: leaders.map((l): [string, string] => [l.roles.join(", "), l.name]), links: [{ label: "About Selmex", href: "/about" }] }),
   },
   {
-    when: /\b(phone|mobile|contact|e ?mail|mail|whats ?app|number|call|callback|talk|speak|human|agent|salesman|sales (team|person)|representative|executive|baat)\b/,
+    when: /\b(phone|mobile|contact|e ?mail|mail|whats ?app|number(?! of)|call|callback|talk|speak|human|agent|salesman|sales (team|person)|representative|executive|baat)\b/,
     say: () => ({ text: ["You can reach our management and sales team here. Or leave your details in this chat and we will contact you."], rows: contactRows, links: [emailUs(), callUs, whatsapp()], chips: [{ label: "Leave my details", act: "details:Please contact me." }], yes: "details:Please contact me." }),
   },
   {
@@ -637,8 +684,8 @@ const sectorReply = (s: Sector): Reply => ({
 const fallback = (raw: string, t: string): Reply => ({
   text: [
     /\b(tapes?|films?|glue|sealants?|foam)\b/.test(t)
-      ? "I do not see that one in our range on the website, but our sales team can tell you whether we can supply it. Shall I send them your question?"
-      : "That is a question for our team, and I want you to get the right answer. Leave your phone number or email and they will reply to you, or contact them directly.",
+      ? "This one is not in our standard range, but our sales team can tell you whether we can arrange it. Shall I send them your question?"
+      : "Our sales team is the right contact for this. Leave your phone number or email and they will reply to you, or contact them directly.",
   ],
   yes: `question:${raw}`,
   unknown: true,
@@ -684,6 +731,9 @@ export function act(id: string, ctx: Context): Reply {
   const arg = more.join(":");
   if (what === "categories") return categoryList(["Here is our range. Which group are you interested in?"]);
   if (what === "category") return { text: [`${arg}: which one are you interested in?`], chips: productChips(products.filter((p) => p.category === arg).map((p) => p.slug)), pending: ctx.pending };
+  if (what === "facts") return { ...allProducts(arg as Fact), chips: [QUOTE(), { label: "Choose a product", act: `which:${arg}` }], links: [callUs, whatsapp()] };
+  if (what === "which") return which(arg as Fact);
+  if (what === "product" && ctx.pending === "sample") return sampleForm(productBySlug(arg)!.name);
   if (what === "product") return ctx.pending ? answer(`${NAMES[arg][0]} ${ctx.pending}`, { ...ctx, pending: undefined }) : productCard(arg, ctx);
   if (what === "faq") {
     const d = docs.find((x) => x.kind === "faq" && x.slug === more[0] && x.n === Number(more[1]));
@@ -696,12 +746,14 @@ export function act(id: string, ctx: Context): Reply {
   }
   const special = specials.find((x) => x.name === arg);
   if (what === "special" && special) return specialCard(special);
+  if (what === "sample") return sampleForm(arg);
   if (what === "need") return { text: [], quote: { product: arg } };
   if (what === "details") return { text: [], quote: { note: arg, message: true } };
   if (what === "complaint") return { text: [], quote: { note: `Complaint: ${arg}`, message: true } };
   if (what === "question") return { text: [], quote: { product: talkedAbout(ctx), note: `Question: ${arg}`, message: true } };
   // "quote", with the product if one is known
-  const note: Record<string, string> = { sample: "Please send a sample.", printed: "Tape printed with our logo.", export: "Export enquiry." };
+  if (more[1] === "sample") return sampleForm(productBySlug(more[0])?.name ?? talkedAbout(ctx));
+  const note: Record<string, string> = { printed: "Tape printed with our logo.", export: "Export enquiry." };
   return { text: [], quote: { product: productBySlug(more[0])?.name ?? (more[0] === "any" ? undefined : talkedAbout(ctx)), note: note[more[1]] } };
 }
 
@@ -745,26 +797,50 @@ function find(raw: string, ctx: Context): Reply {
 
   if (/\b(weather|joke|cricket|ipl|prime minister|president|politics|movie|song|poem|girlfriend|marry|horoscope|bitcoin|share market|homework|recipe|capital of)\b/.test(t)) return { text: ["I can only help with Selmex products and orders. What tape, film, foam or sealant do you need?"], chips: welcome().chips };
 
+  // the visitor was asked "which product?" and now names it
+  if (ctx.pending && (slugs.length || special.length) && !rest.length) {
+    if (ctx.pending === "sample") return sampleForm(slugs[0] ? productBySlug(slugs[0])!.name : special[0].name);
+    return find(`${raw} ${ctx.pending}`, { ...ctx, pending: undefined });
+  }
+  if (ctx.pending && family && !rest.length) return { text: [family.text, "Which one do you need?"], chips: productChips(family.slugs), pending: ctx.pending };
+
+  // almost the same question as one on the website
+  const full = useful(all);
+  const hit = search(full, (d) => d.kind !== "product" && (!slugs.length || !d.slug || slugs.includes(d.slug)), slugs[0] ?? ctx.product);
+  const exact = hit && hit.d.kind === "faq" && hit.cover >= 0.9 && hit.exact >= 0.75;
+
+  // what a packaging buyer asks
+  if (/\b(order status|track\w*|cancel (the |an |my )?order|order cancel\w*|where is my|my (order|material|goods|dispatch))\b/.test(typed)) return TOPICS.find((x) => x.when.source.includes("order status"))!.say(undefined, ctx);
+  const pack = exact && useful(all).length > 1 && (!/\bjumbo\b/.test(t) || hit.d.slug === (slugs[0] ?? ctx.product)) ? undefined : findPacking(typed) ?? findPacking(t);
+  if (pack?.figures && slugs[0] && testReports[slugs[0]]) return figures(slugs[0]);
+  if (pack && typeof pack.text === "function") return fromPacking(pack, t);
+  if (pack && !(asksToBuy(t) && /\d/.test(t) && slugs.length && !asks(raw) && !pack.go)) return fromPacking(pack, t);
+
   // minimum order, delivery time, printing drum, samples: several can be asked at once
   const facts = orderAsked(typed);
   if (facts.length && !(facts.every((f) => f === "sample" || f === "price") && asksToBuy(t) && /\d/.test(t) && slugs.length && !asks(raw))) {
     const tape = special[0]?.name ?? (slugs.length ? undefined : ctx.item);
     // "moq?" after talking about masking tape means masking tape
-    const printed = facts.includes("moq") && /\b(print\w*|logo)\b/.test(typed) ? "bopp-packaging-tape" : undefined;
+    const printed = !facts.includes("drum") && /\b(print\w*|logo)\b/.test(typed) ? "bopp-packaging-tape" : undefined;
     const about = slugs[0] ?? printed ?? (tape || facts.includes("drum") ? undefined : ctx.product);
     const sample = facts[0] === "sample" && facts.length === 1;
     const drum = facts.includes("drum");
+    const named = slugs[0] ?? special[0]?.name;
+    if (sample && named && !asks(raw)) return sampleForm(productBySlug(named)?.name ?? named);
+    // no product yet: ask for it, then answer exactly for that product
+    if (facts.length === 1 && !drum && !about && !tape) return family ? { text: [whichProduct[facts[0]][1]], title: whichProduct[facts[0]][0], chips: productChips(family.slugs), pending: facts[0] } : which(facts[0]);
+    if (sample) {
+      const it = tape ?? productBySlug(about!)!.name;
+      return { ...orderFacts(facts), end: `Would you like a sample of ${it}, or of another product?`, chips: [{ label: `Sample of ${it}`, act: tape ? `sample:${tape}` : `quote:${about}:sample` }, { label: "Another product", act: "which:sample" }], product: about, item: tape, yes: tape ? `sample:${tape}` : `quote:${about}:sample` };
+    }
     return {
       ...orderFacts(facts, about, tape),
-      chips: [sample ? { label: "Ask for a free sample", act: `quote:${about ?? ""}:sample` } : drum ? { label: "Get a quote for printed tape", act: `quote:${about ?? "bopp-packaging-tape"}:printed` } : QUOTE(about), ...(about || tape || drum || sample ? [] : [{ label: "See all products", act: "categories" }])],
+      chips: [drum ? { label: "Get a quote for printed tape", act: `quote:${about ?? "bopp-packaging-tape"}:printed` } : QUOTE(about), ...(drum || facts.length > 1 ? [] : [{ label: "Another product", act: `which:${facts[0]}` }]), ...(drum ? [] : [{ label: "Request a free sample", act: about ? `quote:${about}:sample` : tape ? `sample:${tape}` : "which:sample" }])],
       links: drum ? [{ label: "Send logo on WhatsApp", href: waHref("Hello Selmex, I want printed tape. I am sending you my logo / design.") }, { ...emailUs("Please find our logo / design attached.\n\nTape size:\nQuantity:\nNumber of colours:", "Printed tape: our logo / design"), label: "Send logo by email" }] : [callUs, whatsapp()],
       product: about,
       item: tape,
     };
   }
-
-  // the visitor was asked "for which product?" and now names it
-  if (ctx.pending && slugs.length && !rest.length) return find(`${raw} ${ctx.pending}`, { ...ctx, pending: undefined });
 
   // before the product questions, because "which companies use your tape" also sounds like "what is it used for"
   if (/\b(compan\w+|brands?|clients?|customers?)\b.*\b(use|uses|buy|buys|using)\b/.test(typed) && !slugs.length) return clients();
@@ -781,9 +857,6 @@ function find(raw: string, ctx: Context): Reply {
   // "tape for glass"
   const need = /\b(tapes?|films?|foam|something|product) (for|to)\b/.test(t) && !/\b(difference|how)\b/.test(t);
 
-  // almost the same question as one on the website
-  const full = useful(all);
-  const hit = search(full, (d) => d.kind !== "product" && (!slugs.length || !d.slug || slugs.includes(d.slug)), slugs[0] ?? ctx.product);
   if (!special.length && !(asksToBuy(t) && full.length < 2) && hit && hit.cover >= 0.9 && hit.exact >= 0.75 && (rest.length || define) && !(need && full.length < 2)) return fromDoc(hit.d);
 
   // company and order questions
@@ -792,7 +865,7 @@ function find(raw: string, ctx: Context): Reply {
   if (topic) {
     const about = slug ?? (!special.length && !ctx.item && (/\b(it|its|this|that|iska|iski|uska|uski)\b/.test(t) || rest.length <= 1) ? ctx.product : undefined);
     if (asksToBuy(t) && /\d/.test(t) && slug && !isQuestion(raw)) return { text: [], quote: { product: productBySlug(slug)!.name, note: raw } };
-    const said = topic.say(about, ctx);
+    const said = topic.say(about, special[0] ? { ...ctx, item: special[0].name } : ctx);
     return special[0] ? { ...said, item: special[0].name, product: undefined } : said;
   }
 

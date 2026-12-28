@@ -12,7 +12,7 @@ import { sizeQuestion } from "@/lib/chatRange";
 import { namedProducts, type Reply } from "@/lib/chat";
 
 /** `message`: a question or complaint for our team, so no product, size or quantity is asked */
-export type Details = { product?: string; size?: string; quantity?: string; name?: string; company?: string; city?: string; phone?: string; email?: string; note?: string; message?: boolean };
+export type Details = { product?: string; size?: string; quantity?: string; name?: string; company?: string; city?: string; phone?: string; email?: string; note?: string; message?: boolean; sample?: boolean };
 
 export const NOT_SURE = "Not sure / multiple products";
 /** a name and one way to reply: nothing more has to be asked */
@@ -110,7 +110,7 @@ export const personOf = (d: Details): Details => ({ name: d.name, company: d.com
 
 /* ───────────── asking ───────────── */
 
-const CANCEL = { label: "Cancel enquiry", act: "enquiry:cancel" };
+export const CANCEL = { label: "Exit enquiry", act: "enquiry:cancel" };
 export const BACK = { label: "Continue my enquiry", act: "enquiry:card" };
 
 /** the only question before the form */
@@ -128,11 +128,12 @@ export const sizeExample = (d: Details) => sizeQuestion[productOf(d)?.slug ?? ""
 /** the text above the form */
 export function formText(d: Details, before = ""): string {
   const first = d.name?.split(" ")[0];
+  const send = d.sample ? "Request sample" : d.message ? "Send message" : "Send enquiry";
   const text = complete(d)
-    ? `Thank you, ${first}. Please check your details and press Send.`
+    ? `Thank you, ${first}. Please check your details and press "${send}".`
     : d.message
-      ? "Add your name and a phone number or email, and our team will reply to you."
-      : `${first ? `Thank you, ${first}. ` : ""}Fill in this short form and press Send. Or type everything here in one message.`;
+      ? "Please add your name and a phone number or email, and our team will reply to you."
+      : `${first ? `Thank you, ${first}. ` : ""}Please fill in this short form, or type all the details here in one message. ${d.sample ? "Our team will then arrange your sample." : "Our sales team will then send you a quotation."}`;
   const boxes = productOf(d)?.slug === "bopp-packaging-tape" ? d.quantity?.match(/^(\d+)\s*(?:box(?:es)?|cartons?|ctns?)$/i)?.[1] : undefined;
   const small = boxes && Number(boxes) < BOPP_MIN_BOXES ? ` Please note: our minimum order for BOPP tape is ${BOPP_MIN_BOXES} boxes.` : "";
   return `${before ? `${before} ` : ""}${text}${small}`;
@@ -226,6 +227,7 @@ export function begin(q: NonNullable<Reply["quote"]>, known: Details = {}): Deta
   return {
     ...person,
     product: q.product,
+    sample: q.sample || old.sample,
     note: [...new Set([old.note, q.note])].filter(Boolean).join("\n") || undefined,
     size: f.size ?? old.size,
     quantity: f.quantity ?? old.quantity,

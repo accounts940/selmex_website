@@ -22,14 +22,16 @@ const LIMITS: Record<string, number> = {
   message: 3000,
 };
 
-// very small in-memory rate limit (per server instance): 5 enquiries / 10 min / IP
+// very small in-memory rate limit (per server instance). Many customers can share one internet address (offices,
+// mobile networks), so an address may send 30 in 10 minutes and the same person 5. Only enquiries that were really
+// sent count: a typing mistake or a failed try never blocks a customer.
+const WINDOW = 10 * 60 * 1000;
 const hits = new Map<string, number[]>();
-function limited(ip: string) {
-  const now = Date.now();
-  const list = (hits.get(ip) ?? []).filter((t) => now - t < 10 * 60 * 1000);
-  list.push(now);
-  hits.set(ip, list);
-  return list.length > 5;
+const recent = (key: string) => (hits.get(key) ?? []).filter((t) => Date.now() - t < WINDOW);
+const limited = (ip: string, person: string) => recent(`ip ${ip}`).length >= 30 || recent(`who ${person}`).length >= 5;
+function count(ip: string, person: string) {
+  if (hits.size > 5000) for (const k of hits.keys()) if (!recent(k).length) hits.delete(k);
+  for (const key of [`ip ${ip}`, `who ${person}`]) hits.set(key, [...recent(key), Date.now()]);
 }
 
 /** Insert into Supabase. If the table is missing a newer column, fold that value into the message and retry. */
@@ -84,11 +86,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Please tick the consent box so we can reply to your enquiry." }, { status: 400 });
   }
 
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  if (limited(ip)) {
-    return NextResponse.json({ error: "Too many enquiries. Please try again in a few minutes." }, { status: 429 });
-  }
-
   const clean: Record<string, string> = {};
   for (const [k, max] of Object.entries(LIMITS)) {
     const v = typeof body[k] === "string" ? (body[k] as string).trim() : "";
@@ -98,6 +95,12 @@ export async function POST(req: Request) {
   const phoneOk = clean.phone.replace(/\D/g, "").length >= 6;
   if (!clean.name || (clean.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean.email)) || (!clean.email && !phoneOk)) {
     return NextResponse.json({ error: "Please give your name and a valid phone number or email." }, { status: 400 });
+  }
+
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  const person = clean.phone.replace(/\D/g, "").slice(-10) || clean.email.toLowerCase();
+  if (limited(ip, person)) {
+    return NextResponse.json({ error: "We already have several enquiries from you, and our team will contact you soon. For anything urgent, please call us." }, { status: 429 });
   }
 
   // lead source: only short string values from a plain object
@@ -132,5 +135,6 @@ export async function POST(req: Request) {
   if (!saved && !emailed) {
     return NextResponse.json({ error: "Could not send your enquiry. Please try again or call us." }, { status: 502 });
   }
+  count(ip, person);
   return NextResponse.json({ ok: true });
 }

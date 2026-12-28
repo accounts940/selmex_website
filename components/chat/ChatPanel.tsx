@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, MessageSquareText, SendHorizontal, X } from "lucide-react";
 import { act, answer, welcome, type Chip, type ChatLink, type Reply } from "@/lib/chat";
-import { addTyped, addWord, askProduct, BACK, begin, complete, formText, maybeName, personIn, personOf, type Details } from "@/lib/chatEnquiry";
+import { addTyped, addWord, askProduct, BACK, begin, CANCEL, complete, formText, maybeName, personIn, personOf, type Details } from "@/lib/chatEnquiry";
 import { products } from "@/lib/content";
 import { reducedMotion } from "@/lib/motion";
 import { track } from "@/lib/track";
@@ -121,7 +121,7 @@ export default function ChatPanel({ open, onClose, reports }: ChatPanelProps) {
       return say(askProduct(before));
     }
     setStep("form");
-    say({ text: [formText(d, before)] }, d);
+    say({ about: d.sample ? "Free sample request" : d.message ? "Message to our team" : "Your enquiry", text: [formText(d, before)] }, d);
   };
 
   const stop = () => {
@@ -138,10 +138,10 @@ export default function ChatPanel({ open, onClose, reports }: ChatPanelProps) {
     yes.current = reply.yes;
     if (reply.quote) {
       track("chat_enquiry_started", { product: reply.quote.product ?? "", page: pathname });
-      return goOn(begin(reply.quote, known.current), before);
+      return goOn(begin(reply.quote, known.current), [before, ...reply.text].filter(Boolean).join(" "));
     }
-    // the open form moves up, so offer the way back to it
-    say(step === "form" ? { ...reply, chips: [BACK, ...(reply.chips ?? []).filter((c) => !/^quote:/.test(c.act ?? "")).slice(0, 4)] } : reply);
+    // the open form moves up, so offer the way back to it and the way out
+    say(step === "form" ? { ...reply, chips: [BACK, ...(reply.chips ?? []).filter((c) => c.label !== "Get a quote").slice(0, 8), CANCEL] } : reply);
   };
 
   const greet = () => say({ text: [`Nice to meet you, ${known.current.name?.split(" ")[0]}. How can I help you?`], chips: welcome().chips });
@@ -151,11 +151,11 @@ export default function ChatPanel({ open, onClose, reports }: ChatPanelProps) {
     if (!q) return;
     setText("");
     add({ from: "visitor", reply: { text: [q] } });
-    if (/^\s*(cancel|stop|exit|quit)( (it|this|enquiry|the enquiry|my enquiry))?[\s.!]*$/i.test(q)) return enquiryButton("cancel");
+    if (/^\s*(cancel|stop|exit|quit|close)( (it|this|enquiry|enquery|inquiry|the enquiry|my enquiry|form|the form))?[\s.!]*$/i.test(q)) return enquiryButton("cancel");
 
     if (step === "form") {
       const d = known.current;
-      if (greets(q)) return say({ text: ["Hello! Your enquiry is ready above. You can finish it, or ask me anything."], chips: [BACK] });
+      if (greets(q)) return say({ text: ["Hello! Your enquiry is ready above. You can finish it, or ask me anything."], chips: [BACK, CANCEL] });
       if (!asksBack(q)) {
         const { d: now, changed } = addTyped(q, d);
         if (changed) return goOn(now, "Added to your form.");
@@ -193,14 +193,20 @@ export default function ChatPanel({ open, onClose, reports }: ChatPanelProps) {
 
   function enquiryButton(what: string) {
     if (what === "cancel" || !step) {
-      if (!step) return say({ ...welcome(), text: ["No problem. What else are you looking for?"] });
+      if (!step) return say({ ...welcome(), text: ["Of course. What else may I help you with?"] });
       stop();
-      return say({ text: ["No problem, I have stopped the enquiry. Ask me anything about our products."], chips: [{ label: "Help me choose", act: "choose:start" }, { label: "See all products", act: "categories" }] });
+      return say({ text: ["Your enquiry is closed, and nothing was sent. How else may I help you?"], chips: [{ label: "See all products", act: "categories" }, { label: "Help me choose", act: "choose:start" }, { label: "Get a quote", act: "quote:any" }] });
     }
     if (what === "card") return goOn(known.current);
     if (what.startsWith("group:")) return say(askProduct("", what.slice(6)));
     goOn({ ...known.current, product: what.replace(/^pick:/, "") });
   }
+
+  /** "Exit enquiry" on the form */
+  const exit = () => {
+    add({ from: "visitor", reply: { text: [CANCEL.label] } });
+    enquiryButton("cancel");
+  };
 
   function press(c: Chip) {
     add({ from: "visitor", reply: { text: [c.label] } });
@@ -222,7 +228,7 @@ export default function ChatPanel({ open, onClose, reports }: ChatPanelProps) {
     const name = d.name?.trim().split(/\s+/)[0];
     add({
       from: "assistant",
-      reply: { text: [`Thank you, ${name}. Your ${d.message ? "message" : "enquiry"} has reached our team. We typically respond within one business day.`], chips: [{ label: "Ask about another product", act: "categories" }] },
+      reply: { text: [`Thank you, ${name}. Your ${d.sample ? "sample request" : d.message ? "message" : "enquiry"} has reached our team. We typically respond within one business day.`], chips: [{ label: "Ask about another product", act: "categories" }] },
       done: true,
     });
   }, []);
@@ -262,7 +268,7 @@ export default function ChatPanel({ open, onClose, reports }: ChatPanelProps) {
             <div key={m.id} className="chat-in">
               <Answer reply={m.reply} onLink={() => phone() && onClose()} />
               {m.reply.then && <Answer reply={{ text: [m.reply.then] }} onLink={onClose} />}
-              {m.form && <ChatReview details={m.form} onSent={sent} onChange={changed} onLink={() => phone() && onClose()} />}
+              {m.form && <ChatReview details={m.form} onSent={sent} onChange={changed} onExit={exit} onLink={() => phone() && onClose()} />}
               {m.id === lastId && !typing && m.reply.chips && (
                 <div className="mt-3 flex flex-wrap gap-2">
                   {m.reply.chips.map((c) => (
@@ -271,7 +277,7 @@ export default function ChatPanel({ open, onClose, reports }: ChatPanelProps) {
                       type="button"
                       onClick={() => press(c)}
                       className={`min-h-10 rounded-md border px-3.5 py-2 text-left text-[0.86rem] font-medium leading-snug transition-colors ${
-                        /^(quote|need|details|complaint|enquiry:card)/.test(c.act ?? "") ? "border-red bg-red text-white hover:bg-red-deep" : "border-navy/25 bg-white text-navy hover:border-navy hover:bg-blue-soft"
+                        /^(quote|need|details|complaint|sample|enquiry:card)/.test(c.act ?? "") ? "border-red bg-red text-white hover:bg-red-deep" : "border-navy/25 bg-white text-navy hover:border-navy hover:bg-blue-soft"
                       }`}
                     >
                       {c.label}

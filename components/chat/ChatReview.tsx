@@ -23,7 +23,7 @@ const LABELS: [Field, string][] = [
 const BOX = "w-full rounded-md border border-line bg-white px-3 py-2 text-base text-ink outline-none transition placeholder:text-muted/60 focus:border-navy focus:ring-2 focus:ring-navy/10 sm:text-[0.9rem]";
 
 /** The enquiry form in the chat: everything on one card, filled in with what the customer already said (app/api/enquiry). */
-export default function ChatReview({ details, onSent, onChange, onLink }: { details: Details; onSent: (d: Details) => void; onChange: (d: Details) => void; onLink: () => void }) {
+export default function ChatReview({ details, onSent, onChange, onExit, onLink }: { details: Details; onSent: (d: Details) => void; onChange: (d: Details) => void; onExit: () => void; onLink: () => void }) {
   const id = useId();
   const [d, setD] = useState<Details>({ ...details, product: details.product || (details.message ? undefined : NOT_SURE) });
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
@@ -66,7 +66,7 @@ export default function ChatReview({ details, onSent, onChange, onLink }: { deta
     return (
       <div className="fade-in mt-3 rounded-lg border border-line bg-white px-4 py-3">
         <p className="mb-1 flex items-center gap-2 font-semibold text-navy">
-          <CheckCircle2 className="size-5" strokeWidth={1.8} /> {d.message ? "Message sent" : "Enquiry sent"}
+          <CheckCircle2 className="size-5" strokeWidth={1.8} /> {d.sample ? "Sample request sent" : d.message ? "Message sent" : "Enquiry sent"}
         </p>
         <dl className="divide-y divide-line text-[0.9rem]">
           {rows.map(([k, label]) => (
@@ -100,7 +100,7 @@ export default function ChatReview({ details, onSent, onChange, onLink }: { deta
           <>
             {field("product", "Product", "", {}, true)}
             {field("size", "Size", sizeExample(d))}
-            {field("quantity", "Quantity", "20 boxes")}
+            {field("quantity", d.sample ? "Expected order" : "Quantity", "20 boxes")}
           </>
         )}
         {field("name", "Name *", "", { required: true, autoComplete: "name" })}
@@ -124,9 +124,14 @@ export default function ChatReview({ details, onSent, onChange, onLink }: { deta
           <a href={waHref(whatsapp)} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2">Send on WhatsApp instead</a>
         </p>
       )}
-      <button disabled={state === "sending"} className="mt-3 flex min-h-11 w-full items-center justify-center rounded-md bg-red px-5 py-2.5 font-semibold text-white transition-colors hover:bg-red-deep disabled:opacity-70">
-        {state === "sending" ? <Loader2 className="size-5 animate-spin" /> : d.message ? "Send message" : "Send enquiry"}
-      </button>
+      <div className="mt-3 flex gap-2.5">
+        <button type="button" onClick={onExit} disabled={state === "sending"} className="min-h-11 shrink-0 rounded-md border border-navy/25 bg-white px-3.5 text-[0.9rem] font-semibold text-navy transition-colors hover:border-navy hover:bg-blue-soft disabled:opacity-60">
+          Exit enquiry
+        </button>
+        <button disabled={state === "sending"} className="flex min-h-11 flex-1 items-center justify-center rounded-md bg-red px-3 py-2.5 text-[0.95rem] font-semibold text-white transition-colors hover:bg-red-deep disabled:opacity-70">
+          {state === "sending" ? <Loader2 className="size-5 animate-spin" /> : d.sample ? "Request sample" : d.message ? "Send message" : "Send enquiry"}
+        </button>
+      </div>
     </form>
   );
 }
