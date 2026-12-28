@@ -33,6 +33,7 @@ export default function Footer() {
               </li>
             ))}
             <li><Link href="/guides" className="transition-colors hover:text-white">Buying guides</Link></li>
+            <li><Link href="/eva-foam-tape-manufacturer" className="transition-colors hover:text-white">EVA &amp; foam tapes</Link></li>
             <li><Link href="/custom-printed-tape" className="transition-colors hover:text-white">Custom printed tape</Link></li>
             <li><Link href="/tape-manufacturer-delhi-ncr" className="transition-colors hover:text-white">Tape manufacturer in Delhi NCR</Link></li>
           </FooterCol>

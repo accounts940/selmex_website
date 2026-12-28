@@ -134,7 +134,7 @@ export const buyerInfo: Record<string, BuyerInfo> = {
   },
   "spacer-tape": {
     about: [
-      "Spacer tape is a double-sided foam tape used in structural glazing. It sits between the glass and the aluminium frame, keeps the gap even and holds the glass in position while the silicone sealant cures.",
+      "Spacer tape is a double-sided EVA foam tape used in structural glazing. We manufacture it in Bahadurgarh. It sits between the glass and the aluminium frame, keeps the gap even and holds the glass in position while the silicone sealant cures.",
       "Choose the thickness from the joint size in your facade drawings. The tape sets the depth of the sealant joint, so its thickness must match the design. The structural load is carried by the silicone, not by the spacer.",
     ],
     faqs: [
@@ -206,14 +206,14 @@ export const buyerInfo: Record<string, BuyerInfo> = {
   },
   "gasket-eva-tape": {
     about: [
-      "EVA foam tape is a cushioning and sealing tape. It fills the gap between two parts, keeps out dust and stops rattling. It is used in doors, panels, enclosures, appliances and packaging.",
+      "EVA foam tape, also called gasket tape or foam gasket tape, is a cushioning and sealing tape that we manufacture in Bahadurgarh. It fills the gap between two parts, keeps out dust and stops rattling. It is used in doors, panels, enclosures, appliances and packaging.",
       "Pick a foam slightly thicker than the gap, so that it is compressed when the parts close. Too thin leaves a leak, and too thick can stop the cover from closing.",
     ],
     faqs: [
       ["Which thickness of EVA tape do I need?", "Measure the gap and choose a foam a little thicker, so it compresses when closed. Our range is 1 to 8 mm."],
       ["Which widths can you supply?", "From 6 mm to 1500 mm, cut to your requirement."],
       ["Is EVA foam tape waterproof?", "It helps to keep out dust and splashes when it is properly compressed. For standing water or a rated enclosure, test the full assembly."],
-      ["Which colours are available?", "White and black."],
+      ["Are you a manufacturer of EVA foam tape?", "Yes. Selmex manufactures EVA foam tape at its own plant in Bahadurgarh, Haryana, and supplies it in black and white across India."],
     ],
   },
   "cloth-duct-tape": {

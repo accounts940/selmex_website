@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { products, siteUrl } from "@/lib/content";
 import { sectors } from "@/lib/sectors";
 import { testReportSlugs } from "@/lib/testReports";
-import { delhiPage, guides, printedPage } from "@/lib/guides";
+import { delhiPage, foamPage, guides, printedPage } from "@/lib/guides";
 
 /** last real change of the page texts: update it when you edit them, so search engines trust the date */
 const UPDATED = "2026-12-28";
@@ -20,6 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...products.map((p) => page(`/products/${p.slug}`, 0.8)),
     ...testReportSlugs.map((slug) => page(`/products/${slug}/test-report`, 0.5)),
     page(`/${delhiPage.slug}`, 0.8, "monthly", delhiPage.updated),
+    page(`/${foamPage.slug}`, 0.8, "monthly", foamPage.updated),
     page(`/${printedPage.slug}`, 0.8, "monthly", printedPage.updated),
     page("/guides", 0.6),
     ...guides.map((g) => page(`/guides/${g.slug}`, 0.6, "monthly", g.updated)),

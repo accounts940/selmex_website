@@ -11,7 +11,7 @@ import ProductActions from "@/components/product/ProductActions";
 import JsonLd from "@/components/JsonLd";
 import Faqs from "@/components/Faqs";
 import { buyerInfo } from "@/lib/buyerInfo";
-import { guidesForProduct } from "@/lib/guides";
+import { foamPage, guidesForProduct } from "@/lib/guides";
 import { company, productBySlug, products, siteUrl } from "@/lib/content";
 import { productDetails } from "@/lib/productDetails";
 import { hasTestReport, testReportPdf } from "@/lib/testReports";
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const role = imported(p.category) || p.slug === "tape-dispenser" ? "Supplier" : "Manufacturer & supplier";
   const description = `${p.blurb} ${role} in Delhi NCR, India.`;
   return {
-    title: { absolute: `${p.name} ${imported(p.category) || p.slug === "tape-dispenser" ? "Supplier" : "Manufacturer & Supplier"} in India | Selmex` },
+    title: { absolute: `${searchNames[p.slug] ?? p.name} ${imported(p.category) || p.slug === "tape-dispenser" ? "Supplier" : "Manufacturer & Supplier"} in India | Selmex` },
     description,
     alternates: { canonical: `/products/${p.slug}` },
     openGraph: {
@@ -40,6 +40,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     },
   };
 }
+
+/** names buyers search for, used in the Google title */
+const searchNames: Record<string, string> = { "gasket-eva-tape": "EVA Foam & Gasket Tape", "spacer-tape": "EVA Foam Spacer Tape" };
 
 /** sealants and adhesives are supplied by Selmex, not made in the tape plant */
 const imported = (category: string) => category === "Sealants & Adhesives";
@@ -68,7 +71,10 @@ export default async function ProductPage({ params }: Params) {
   const related = products.filter((x) => x.category === p.category && x.slug !== p.slug);
   const url = `${siteUrl}/products/${p.slug}`;
   const info = buyerInfo[p.slug];
-  const guides = guidesForProduct(p.slug);
+  const guides = [
+    ...(foamPage.products.includes(p.slug) ? [{ href: `/${foamPage.slug}`, title: "Our full EVA and foam tape range" }] : []),
+    ...guidesForProduct(p.slug).map((g) => ({ href: `/guides/${g.slug}`, title: g.title })),
+  ];
 
   return (
     <>
@@ -227,8 +233,8 @@ export default async function ProductPage({ params }: Params) {
             {guides.length > 0 && (
               <ul className="mt-8 space-y-3">
                 {guides.map((g) => (
-                  <li key={g.slug}>
-                    <Link href={`/guides/${g.slug}`} className="group inline-flex items-start gap-2 font-semibold text-navy hover:text-red">
+                  <li key={g.href}>
+                    <Link href={g.href} className="group inline-flex items-start gap-2 font-semibold text-navy hover:text-red">
                       <ArrowRight className="mt-1 size-4 shrink-0 text-red transition-transform group-hover:translate-x-1" />
                       {g.title}
                     </Link>

@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import PageHero from "@/components/PageHero";
 import Quote from "@/components/home/Quote";
 import Reveal, { Eyebrow, H2 } from "@/components/Reveal";
-import { delhiPage, guides, printedPage } from "@/lib/guides";
+import { delhiPage, foamPage, guides, printedPage } from "@/lib/guides";
 import { img } from "@/lib/images";
 
 export const metadata: Metadata = {
@@ -15,6 +15,7 @@ export const metadata: Metadata = {
 
 const cards = [
   ...guides.map((g) => ({ href: `/guides/${g.slug}`, a: g })),
+  { href: `/${foamPage.slug}`, a: foamPage },
   { href: "/custom-printed-tape", a: printedPage },
   { href: "/tape-manufacturer-delhi-ncr", a: delhiPage },
 ];

@@ -1,5 +1,5 @@
 /**
- * Buying guides (/guides/…) and two buyer pages (/tape-manufacturer-delhi-ncr and /custom-printed-tape).
+ * Buying guides (/guides/…) and three buyer pages (/tape-manufacturer-delhi-ncr, /custom-printed-tape and /eva-foam-tape-manufacturer).
  * To add a guide: copy one entry, change the slug and text. It appears in the list, the sitemap and on its products' pages.
  * Do not add prices, delivery times, certificates or minimum quantities unless Selmex has confirmed them.
  */
@@ -343,6 +343,72 @@ export const delhiPage: Article = {
     ["Do you make custom sizes?", "Yes. Width, length, thickness, colour and print can be made to order. The options for each tape are on its product page."],
   ],
   products: ["bopp-packaging-tape", "masking-tape", "kraft-paper-tape", "aluminium-foil-tape", "double-sided-tissue-tape", "acrylic-foam-tape"],
+  updated,
+};
+
+/** /eva-foam-tape-manufacturer */
+export const foamPage: Article = {
+  slug: "eva-foam-tape-manufacturer",
+  title: "EVA Foam Tape & Foam Tape Manufacturer in India",
+  h1: "EVA and foam tape manufacturer in India.",
+  eyebrow: "EVA & foam tapes",
+  description: "Premium-quality EVA foam, gasket, spacer, nitrile and acrylic foam tapes from Selmex, Bahadurgarh. Custom widths, tested grades and bulk supply across India.",
+  sections: [
+    {
+      h: "Premium foam tapes, made in India",
+      p: [
+        "Selmex manufactures EVA and foam tapes at its own plant in Bahadurgarh, Haryana, for facade, HVAC, automotive, appliance and signage work.",
+        "Foam is part of our history. Our family business has worked with foam sheets since 1990, and in 2018 the plant added water-based coating for foams and tapes.",
+      ],
+    },
+    {
+      h: "Our EVA and foam tape range",
+      table: {
+        head: ["Tape", "Thickness", "Best for"],
+        rows: [
+          ["EVA gasket tape", "1 to 8 mm", "Sealing, cushioning, stopping dust and rattle"],
+          ["EVA spacer tape", "2 to 8 mm", "Structural glazing, between glass and frame"],
+          ["Nitrile foam tape", "3 to 13 mm", "HVAC ducts, pipe joints, condensation control"],
+          ["Acrylic foam tape (XHB)", "0.25 to 2 mm", "Trims, nameplates, signs and panels"],
+        ],
+      },
+    },
+    {
+      h: "Quality you can check",
+      p: ["Premium quality should be easy to prove. We publish test reports for our EVA gasket, spacer and nitrile foam tapes, and you can download them before you order."],
+      list: [
+        "Adhesion, thickness and length are checked in every batch.",
+        "Our EVA gasket, spacer and nitrile foam tape reports all show a peel strength of at least 18 N/inch.",
+        "EVA gasket tape has separate reports for 3 mm, 4 mm and 6 mm foam.",
+      ],
+    },
+    {
+      h: "Made to your size",
+      list: [
+        "EVA gasket tape in widths from 6 mm to 1500 mm",
+        "Black or white EVA foam",
+        "Clear, white or grey acrylic foam tape",
+        "Bulk supply for manufacturers, contractors and distributors",
+      ],
+    },
+    {
+      h: "Which foam tape do you need?",
+      list: [
+        "To fill a gap or stop rattling, choose EVA gasket tape.",
+        "To hold glass at an even distance from the frame while silicone cures, choose spacer tape.",
+        "To insulate cold pipes and ducts, choose nitrile foam tape.",
+        "To bond parts without screws, choose acrylic foam tape.",
+      ],
+    },
+  ],
+  faqs: [
+    ["Do you manufacture EVA foam tape in India?", "Yes. Selmex manufactures EVA and foam tapes at its plant in Ganpati Dham Industrial Area, Bahadurgarh, Haryana, near Delhi."],
+    ["What sizes of EVA foam tape can you supply?", "EVA gasket tape comes in 1 to 8 mm thickness and in widths from 6 mm to 1500 mm, in black or white."],
+    ["What is the difference between EVA foam tape and acrylic foam tape?", "EVA foam tape is soft and is used for sealing, cushioning and spacing. Acrylic foam tape is a high-bond tape for joining parts permanently."],
+    ["Do you supply foam tape in bulk?", "Yes, to manufacturers, contractors and distributors across India, and for export. Send the thickness, width, colour and quantity for a quotation."],
+    ["Can I see a test report first?", "Yes. Reports for EVA gasket, spacer and nitrile foam tape can be opened and downloaded from their product pages."],
+  ],
+  products: ["gasket-eva-tape", "spacer-tape", "nitrile-foam-tape", "acrylic-foam-tape", "epe-foam"],
   updated,
 };
 
