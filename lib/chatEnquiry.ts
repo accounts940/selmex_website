@@ -22,7 +22,8 @@ export const complete = (d: Details) => Boolean(d.name && (d.phone || d.email));
 
 const EMAIL = /[^\s@,;<>()]+@[^\s@,;<>()]+\.[a-z]{2,}/i;
 const PHONE = /(?:\+|\b)\d(?:[\s().-]{0,2}\d){7,14}\b/;
-const MOBILE = /(?:\+\d{1,3}[\s-]?)?(?<![\d.])\d{5}[\s-]?\d{5}(?![\d.])/;
+// no "look behind" in these patterns: iPhones before iOS 16.4 cannot read it, and the chat would not open
+const MOBILE = /(?:\+\d{1,3}[\s-]|^|[^\d.])\d{5}[\s-]?\d{5}(?![\d.])/;
 const UNIT = "rolls?|pcs?|pieces?|nos?|units?|box(?:es)?|cartons?|ctns?|kgs?|kilos?|tons?|tonnes?|sheets?|cans?|tubes?|cartridges?|bags?|pouches|sets?|pallets?|jumbos?";
 const QUANTITY = new RegExp(`\\b\\d[\\d,]*(?:\\s*(?:-|to)\\s*\\d[\\d,]*)?\\s*(?:jumbo\\s+)?(?:${UNIT})\\b(?:\\s*(?:/|per|a|each|every)\\s*(?:month|week|year|day))?(?:\\s+(?:monthly|weekly|yearly))?`, "i");
 const MEASURE = "\\d+(?:\\.\\d+)?\\s*(?:mm|cm|inch(?:es)?|in(?=\\s*[x×*])|\"|mtrs?|met(?:er|re)s?|m|microns?|mic|gsm|ft|feet)(?![a-z])";
@@ -47,7 +48,7 @@ export function pick(text: string): Found {
   };
   const email = take(EMAIL);
   // a 10-digit number first, so that "25 mm, 98765 43210" is not read as a size
-  const mobile = take(MOBILE);
+  const mobile = take(MOBILE)?.replace(/^[^\d+]+/, "");
   const quantity = take(QUANTITY);
   let size = take(SIZE);
   // "3 inch x 65 m brown tape 38 mic": the thickness often comes later
@@ -187,8 +188,8 @@ export function addTyped(message: string, old: Details): { d: Details; changed: 
   if (parts.length > 5 || parts.some((p) => p.split(/\s+/).length > 6)) return { d, changed };
   // no commas: "nitish mexsel delhi india"
   if (parts.length === 1 && !LABEL.test(parts[0])) {
-    const at = parts[0].match(new RegExp(`(?<=\\s)${PLACE_INSIDE.source}.*$`, "i"));
-    if (at) parts.splice(0, 1, parts[0].slice(0, at.index).trim(), at[0]);
+    const at = parts[0].match(new RegExp(`\\s${PLACE_INSIDE.source}.*$`, "i"));
+    if (at) parts.splice(0, 1, parts[0].slice(0, at.index).trim(), at[0].trim());
   }
   let city = "";
   for (const part of parts) {
