@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { reveal } from "@/lib/reveal";
 
 /**
  * Starts the fade-in effects (see Reveal.tsx): marks each [data-rv] element with data-in the first time it scrolls
@@ -27,6 +28,8 @@ export default function RevealObserver() {
       }
       io.observe(el);
     };
+    const still = reveal.watch;
+    reveal.watch = watch;
     const scan = (root: ParentNode) => root.querySelectorAll("[data-rv]:not([data-in])").forEach(watch);
     scan(document);
     const added = new MutationObserver((list) => {
@@ -39,6 +42,7 @@ export default function RevealObserver() {
     });
     added.observe(document.body, { childList: true, subtree: true });
     return () => {
+      reveal.watch = still;
       added.disconnect();
       watchers.forEach((io) => io.disconnect());
     };

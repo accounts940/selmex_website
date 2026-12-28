@@ -249,7 +249,7 @@ html:not([data-ready]) .later { content-visibility: auto; contain-intrinsic-size
 
 /* crisp, native-feeling taps */
 html { -webkit-tap-highlight-color: transparent; }
-a, button { touch-action: manipulation; }
+a, button, summary, select, label { touch-action: manipulation; }
 
 @keyframes drift {
   0%, 100% { transform: translate3d(0,0,0); }

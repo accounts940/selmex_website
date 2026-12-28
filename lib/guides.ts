@@ -318,12 +318,15 @@ export const delhiPage: Article = {
       },
     },
     {
-      h: "Why buyers in Delhi NCR choose a local plant",
+      h: "Why buyers in Delhi and across India choose Selmex",
       list: [
-        "You can visit the works or the Karol Bagh office and see samples before a bulk order.",
-        "You talk to the people who make the tape about width, length, thickness, adhesive and print.",
-        "One supplier for tapes, films, foams and sealants means fewer purchase orders.",
-        "GST registration in both Delhi and Haryana.",
+        "Direct from the manufacturer: tape made at our own 18,000 sq ft plant in Bahadurgarh.",
+        "A trusted family business, established in 1967 and now in its third generation.",
+        "Coating, printing, slitting and quality checks under one roof, with hot melt and water-based coating.",
+        "Premium quality you can check: every batch is tested, and test reports can be downloaded.",
+        "Made for you: width, length, thickness, colour and your own logo print.",
+        "29 products from one supplier: tapes, films, foams and sealants.",
+        "Supply across India, and exports to Europe and the UK.",
       ],
     },
     {

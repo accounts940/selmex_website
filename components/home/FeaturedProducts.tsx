@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { memo, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, ArrowUpRight, ChevronDown, Factory, FileDown, Ruler } from "lucide-react";
 import { catalogueUrl, featuredProducts, type Product } from "@/lib/content";
 import { sectors } from "@/lib/sectors";
 import { img } from "@/lib/images";
 import { EASE, reducedMotion } from "@/lib/motion";
+import { reveal } from "@/lib/reveal";
 import Reveal, { Eyebrow, H2 } from "@/components/Reveal";
 import GlidePill, { type PillTrack } from "@/components/GlidePill";
 
@@ -56,7 +57,7 @@ export default function FeaturedProducts({
     const box = grid.current?.getBoundingClientRect();
     if (box) {
       const now = new Map<string, Box>();
-      for (const el of grid.current!.querySelectorAll<HTMLElement>(":scope > [data-in]:not(.card-out)")) {
+      for (const el of grid.current!.querySelectorAll<HTMLElement>(":scope > [data-in]:not(.card-out):not(.hidden)")) {
         const r = el.getBoundingClientRect();
         now.set(el.dataset.slug!, { left: r.left - box.left, top: r.top - box.top, width: r.width, height: r.height });
       }
@@ -72,11 +73,18 @@ export default function FeaturedProducts({
     const from = before.current;
     before.current = null;
     const root = grid.current;
-    if (!from || !root || reducedMotion()) return;
+    if (!from || !root) return;
+    // cards that come back fade in again, like new ones
+    for (const el of root.children) {
+      if (el.classList.contains("hidden") || from.has((el as HTMLElement).dataset.slug!)) continue;
+      el.removeAttribute("data-in");
+      reveal.watch(el);
+    }
+    if (reducedMotion()) return;
     glides.current.forEach((a) => a.cancel());
     glides.current.clear();
     const box = root.getBoundingClientRect();
-    const cards = [...root.querySelectorAll<HTMLElement>(":scope > [data-in]:not(.card-out)")];
+    const cards = [...root.querySelectorAll<HTMLElement>(":scope > [data-in]:not(.card-out):not(.hidden)")];
     // read every place first, then move: the page is measured only once
     const to = cards.map((el) => el.getBoundingClientRect());
     cards.forEach((el, i) => {
@@ -192,13 +200,14 @@ export default function FeaturedProducts({
           {items.map((p) => {
             const i = list.indexOf(p);
             const out = i < 0 ? gone.get(p.slug) : undefined;
-            if (i < 0 && !out) return null;
+            // cards that do not match stay in the page, hidden: showing them again is instant
+            const hidden = i < 0 && !out;
             return (
               <div
                 key={p.slug}
                 data-slug={p.slug}
                 data-rv="40"
-                className={out ? "rv card-out" : !later && i > 7 ? "rv later [--hd:357px] [--hm:225px]" : "rv"}
+                className={hidden ? "rv hidden" : out ? "rv card-out" : !later && i > 7 ? "rv later [--hd:357px] [--hm:225px]" : "rv"}
                 style={out ? { position: "absolute", ...out } : ({ "--ry": "32px", "--rt": ".6s", "--rd": `${(i % 3) * 0.06}s` } as CSSProperties)}
               >
                 <ProductCard p={p} index={items.indexOf(p) + 1} dense={dense} />
@@ -256,7 +265,8 @@ function CategoryFromUrl({ tabs, onPick }: { tabs: string[]; onPick: (t: string)
   return null;
 }
 
-function ProductCard({ p, index, dense }: { p: Product; index: number; dense: boolean }) {
+/** memo: a card is drawn once and not again when the filter changes */
+const ProductCard = memo(function ProductCard({ p, index, dense }: { p: Product; index: number; dense: boolean }) {
   const studio = p.fit === "studio";
   const glass = studio ? "glass-cream text-navy-ink" : "glass-dark text-white";
 
@@ -384,4 +394,4 @@ function ProductCard({ p, index, dense }: { p: Product; index: number; dense: bo
     </article>
     </div>
   );
-}
+});
