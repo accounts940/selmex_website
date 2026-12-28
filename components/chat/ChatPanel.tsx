@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, MessageSquareText, SendHorizontal, X } from "lucide-react";
 import { act, answer, welcome, type Chip, type ChatLink, type Reply } from "@/lib/chat";
-import { begin, maybeName, nextStep, personIn, personOf, question, take, type Details, type Step } from "@/lib/chatEnquiry";
+import { addTyped, addWord, askProduct, BACK, begin, complete, formText, maybeName, personIn, personOf, type Details } from "@/lib/chatEnquiry";
 import { products } from "@/lib/content";
 import { reducedMotion } from "@/lib/motion";
 import { track } from "@/lib/track";
@@ -13,21 +13,17 @@ import ChatReview from "@/components/chat/ChatReview";
 
 export type ChatPanelProps = { open: boolean; onClose: () => void; reports: string[] };
 
-type Message = { id: number; from: "visitor" | "assistant"; reply: Reply; review?: Details; done?: boolean };
+/** `form`: the enquiry form under this message; there is only one unsent form at a time */
+type Message = { id: number; from: "visitor" | "assistant"; reply: Reply; form?: Details; sent?: boolean; done?: boolean };
+/** the enquiry: asking for the product, or the form is open */
+type Step = "product" | "form";
+const HINT = { chat: "Type your question", product: "Type the product name", form: "Type your details or a question" };
 
-/** what the box at the bottom asks for during the enquiry */
-const BOX: Record<Step, { hint: string; fill?: string }> = {
-  product: { hint: "Type the product name" },
-  size: { hint: "Type the size" },
-  quantity: { hint: "Type the quantity" },
-  name: { hint: "Type your name", fill: "name" },
-  company: { hint: "Type your company name", fill: "organization" },
-  city: { hint: "Type your city or country", fill: "address-level2" },
-  contact: { hint: "Phone number or email" },
-};
 /** a question in the middle of the enquiry, not an answer to it ("Will Smith" is a name) */
 const asksBack = (t: string) => /\?\s*$/.test(t) || /^\s*(what|which|how|why|when|where|who|do you|can you|can i|are you|is it|is there|kya|kaise)\b/i.test(t);
 const greets = (t: string) => /^\s*(hi+|hello+|hey+|namaste|namaskar|good (morning|afternoon|evening))( there| sir| ji)?[\s!.,]*$/i.test(t);
+/** a form that was not sent is taken away when a newer one comes or the enquiry is stopped */
+const closed = (m: Message): Message => (m.form && !m.sent ? { ...m, form: undefined } : m);
 const phone = () => window.matchMedia("(max-width: 639px)").matches;
 
 export default function ChatPanel({ open, onClose, reports }: ChatPanelProps) {
@@ -37,8 +33,7 @@ export default function ChatPanel({ open, onClose, reports }: ChatPanelProps) {
   const pending = useRef<string | undefined>(undefined);
   const item = useRef<string | undefined>(undefined); // a special tape without a page of its own
   const yes = useRef<string | undefined>(undefined);
-  const details = useRef<Details | null>(null); // the running enquiry
-  const known = useRef<Details>({ skip: [] }); // what the customer has told us in this chat, so it is never asked twice
+  const known = useRef<Details>({}); // the enquiry so far and who the customer is, so nothing is asked twice
   const [step, setStep] = useState<Step | null>(null);
   const nextId = useRef(1);
   const timer = useRef(0);
@@ -98,40 +93,40 @@ export default function ChatPanel({ open, onClose, reports }: ChatPanelProps) {
     // show the question with its answer; a longer answer moves up until its buttons are visible, but never past its first line
     const end = el.scrollHeight - el.clientHeight;
     const reply = el.lastElementChild as HTMLElement | null;
-    const fits = last.from === "assistant" && asked && reply && !last.review && !last.done;
-    const top = fits ? Math.max(asked.offsetTop - 16, Math.min(end, reply.offsetTop - 16)) : end;
+    const fits = last.from === "assistant" && asked && reply && !last.done;
+    const top = fits && last.form ? (complete(last.form) ? end : reply.offsetTop - 16) : fits ? Math.max(asked.offsetTop - 16, Math.min(end, reply.offsetTop - 16)) : end;
     el.scrollTo({ top, behavior: reducedMotion() ? "auto" : "smooth" });
   }, [messages, typing]);
 
-  const add = (m: Omit<Message, "id">) => setMessages((list) => [...list, { ...m, id: nextId.current++ }]);
+  const add = (m: Omit<Message, "id">) => setMessages((list) => [...(m.form ? list.map(closed) : list), { ...m, id: nextId.current++ }]);
 
   /** show the answer after a very short pause, so the eye can follow */
-  const say = (reply: Reply, review?: Details) => {
+  const say = (reply: Reply, form?: Details) => {
     clearTimeout(timer.current);
     setTyping(true);
     timer.current = window.setTimeout(() => {
       setTyping(false);
-      add({ from: "assistant", reply, review });
+      add({ from: "assistant", reply, form });
     }, 320);
   };
 
-  /** ask for the next missing detail, or show everything to check and send */
-  const goOn = (d: Details, before = "", asked = true) => {
-    const next = nextStep(d);
+  /** ask for the product if it is missing, then show the form */
+  const goOn = (d: Details, before = "") => {
     known.current = d;
-    details.current = next ? d : null;
     const about = products.find((p) => p.name === d.product);
     if (about) product.current = about.slug;
     if (d.product) item.current = about ? undefined : d.product;
-    setStep(next ?? null);
-    if (next) say(question(next, d, before));
-    else if (asked) say({ text: [`${before ? before + " " : ""}Thank you${d.name ? `, ${d.name.split(" ")[0]}` : ""}. Please check your details and send them to our sales team.`] }, d);
-    else say({ text: [`I already have your details${d.name ? `, ${d.name.split(" ")[0]}` : ""}. Please check them and send your enquiry.`] }, d);
+    if (!d.product && !d.message) {
+      setStep("product");
+      return say(askProduct(before));
+    }
+    setStep("form");
+    say({ text: [formText(d, before)] }, d);
   };
 
   const stop = () => {
-    details.current = null;
     setStep(null);
+    setMessages((list) => list.map(closed));
   };
 
   const show = (reply: Reply, before = "") => {
@@ -141,9 +136,12 @@ export default function ChatPanel({ open, onClose, reports }: ChatPanelProps) {
     }
     pending.current = reply.pending;
     yes.current = reply.yes;
-    if (!reply.quote) return say(reply);
-    track("chat_enquiry_started", { product: reply.quote.product ?? "", page: pathname });
-    goOn(begin(reply.quote, known.current), before, false);
+    if (reply.quote) {
+      track("chat_enquiry_started", { product: reply.quote.product ?? "", page: pathname });
+      return goOn(begin(reply.quote, known.current), before);
+    }
+    // the open form moves up, so offer the way back to it
+    say(step === "form" ? { ...reply, chips: [BACK, ...(reply.chips ?? []).filter((c) => !/^quote:/.test(c.act ?? "")).slice(0, 4)] } : reply);
   };
 
   const greet = () => say({ text: [`Nice to meet you, ${known.current.name?.split(" ")[0]}. How can I help you?`], chips: welcome().chips });
@@ -153,52 +151,55 @@ export default function ChatPanel({ open, onClose, reports }: ChatPanelProps) {
     if (!q) return;
     setText("");
     add({ from: "visitor", reply: { text: [q] } });
-    const d = details.current;
-    if (/^\s*(cancel|stop|exit|quit)\b/i.test(q)) return enquiryButton("cancel");
-    if (!d || !step) {
-      // "I am Rahul from ABC Traders": remember it, then answer the rest
-      const { who, rest } = personIn(q);
-      known.current = { ...known.current, ...who };
-      const name = who.name?.split(" ")[0];
-      const guess = known.current.name ? undefined : maybeName(q);
-      if (guess && answer(q, ctx()).unknown) {
-        return say({ text: [`Is "${guess}" your name, or a product you need?`], chips: [{ label: "It is my name", act: `name:${guess}` }, { label: "I need this product", act: `need:${q}` }] });
+    if (/^\s*(cancel|stop|exit|quit)( (it|this|enquiry|the enquiry|my enquiry))?[\s.!]*$/i.test(q)) return enquiryButton("cancel");
+
+    if (step === "form") {
+      const d = known.current;
+      if (greets(q)) return say({ text: ["Hello! Your enquiry is ready above. You can finish it, or ask me anything."], chips: [BACK] });
+      if (!asksBack(q)) {
+        const { d: now, changed } = addTyped(q, d);
+        if (changed) return goOn(now, "Added to your form.");
       }
-      if (rest || !Object.keys(who).length) return show(answer(rest || q, ctx()), name ? `Thank you, ${name}.` : "");
-      return name ? greet() : say({ text: ["Thank you, I have noted that for your enquiry. What do you need?"], chips: welcome().chips });
-    }
-    if (greets(q)) return say(question(step, d, "Hello!"));
-    if (asksBack(q)) {
-      // answer it, then carry on where we were
       const reply = answer(q, ctx());
-      if (reply.unknown) {
-        const noted = { ...d, note: [d.note, `Question: ${q}`].filter(Boolean).join("\n") };
-        details.current = known.current = noted;
-        return say(question(step, noted, "I do not have that answer here, so I have added your question to the enquiry for our sales team."));
-      }
-      if (!reply.quote) {
-        const ask = question(step, d);
-        return say({ ...reply, chips: ask.chips, then: ask.text.join(" ") });
-      }
+      if (!reply.unknown) return show(reply);
+      const word = asksBack(q) ? undefined : addWord(q, d);
+      if (word) return goOn(word, "Added to your form.");
+      return goOn({ ...d, note: [d.note, asksBack(q) ? `Question: ${q}` : q].filter(Boolean).join("\n") }, "I have added this to your enquiry, so our team can answer it.");
     }
-    const { d: now, again } = take(step, q, d);
-    if (again && nextStep(now) === step) {
-      details.current = known.current = now;
-      return say(question(step, now, again));
+
+    if (step === "product") {
+      if (greets(q)) return say(askProduct("Hello!"));
+      const { d: now } = addTyped(q, known.current);
+      if (now.product) return goOn(now);
+      const reply = answer(q, ctx());
+      if (!reply.unknown && !reply.quote) return say({ ...reply, chips: askProduct().chips, then: askProduct().text.join(" ") });
+      if (asksBack(q)) return goOn({ ...now, note: [now.note, `Question: ${q}`].filter(Boolean).join("\n") }, "Our sales team will answer that, so I have added it to your enquiry.");
+      // only a size, a quantity or who they are: keep it and ask again
+      if (JSON.stringify(now) !== JSON.stringify(known.current)) return goOn(now, "Thank you, noted.");
+      return goOn({ ...now, product: q.slice(0, 120) });
     }
-    goOn(now);
+
+    // "I am Rahul from ABC Traders": remember it, then answer the rest
+    const { who, rest } = personIn(q);
+    known.current = { ...known.current, ...who };
+    const name = who.name?.split(" ")[0];
+    const guess = known.current.name ? undefined : maybeName(q);
+    if (guess && answer(q, ctx()).unknown) {
+      return say({ text: [`Is "${guess}" your name, or a product you need?`], chips: [{ label: "It is my name", act: `name:${guess}` }, { label: "I need this product", act: `need:${q}` }] });
+    }
+    if (rest || !Object.keys(who).length) return show(answer(rest || q, ctx()), name ? `Thank you, ${name}.` : "");
+    return name ? greet() : say({ text: ["Thank you, I have noted that for your enquiry. What do you need?"], chips: welcome().chips });
   }
 
   function enquiryButton(what: string) {
-    const d = details.current;
-    if (what === "cancel" || !d || !step) {
+    if (what === "cancel" || !step) {
+      if (!step) return say({ ...welcome(), text: ["No problem. What else are you looking for?"] });
       stop();
-      if (!d) return say({ ...welcome(), text: ["No problem. What else are you looking for?"] });
       return say({ text: ["No problem, I have stopped the enquiry. Ask me anything about our products."], chips: [{ label: "Help me choose", act: "choose:start" }, { label: "See all products", act: "categories" }] });
     }
-    if (what === "skip") return goOn({ ...d, skip: [...d.skip, step] });
-    if (what.startsWith("group:")) return say(question("product", d, "", what.slice(6)));
-    goOn({ ...d, product: what.replace(/^pick:/, "") });
+    if (what === "card") return goOn(known.current);
+    if (what.startsWith("group:")) return say(askProduct("", what.slice(6)));
+    goOn({ ...known.current, product: what.replace(/^pick:/, "") });
   }
 
   function press(c: Chip) {
@@ -208,16 +209,22 @@ export default function ChatPanel({ open, onClose, reports }: ChatPanelProps) {
       known.current = { ...known.current, name: c.act.slice(5) };
       return greet();
     }
-    stop();
+    if (step === "product") setStep(null);
     show(c.act ? act(c.act, ctx()) : answer(c.ask ?? c.label, ctx()));
   }
 
-  /** corrections on the card count too; after sending, the next enquiry only needs its product, size and quantity */
+  /** what is typed into the form counts too; after sending, the next enquiry only needs its product, size and quantity */
   const changed = useCallback((d: Details) => void (known.current = d), []);
   const sent = useCallback((d: Details) => {
     known.current = personOf(d);
+    setStep(null);
+    setMessages((list) => list.map((m) => (m.form ? { ...m, sent: true } : m)));
     const name = d.name?.trim().split(/\s+/)[0];
-    add({ from: "assistant", reply: { text: [`Thank you, ${name}. Your enquiry has reached our sales team. We typically respond within one business day.`], chips: [{ label: "Ask about another product", act: "categories" }] }, done: true });
+    add({
+      from: "assistant",
+      reply: { text: [`Thank you, ${name}. Your ${d.message ? "message" : "enquiry"} has reached our team. We typically respond within one business day.`], chips: [{ label: "Ask about another product", act: "categories" }] },
+      done: true,
+    });
   }, []);
 
   const lastId = messages[messages.length - 1].id;
@@ -255,7 +262,7 @@ export default function ChatPanel({ open, onClose, reports }: ChatPanelProps) {
             <div key={m.id} className="chat-in">
               <Answer reply={m.reply} onLink={() => phone() && onClose()} />
               {m.reply.then && <Answer reply={{ text: [m.reply.then] }} onLink={onClose} />}
-              {m.review && <ChatReview details={m.review} onSent={sent} onChange={changed} onLink={() => phone() && onClose()} />}
+              {m.form && <ChatReview details={m.form} onSent={sent} onChange={changed} onLink={() => phone() && onClose()} />}
               {m.id === lastId && !typing && m.reply.chips && (
                 <div className="mt-3 flex flex-wrap gap-2">
                   {m.reply.chips.map((c) => (
@@ -264,7 +271,7 @@ export default function ChatPanel({ open, onClose, reports }: ChatPanelProps) {
                       type="button"
                       onClick={() => press(c)}
                       className={`min-h-10 rounded-md border px-3.5 py-2 text-left text-[0.86rem] font-medium leading-snug transition-colors ${
-                        /^(quote|need|details):/.test(c.act ?? "") ? "border-red bg-red text-white hover:bg-red-deep" : "border-navy/25 bg-white text-navy hover:border-navy hover:bg-blue-soft"
+                        /^(quote|need|details|complaint|enquiry:card)/.test(c.act ?? "") ? "border-red bg-red text-white hover:bg-red-deep" : "border-navy/25 bg-white text-navy hover:border-navy hover:bg-blue-soft"
                       }`}
                     >
                       {c.label}
@@ -298,9 +305,9 @@ export default function ChatPanel({ open, onClose, reports }: ChatPanelProps) {
             value={text}
             maxLength={500}
             enterKeyHint="send"
-            aria-label={step ? BOX[step].hint : "Type your question"}
-            placeholder={step ? BOX[step].hint : "Type your question"}
-            autoComplete={(step && BOX[step].fill) || "off"}
+            aria-label={HINT[step ?? "chat"]}
+            placeholder={HINT[step ?? "chat"]}
+            autoComplete="off"
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {

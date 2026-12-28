@@ -5,7 +5,7 @@ import { company, siteUrl, telHref, waHref } from "@/lib/content";
  *
  * .env.local / Vercel environment variables:
  *   RESEND_API_KEY      re_xxx…                          (required for any email)
- *   ENQUIRY_ALERT_TO    sales@foamtapes.in, other@…      (who gets the new-enquiry alert, comma separated)
+ *   ENQUIRY_ALERT_TO    optional, comma separated        (who gets the new-enquiry alert; default: company.enquiryEmails in lib/content.ts)
  *   ENQUIRY_FROM        Selmex Website <enquiry@foamtapes.in>   (must be on a domain verified in Resend)
  *   ENQUIRY_AUTOREPLY   true                             (send the customer a thank-you email)
  */
@@ -148,11 +148,11 @@ async function send(to: string[], mail: { subject: string; html: string; text: s
   return res.ok;
 }
 
-export const emailConfigured = () => Boolean(process.env.RESEND_API_KEY && process.env.ENQUIRY_ALERT_TO);
+export const emailConfigured = () => Boolean(process.env.RESEND_API_KEY);
 
 /** Sends the team alert (+ optional customer thank-you). Never throws. Returns true if the alert went out. */
 export async function sendEnquiryEmails(l: Lead) {
-  const to = (process.env.ENQUIRY_ALERT_TO || "")
+  const to = (process.env.ENQUIRY_ALERT_TO || company.enquiryEmails.join(","))
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);

@@ -5,7 +5,8 @@
  * It reads: lib/content.ts, lib/productDetails.ts, lib/buyerInfo.ts, lib/guides.ts and lib/sectors.ts.
  * New products, questions and guides added there are answered here automatically.
  * Special tapes, "which tape for which job" and product comparisons are in lib/chatRange.ts.
- * The enquiry questions are in lib/chatEnquiry.ts.
+ * Minimum order, delivery time, printing drum cost and samples are in lib/chatOrder.ts.
+ * The enquiry is in lib/chatEnquiry.ts.
  * To teach it another name for a product, add it to NAMES below.
  */
 import { catalogueUrl, company, productBySlug, productCategories, products, telHref, waHref, type Product } from "@/lib/content";
@@ -15,7 +16,7 @@ import { delhiPage, foamPage, guides, printedPage, type Article } from "@/lib/gu
 import { sectors, type Sector } from "@/lib/sectors";
 import { leaders } from "@/lib/team";
 import { chooser, compare, needs, specials, type Special } from "@/lib/chatRange";
-import type { Step } from "@/lib/chatEnquiry";
+import { orderAsked, orderFacts } from "@/lib/chatOrder";
 
 /** A button under an answer: `ask` is sent as a question, `act` does something ("quote:slug", "product:slug", "category:name", "faq:slug:1") */
 export type Chip = { label: string; ask?: string; act?: string };
@@ -46,8 +47,8 @@ export type Reply = {
   then?: string;
   /** a question that waits for the visitor to name a product */
   pending?: string;
-  /** start the enquiry */
-  quote?: { product?: string; note?: string; skip?: Step[] };
+  /** start the enquiry; `message`: a question or complaint, so no product, size or quantity is asked */
+  quote?: { product?: string; note?: string; message?: boolean };
 };
 export type Context = {
   product?: string;
@@ -130,6 +131,24 @@ function stem(w: string) {
 }
 const clean = (t: string) =>
   t.toLowerCase().replace(/&/g, " and ").replace(/\b(water|plastic)[\s-]+(proof|free)\b/g, "$1$2").replace(/[’']s\b/g, "").replace(/(\d)\s?(mm|micron|mic|gsm)\b/g, "$1 $2").replace(/[^a-z0-9.\s]+/g, " ").replace(/\.(?!\d)/g, " ").trim();
+/** short forms people type: "wht is ur mop pls" → "what is your moq please" */
+const SHORT: Record<string, string> = {
+  ur: "your", urs: "yours", u: "you", r: "are", pls: "please", plz: "please", plss: "please", wht: "what", wat: "what", wats: "what is", whats: "what is", hw: "how", mch: "much", wen: "when", whn: "when", cn: "can", hv: "have", hve: "have", dnt: "do not", dont: "do not",
+  qty: "quantity", qnty: "quantity", qnt: "quantity", quantiy: "quantity", mop: "moq", moqs: "moq", mnq: "moq", tym: "time", tme: "time", delvry: "delivery", dlvry: "delivery", del: "delivery", dlv: "delivery", smpl: "sample", prc: "price", req: "requirement", reqd: "required", reqmt: "requirement", trans: "transparent", dbl: "double", ds: "double sided", colr: "colour", clr: "colour", prnt: "print", ptd: "printed", prntd: "printed", mfg: "manufacturing", mfr: "manufacturer", srvc: "service", servce: "service", cust: "customer", msg: "message", no1: "best", thx: "thanks", thnx: "thanks", ty: "thanks", gd: "good", govt: "government", approx: "about", asap: "urgent", info: "information", ph: "phone", mob: "mobile", ctn: "carton", ctns: "cartons", bxs: "boxes", pcs: "pieces", inr: "price", rs: "price",
+};
+const expand = (t: string) =>
+  t.replace(/\bm\.?\s?o\.?\s?q\b\.?/gi, "moq").replace(/\bl\s?\/\s?t\b/gi, "lead time").replace(/([a-z])[;'’]([a-z])/gi, "$1$2").replace(/\bhow long (?!is\b|are\b)/gi, "how much time ")
+    .replace(/\b[a-z]+\d?\b/gi, (w) => (Object.hasOwn(SHORT, w.toLowerCase()) ? SHORT[w.toLowerCase()] : w));
+
+/** words that company and order questions depend on, so a typing mistake in one is still understood */
+const TOPIC_WORDS = "sample minimum quantity delivery dispatch development cylinder price payment client clients customer customers service complaint quality catalogue address contact number certificate export shipping transport discount printing manufacturer company experience urgent available replacement refund damaged problem invoice".split(" ");
+/** real words that look like one of them */
+const NOT_TOPIC = "maximum prime pride prize simple expert content contract contrast shopping costume custom customs counts minister printer supplier".split(" ");
+const topicSpelling = (t: string) =>
+  t.replace(/[a-z]{5,}/g, (w) => {
+    if (TOPIC_WORDS.includes(w) || NOT_TOPIC.includes(w) || known.has(stem(w))) return w;
+    return TOPIC_WORDS.find((k) => k[0] === w[0] && (near(w, k, 1) || (w.length > 5 && k.length > 6 && k.at(-1) === w.at(-1) && near(w, k, 2)))) ?? w;
+  });
 const words = (t: string) => clean(t).split(/\s+/).filter(Boolean).map((w) => (STOP.has(w) ? w : stem(w)));
 const useful = (list: string[]) => list.filter((w) => !STOP.has(w));
 
@@ -269,6 +288,11 @@ function search(q: string[], pick: (d: Doc) => boolean, prefer?: string): Hit | 
 /* ───────────── answers ───────────── */
 
 const QUOTE = (slug?: string): Chip => ({ label: "Get a quote", act: `quote:${slug ?? ""}` });
+/** opens the customer's own email program, addressed to management and sales */
+const emailUs = (body = "", subject = "Enquiry from the website"): ChatLink => ({
+  label: "Email us",
+  href: `mailto:${company.enquiryEmails.join(",")}?subject=${encodeURIComponent(subject)}${body ? `&body=${encodeURIComponent(body)}` : ""}`,
+});
 const whatsapp = (text = "Hello Selmex, I have a question.") => ({ label: "WhatsApp us", href: waHref(text) });
 const callUs = { label: `Call ${company.phone}`, href: telHref(company.phone) };
 const imported = (p: Product) => p.category === "Sealants & Adhesives";
@@ -389,12 +413,57 @@ const office = company.offices[0];
 const contactRows: [string, string][] = [
   ["Office phone", office.phones[0]],
   ["Plant phone", works.phones[0]],
-  ["Email", company.email],
+  ["Management", company.enquiryEmails[0]],
+  ["Sales team", company.enquiryEmails[1]],
   ["WhatsApp", "+91 88825 76457"],
 ];
 
-/** company and order questions. Never state a price, delivery time, minimum order or certificate here: the website does not publish them. */
+/** something is wrong: bad service, late or damaged goods, no reply */
+const WRONG = "bad|poor|worst|terrible|horrible|pathetic|awful|useless|disappoint\\w*|unhappy|not (happy|satisfied|good|nice|up to|proper\\w*|working|stick\\w*|holding)|rude|careless|bakwas|bekar|bekaar|ghatiya|kharab|cheat\\w*|fraud|scam";
+const COMPLAINT = new RegExp(`\\b(complain\\w*|grievance|refund|damaged (goods|material|product|rolls?|box|boxes|tapes?|order)|(received|got|sent|sending|delivered)( me)?( the)? (wrong|damaged|defective|bad|less|short)|wrong (item|product|material|size|order)|defective|replacement|return (the|my|this|goods|material|order)|(no ?(one|body)|nobody|not|never) (is |are )?(reply\\w*|repl(y|ies|ied)|respond\\w*|answer(s|ed|ing)?|call(s|ed|ing)? (me|back)|pick\\w*)|no (reply|response)|(delivery|order|material|goods) (is |was |are |were )?(very |so |too )?(late|delayed|pending|not (received|delivered|reached|come))|late delivery|not (received|delivered)|(facing|have|having|got) (a |an |some )?(problem|issue)s?|waste of (time|money))\\b|\\b(service|staff|team|company|selmex|behaviou?r|support|quality|product|material|goods|experience|you|your|(?:your|my|this|the) tapes?|order)\\b.*\\b(${WRONG})\\b|\\b(${WRONG})\\b.*\\b(service|staff|team|company|selmex|behaviou?r|support|quality|product|material|goods|experience|people)\\b`);
+const aboutBot = /\b(bot|chat ?bot|assistant|robot|stupid|idiot|dumb|nonsense|(do|did|can) ?not (understand|answer|help)|not (able|answering|understanding)|wrong answer|no use)\b/;
+
+const clients = (): Reply => ({
+  title: "Who we work with",
+  text: ["The names of our customers are not listed on the website, but these are the industries we supply:"],
+  list: sectors.map((s) => s.name),
+  end: "Which industry are you in? I can show you the right tapes for it.",
+  links: [{ label: "Industries we serve", href: "/industries" }, callUs],
+  chips: [{ label: "Help me choose", act: "choose:start" }, { label: "See all products", act: "categories" }],
+});
+
+/** company and order questions. Never state a certificate, client name or price here. Order figures come from lib/chatOrder.ts only. */
 const TOPICS: { when: RegExp; say: (slug: string | undefined, ctx: Context) => Reply }[] = [
+  {
+    when: /\b(are you|is (it|this|selmex)|you are|kya).*\b(fraud|fake|scam|genuine|real company|trusted|registered)\b|\b(legit|genuine company|registered company)\b/,
+    say: () => ({
+      title: "Selmex is a registered company",
+      text: ["That is a fair question to ask before you buy. Selmex is a family business, established in 1967, with its own plant in Bahadurgarh, Haryana. You can check our numbers on the government websites, and you are welcome to call us."],
+      rows: [["Company", company.name], ["CIN", company.cin], ...company.gstin.map((g): [string, string] => [`GSTIN (${g.state})`, g.no])],
+      links: [callUs, { label: "About Selmex", href: "/about" }],
+    }),
+  },
+  {
+    when: /\b(clients?|clientele|customers? (list|names?)|(top|big|main|major|famous|your|existing|other|which) (customers?|buyers?|brands?|compan(y|ies))( (do|you|use|buy|are)\b.*)?$|who (are|is) your (customers?|buyers?)|(who|whom|which compan\w+).*\b(buy|buys|use|uses|supply|supplying)\b|references?|portfolio|case stud\w+)\b/,
+    say: () => clients(),
+  },
+  {
+    when: /\bhow many (rolls?|pieces?|tapes?|sheets?|bags?)\b.*\b(in|per)\b/,
+    say: (slug) => ({ text: ["The number of rolls in a box depends on the width and length of the tape. Tell us your size, and our sales team will confirm it with your quotation."], chips: [QUOTE(slug)], links: [callUs, whatsapp()], product: slug }),
+  },
+  {
+    when: /\b(too (high|much|costly|expensive)|expensive|costly|mehnga|mahanga|cheaper|lower price|best (price|rate)|less price|negotia\w*|discount|offers?|bulk (price|rate|order|discount))\b/,
+    say: (slug) => ({
+      title: "Getting the best rate",
+      text: ["The more you order, the better the rate. The price also depends on the thickness, length and printing, so the right grade for your job can save money too."],
+      end: "Shall I take your size and quantity? Our sales team will send you the best rate for it.",
+      chips: [QUOTE(slug)], links: [callUs, whatsapp()], product: slug, yes: `quote:${slug ?? ""}`,
+    }),
+  },
+  {
+    when: /\b(invoice|gst bill|tax bill|e ?way|bill)\b/,
+    say: () => ({ text: ["For a bill or invoice, please contact our team with your company name and order number. I cannot open orders or bills here."], rows: contactRows, links: [emailUs("", "Invoice request"), callUs, whatsapp("Hello Selmex, I need help with an invoice.")] }),
+  },
   {
     when: /\bhow (do|can|to|should)\b.*\b(order|buy|purchase)\b|^(order|ordering|order process)$/,
     say: (slug) => ({
@@ -434,21 +503,10 @@ const TOPICS: { when: RegExp; say: (slug: string | undefined, ctx: Context) => R
     }),
   },
   {
-    when: /\b(moq|(minimum|min|smallest|small|least) (order|qty|quantity|quantities))\b/,
-    say: (slug) => ({
-      text: ["The minimum order depends on the product, size and printing, so it is not listed on the website. Our sales team will confirm it with your quotation."],
-      chips: [QUOTE(slug)], links: [whatsapp()],
-    }),
-  },
-  {
-    when: /\b(samples?|trial)\b/,
-    say: (slug) => ({ text: ["Yes, you can ask for a sample. Send us the product, size and what you will use it on, and our sales team will guide you."], chips: [{ label: "Ask for a sample", act: `quote:${slug ?? ""}:sample` }] }),
-  },
-  {
-    when: /\b(price|prices|pricing|prise|rates?|cost|costs|kimat|keemat|daam|dam|bhav|discount)\b/,
+    when: /\b(price|prices|pricing|prise|rates?|cost|costs|kimat|keemat|daam|dam|bhav)\b/,
     say: (slug) => ({
       text: [
-        `Prices depend on the size, quantity and printing${slug ? ` of the ${productBySlug(slug)!.name}` : ""}, so they are not listed on the website.`,
+        `Prices depend on the size, quantity and printing${slug ? ` of the ${productBySlug(slug)!.name}` : ""}, so they are not listed on the website. The more you order, the better the rate.`,
         "Shall I take your size and quantity? Our sales team will then send you a quotation.",
       ],
       yes: `quote:${slug ?? ""}`,
@@ -460,12 +518,12 @@ const TOPICS: { when: RegExp; say: (slug: string | undefined, ctx: Context) => R
     say: () => ({ text: ["Payment terms are not listed on the website. Our sales team will confirm them with your quotation."], chips: [QUOTE()], links: [callUs, whatsapp()] }),
   },
   {
-    when: /\b(complain\w*|refund|return|replacement|damaged|my order|order status|track)\b/,
-    say: () => ({ text: ["I cannot see orders here. Please contact our team directly and they will help you."], rows: contactRows, links: [callUs, whatsapp("Hello Selmex, I need help with my order.")] }),
+    when: /\b(my order|order status|track\w*|cancel (the|an|my) order|where is my)\b/,
+    say: () => ({ text: ["I cannot see orders here. Please contact our team with your company name and order number, and they will help you."], rows: contactRows, links: [callUs, whatsapp("Hello Selmex, I need help with my order."), emailUs("", "Help with my order")] }),
   },
   {
     when: /\b(jobs?|careers?|vacanc\w*|hiring|internship|naukri)\b/,
-    say: () => ({ text: [`The website does not list job openings. You can write to ${company.email}.`], links: [{ label: "Email us", href: `mailto:${company.email}` }] }),
+    say: () => ({ text: ["The website does not list job openings. You can send us your details by email."], links: [emailUs("", "Job application")] }),
   },
   {
     when: /\b(dealer(ship)?|distributor(ship)?|franchise|reseller|agency)\b/,
@@ -515,18 +573,18 @@ const TOPICS: { when: RegExp; say: (slug: string | undefined, ctx: Context) => R
   },
   {
     when: /\b(phone|mobile|contact|e ?mail|mail|whats ?app|number|call|callback|talk|speak|human|agent|salesman|sales (team|person)|representative|executive|baat)\b/,
-    say: () => ({ text: ["You can reach our team here. Or leave your details in this chat and we will contact you."], rows: contactRows, links: [callUs, whatsapp()], chips: [{ label: "Leave my details", act: "details:Please contact me." }], yes: "details:Please contact me." }),
+    say: () => ({ text: ["You can reach our management and sales team here. Or leave your details in this chat and we will contact you."], rows: contactRows, links: [emailUs(), callUs, whatsapp()], chips: [{ label: "Leave my details", act: "details:Please contact me." }], yes: "details:Please contact me." }),
   },
   {
     when: /\b(export\w*|international|abroad|overseas|outside india|countr(y|ies))\b/,
     say: () => ({ text: ["Yes, we export. We began in 2020 and supply Europe and the UK. For another country, send us your requirement and our sales team will reply."], chips: [{ label: "Send an export enquiry", act: "quote::export" }] }),
   },
   {
-    when: /\b(deliver\w*|shipping|ship|transport|freight|courier|lead time|dispatch|how (soon|fast|many days)|kab tak|(supply|send|available) (in|to|at) (?!any\b|different\b|which\b|what\b|\d)[a-z]+)\b/,
-    say: (slug) => ({ text: ["We supply across India and export to Europe and the UK.", "Delivery time and freight depend on the product, quantity and city, so our sales team confirms them with the quotation."], chips: [QUOTE(slug)], links: [callUs] }),
+    when: /\b(deliver\w*|shipping|ship|transport|freight|courier|dispatch|(supply|send|available) (in|to|at) (?!any\b|different\b|which\b|what\b|\d)[a-z]+)\b/,
+    say: (slug) => ({ text: ["Yes, we supply across India and export to Europe and the UK.", "Freight depends on the quantity and your city, so our sales team confirms it with the quotation. Our usual lead times are:"], rows: orderFacts(["time"]).rows, chips: [QUOTE(slug)], links: [callUs], product: slug }),
   },
   {
-    when: /\b(print\w*|logo|brand(ed|ing)?)\b/,
+    when: /\b(print\w*|logo|brand(ed|ing)?|pantone|artwork)\b/,
     say: (slug, ctx) => slug && slug !== "bopp-packaging-tape" ? productDetail(slug, ["print"], ctx) : ({
       title: printedPage.h1.replace(/\.$/, ""),
       text: ["Yes. We print logos, text and warning messages in up to 3 colours on BOPP tape. Water-activated kraft tape can be printed too."],
@@ -579,18 +637,37 @@ const sectorReply = (s: Sector): Reply => ({
 const fallback = (raw: string, t: string): Reply => ({
   text: [
     /\b(tapes?|films?|glue|sealants?|foam)\b/.test(t)
-      ? "I do not see that one in our range on the website, and I do not want to guess. Our sales team can tell you whether we can supply it. Shall I send them your question?"
-      : "I do not have an answer to that, and I do not want to guess. I know our tapes, films, foams and sealants well. For anything else, I can send your question to our sales team.",
+      ? "I do not see that one in our range on the website, but our sales team can tell you whether we can supply it. Shall I send them your question?"
+      : "That is a question for our team, and I want you to get the right answer. Leave your phone number or email and they will reply to you, or contact them directly.",
   ],
   yes: `question:${raw}`,
   unknown: true,
   chips: [{ label: "Send my question", act: `question:${raw}` }, { label: "Help me choose", act: "choose:start" }],
-  links: [whatsapp(`Hello Selmex, ${raw}`), callUs],
+  links: [emailUs(raw, "Question from the website"), whatsapp(`Hello Selmex, ${raw}`), callUs],
+});
+
+/** a customer is unhappy: say sorry, never argue, and bring it to management */
+const sorry = (raw: string): Reply => ({
+  title: "We are sorry to hear that",
+  text: [
+    "This is not the experience we want you to have, and thank you for telling us.",
+    "Please tell us what went wrong, with your order number if you have it. I will send it to our management and sales team, so that they can contact you.",
+  ],
+  chips: [{ label: "Send my complaint", act: `complaint:${raw}` }],
+  links: [emailUs(raw, "Complaint"), callUs, whatsapp(`Hello Selmex, I have a complaint: ${raw}`)],
+  yes: `complaint:${raw}`,
 });
 
 const asksToBuy = (t: string) => /\b(buy|purchase|order|quot\w*|enquir\w*|inquir\w*|khareed\w*|bulk)\b/.test(t) || (/\b(i|we) (want|need|require)|chahiye|chaiye|requirement\b/.test(t) && /\d/.test(t)) || /\b\d[\d,]* ?(rolls?|pcs|pieces?|boxes|cartons|kgs?|cans?|sheets?|bags)\b/.test(t);
-const isQuestion = (t: string) => /\?\s*$/.test(t) || /^\s*(what|which|how|why|when|where|who|is|are|do|does|can|could|will|kya|kaise)\b/i.test(t);
+const isQuestion = (raw: string) => asks(expand(raw));
+const asks = (t: string) => /\?\s*$/.test(t) || /^\s*(what|which|how|why|when|where|who|is|are|do|does|can|could|will|kya|kaise)\b/i.test(t);
 export { isQuestion };
+
+const sorryBot = (raw: string): Reply => ({
+  text: ["I am sorry that I could not help you with that. I am an automated assistant, and our team will do it better. Contact them directly, or leave your number and they will reply to you."],
+  chips: [{ label: "Ask our team to contact me", act: `question:${raw}` }, { label: "Help me choose", act: "choose:start" }],
+  links: [callUs, whatsapp(), emailUs()],
+});
 
 /** first message of the chat */
 /** the same open greeting on every page: ask what the customer wants, and show the whole range */
@@ -620,11 +697,12 @@ export function act(id: string, ctx: Context): Reply {
   const special = specials.find((x) => x.name === arg);
   if (what === "special" && special) return specialCard(special);
   if (what === "need") return { text: [], quote: { product: arg } };
-  if (what === "details") return { text: [], quote: { note: arg, skip: ["product", "size", "quantity"] } };
-  if (what === "question") return { text: [], quote: { product: productBySlug(ctx.product ?? "")?.name ?? ctx.item, note: `Question: ${arg}`, skip: ["product", "size", "quantity"] } };
+  if (what === "details") return { text: [], quote: { note: arg, message: true } };
+  if (what === "complaint") return { text: [], quote: { note: `Complaint: ${arg}`, message: true } };
+  if (what === "question") return { text: [], quote: { product: talkedAbout(ctx), note: `Question: ${arg}`, message: true } };
   // "quote", with the product if one is known
   const note: Record<string, string> = { sample: "Please send a sample.", printed: "Tape printed with our logo.", export: "Export enquiry." };
-  return { text: [], quote: { product: productBySlug(more[0])?.name ?? (more[0] === "any" ? undefined : talkedAbout(ctx)), note: note[more[1]], skip: more[1] === "sample" ? ["quantity"] : undefined } };
+  return { text: [], quote: { product: productBySlug(more[0])?.name ?? (more[0] === "any" ? undefined : talkedAbout(ctx)), note: note[more[1]] } };
 }
 
 /** products and special tapes named in a message, as written on the website */
@@ -638,15 +716,16 @@ const wants = (t: string) => /\b(want|need|require|looking for|interested|give m
 /** the visitor typed something */
 export function answer(message: string, ctx: Context): Reply {
   const raw = message.replace(/^\s*(hi+|hello|hey|namaste|dear sir|sir|good (morning|afternoon|evening))[\s,!.]+(?=\S+\s+\S)/i, "");
-  const said = clean(raw);
+  const said = clean(expand(raw));
   if (ctx.yes && /^(yes|yeah|yep|ya|haan?|han ji|haan ji|ji|sure|ok(ay)?|please( do)?|yes please|go ahead|theek hai|thik hai)$/.test(said)) return act(ctx.yes, ctx);
   if (/^(no|nope|nahi|nahin|not now|no thanks?( you)?)$/.test(said)) return { text: ["No problem. What else would you like to know?"], chips: [{ label: "Help me choose", act: "choose:start" }, { label: "See all products", act: "categories" }] };
   return find(raw, ctx);
 }
 
 function find(raw: string, ctx: Context): Reply {
-  const t = clean(raw);
-  const all = read(raw);
+  const t = clean(expand(raw));
+  const all = read(expand(raw));
+  const typed = topicSpelling(t);
   const { slugs, family, special, rest } = findProducts(all);
 
   // small talk
@@ -655,8 +734,40 @@ function find(raw: string, ctx: Context): Reply {
   if (/\b(are you (a |an )?(bot|robot|human|real|ai|person)|who am i (talking|chatting))\b/.test(t))
     return { text: ["I am an automated assistant. My answers come from this website. For anything else, our sales team is happy to help."], links: [callUs, whatsapp()] };
 
+  if (/^(how are you( doing)?|how do you do|kaise ho|kya haal hai)$/.test(t)) return { ...welcome(), text: ["I am well, thank you for asking. How may I help you?"] };
+  if (/\b(what is your name|your name please|tum kaun|aap kaun)\b/.test(t)) return { text: ["I am the Selmex Assistant. I answer questions about our products and orders, and I can send your enquiry to our sales team."], chips: welcome().chips };
+  if (/^(very |really |so )?(good|great|nice|excellent|awesome) (service|company|work|job|support|website|products)$|^(your|you|selmex) (?!.*\b(not|no|for|price|rate)\b).*\b(is|are|have) (a )?(very |really |so |the )?(good|great|nice|excellent|best|awesome)( (service|quality|products?|company|work|website))?$/.test(typed)) return { text: ["Thank you for the kind words. Our team will be glad to hear it. Is there anything I can help you with?"], chips: [QUOTE(ctx.product), { label: "See all products", act: "categories" }] };
+
+  // an unhappy customer comes before everything else
+  if (COMPLAINT.test(typed) && !(asks(raw) && /^\s*(is|are|does|do|which|what|how|can)\b/i.test(t) && !/\b(complain\w*|refund|return|replacement|service|staff|not repl\w+)\b/.test(typed))) return aboutBot.test(typed) && !/\b(service|staff|order|delivery|quality|company|selmex)\b/.test(typed) ? sorryBot(raw) : sorry(raw);
+  if (/\b(stupid|idiot|dumb|nonsense|useless|bakwas|bekar)\b/.test(typed) || (aboutBot.test(typed) && /\b(you|bot|chat ?bot|assistant)\b/.test(typed) && /\bnot\b|\bwrong\b|\bno use\b/.test(typed))) return sorryBot(raw);
+  if (/^(bad|very bad|so bad|worst|poor|not good|not happy|unhappy|i am (very )?(angry|upset|unhappy|disappointed))$/.test(typed)) return sorry(raw);
+
+  if (/\b(weather|joke|cricket|ipl|prime minister|president|politics|movie|song|poem|girlfriend|marry|horoscope|bitcoin|share market|homework|recipe|capital of)\b/.test(t)) return { text: ["I can only help with Selmex products and orders. What tape, film, foam or sealant do you need?"], chips: welcome().chips };
+
+  // minimum order, delivery time, printing drum, samples: several can be asked at once
+  const facts = orderAsked(typed);
+  if (facts.length && !(facts.every((f) => f === "sample" || f === "price") && asksToBuy(t) && /\d/.test(t) && slugs.length && !asks(raw))) {
+    const tape = special[0]?.name ?? (slugs.length ? undefined : ctx.item);
+    // "moq?" after talking about masking tape means masking tape
+    const printed = facts.includes("moq") && /\b(print\w*|logo)\b/.test(typed) ? "bopp-packaging-tape" : undefined;
+    const about = slugs[0] ?? printed ?? (tape || facts.includes("drum") ? undefined : ctx.product);
+    const sample = facts[0] === "sample" && facts.length === 1;
+    const drum = facts.includes("drum");
+    return {
+      ...orderFacts(facts, about, tape),
+      chips: [sample ? { label: "Ask for a free sample", act: `quote:${about ?? ""}:sample` } : drum ? { label: "Get a quote for printed tape", act: `quote:${about ?? "bopp-packaging-tape"}:printed` } : QUOTE(about), ...(about || tape || drum || sample ? [] : [{ label: "See all products", act: "categories" }])],
+      links: drum ? [{ label: "Send logo on WhatsApp", href: waHref("Hello Selmex, I want printed tape. I am sending you my logo / design.") }, { ...emailUs("Please find our logo / design attached.\n\nTape size:\nQuantity:\nNumber of colours:", "Printed tape: our logo / design"), label: "Send logo by email" }] : [callUs, whatsapp()],
+      product: about,
+      item: tape,
+    };
+  }
+
   // the visitor was asked "for which product?" and now names it
   if (ctx.pending && slugs.length && !rest.length) return find(`${raw} ${ctx.pending}`, { ...ctx, pending: undefined });
+
+  // before the product questions, because "which companies use your tape" also sounds like "what is it used for"
+  if (/\b(compan\w+|brands?|clients?|customers?)\b.*\b(use|uses|buy|buys|using)\b/.test(typed) && !slugs.length) return clients();
 
   // "what colours?" → about the product we are talking about, or ask which one
   const define = /^what (is|are|does|do)( a| an| the)? \w+( mean)?$/.test(t);
@@ -677,7 +788,7 @@ function find(raw: string, ctx: Context): Reply {
 
   // company and order questions
   const slug = slugs[0];
-  const topic = TOPICS.find((x) => x.when.test(t) && !(need && x.when.source.includes("manufactur")));
+  const topic = TOPICS.find((x) => (x.when.test(t) || x.when.test(typed)) && !(need && x.when.source.includes("manufactur")));
   if (topic) {
     const about = slug ?? (!special.length && !ctx.item && (/\b(it|its|this|that|iska|iski|uska|uski)\b/.test(t) || rest.length <= 1) ? ctx.product : undefined);
     if (asksToBuy(t) && /\d/.test(t) && slug && !isQuestion(raw)) return { text: [], quote: { product: productBySlug(slug)!.name, note: raw } };
@@ -756,6 +867,7 @@ function find(raw: string, ctx: Context): Reply {
   if (found.length) return fits();
 
   if (hit && hit.cover >= 0.6) return fromDoc(hit.d);
+  if (/\b\d+(\.\d+)? ?(mm|cm|inch|inches|meters?|metres?|mtr|micron|mic)\b/.test(t)) return { text: ["Yes, we make sizes to order. Which product is it for? Type its name, or send me your requirement."], chips: [QUOTE(), { label: "See all products", act: "categories" }] };
   if (/\b(help|menu|start|question)\b/.test(t) && full.length <= 2) return { ...welcome(), text: ["Of course. What are you looking for?"] };
   return fallback(raw, t);
 }

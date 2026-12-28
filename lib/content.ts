@@ -12,6 +12,8 @@ export const company = {
   // primary contact shown in the header (contact details from the brochure)
   phone: "011-41600641", // office landline for now; new mobile numbers to come from Selmex
   email: "nitish@foamtapes.in",
+  // management and sales: get every website enquiry, and are given in the chat to customers who prefer email
+  enquiryEmails: ["md@selmex.in", "sales@selmex.in"],
   whatsapp: "918882576457", // +91 88825 76457 — digits only, with country code
   website: "www.selmex.in",
   // Companies Act 2013 s.12(3)(c): show CIN on official publications. Fill these in; they appear in the footer once set.
