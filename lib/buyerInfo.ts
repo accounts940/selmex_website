@@ -207,7 +207,7 @@ export const buyerInfo: Record<string, BuyerInfo> = {
   "gasket-eva-tape": {
     about: [
       "EVA foam tape, also called gasket tape or foam gasket tape, is a cushioning and sealing tape that we manufacture in Bahadurgarh. It fills the gap between two parts, keeps out dust and stops rattling. It is used in doors, panels, enclosures, appliances and packaging.",
-      "Pick a foam slightly thicker than the gap, so that it is compressed when the parts close. Too thin leaves a leak, and too thick can stop the cover from closing.",
+      "Pick a foam slightly thicker than the gap, so that it is compressed when the parts close. Too thin leaves a leak, and too thick can stop the cover from closing. Our EVA tape has a premium-quality hot melt adhesive for a strong first grip.",
     ],
     faqs: [
       ["Which thickness of EVA tape do I need?", "Measure the gap and choose a foam a little thicker, so it compresses when closed. Our range is 1 to 8 mm."],

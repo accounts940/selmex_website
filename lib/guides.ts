@@ -352,7 +352,7 @@ export const foamPage: Article = {
   title: "EVA Foam Tape & Foam Tape Manufacturer in India",
   h1: "EVA and foam tape manufacturer in India.",
   eyebrow: "EVA & foam tapes",
-  description: "Premium-quality EVA foam, gasket, spacer, nitrile and acrylic foam tapes from Selmex, Bahadurgarh. Custom widths, tested grades and bulk supply across India.",
+  description: "Premium-quality EVA, gasket, spacer, nitrile and acrylic foam tapes from Selmex, Bahadurgarh. In-house hot melt coating, custom widths and bulk supply.",
   sections: [
     {
       h: "Premium foam tapes, made in India",
@@ -372,6 +372,19 @@ export const foamPage: Article = {
           ["Acrylic foam tape (XHB)", "0.25 to 2 mm", "Trims, nameplates, signs and panels"],
         ],
       },
+    },
+    {
+      h: "Now with in-house hot melt coating",
+      p: [
+        "In 2026 we added a high-speed hot melt coating machine to our production line. We now coat hot melt adhesive in our own plant, alongside water-based coating.",
+        "Premium-quality hot melt adhesive matters on foam, because the surface is soft and full of small cells. It gives the tape a strong grip from the first touch.",
+      ],
+      list: [
+        "Strong first grip, so parts stay in place while you work",
+        "Holds well on foam, board and other slightly rough surfaces",
+        "Coated without solvent",
+        "Coated, slit and quality-checked in one plant, for even quality from roll to roll",
+      ],
     },
     {
       h: "Quality you can check",
@@ -403,6 +416,7 @@ export const foamPage: Article = {
   ],
   faqs: [
     ["Do you manufacture EVA foam tape in India?", "Yes. Selmex manufactures EVA and foam tapes at its plant in Ganpati Dham Industrial Area, Bahadurgarh, Haryana, near Delhi."],
+    ["Do you have hot melt coating?", "Yes. A high-speed hot melt coating machine joined our Bahadurgarh production line in 2026. Our EVA gasket tape uses hot melt adhesive. For higher temperatures, ask us about solvent adhesive grades."],
     ["What sizes of EVA foam tape can you supply?", "EVA gasket tape comes in 1 to 8 mm thickness and in widths from 6 mm to 1500 mm, in black or white."],
     ["What is the difference between EVA foam tape and acrylic foam tape?", "EVA foam tape is soft and is used for sealing, cushioning and spacing. Acrylic foam tape is a high-bond tape for joining parts permanently."],
     ["Do you supply foam tape in bulk?", "Yes, to manufacturers, contractors and distributors across India, and for export. Send the thickness, width, colour and quantity for a quotation."],
