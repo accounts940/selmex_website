@@ -2,7 +2,7 @@ import Image from "next/image";
 import { Mail, MessageCircle, Phone } from "lucide-react";
 import Reveal, { Eyebrow, H2 } from "@/components/Reveal";
 import { company, telHref, waHref } from "@/lib/content";
-import { initials, leaders, sales, team, type Person } from "@/lib/team";
+import { contacts, initials, leaders, team, type Person } from "@/lib/team";
 
 const card = "rounded-2xl bg-white shadow-[0_20px_50px_-30px_rgba(25,28,104,0.55)] ring-1 ring-black/5";
 
@@ -75,8 +75,11 @@ function LeaderCard({ p }: { p: Person }) {
   );
 }
 
-/** Small card used for the team on the About and Contact pages: close-up photo, name and position beside it */
-function StaffCard({ p }: { p: Person }) {
+const line = "inline-flex items-center gap-2 py-1 text-navy transition-colors hover:text-red";
+
+/** Small card used for the team on the About and Contact pages: close-up photo, name and position beside it.
+    contact: shows the person's phone and emails instead of the qualification */
+function StaffCard({ p, contact }: { p: Person; contact?: boolean }) {
   return (
     <article className={`group flex h-full items-center gap-4 p-4 sm:p-5 ${card}`}>
       <Portrait p={p} className="size-20 shrink-0 rounded-xl sm:size-24" text="text-2xl" sizes="144px" close />
@@ -84,12 +87,20 @@ function StaffCard({ p }: { p: Person }) {
         <h3 className="font-display text-lg font-semibold leading-snug text-ink">{p.name}</h3>
         <Roles p={p} className="mt-1" />
         {/* qualification: space kept for later */}
-        <p className="mt-1 min-h-[1.25rem] text-sm text-muted">{p.qualification}</p>
-        {(p.phone || p.email) && (
-          <div className="mt-1 flex flex-wrap gap-x-3 text-sm">
-            {p.phone && <a href={telHref(p.phone)} className="text-navy hover:text-red">{p.phone}</a>}
-            {p.email && <a href={`mailto:${p.email}`} className="text-navy hover:text-red">{p.email}</a>}
-          </div>
+        {!contact && <p className="mt-1 min-h-[1.25rem] text-sm text-muted">{p.qualification}</p>}
+        {contact && (
+          <ul className="mt-2 text-sm font-medium">
+            {p.phone && (
+              <li>
+                <a href={telHref(p.phone)} className={line}><Phone className="size-4 shrink-0 text-red" /> {p.phone}</a>
+              </li>
+            )}
+            {p.emails?.map((e) => (
+              <li key={e}>
+                <a href={`mailto:${e}`} aria-label={`Email ${p.name}: ${e}`} className={line}><Mail className="size-4 shrink-0 text-red" /> {e}</a>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </article>
@@ -144,22 +155,22 @@ export function Leadership() {
 
 const btn = "inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors duration-300";
 
-/** Contact page: the sales people, with the company's call / WhatsApp / email */
+/** Contact page: managing director, sales people and production head, with the company's call / WhatsApp / email */
 export function SalesTeam() {
-  if (!sales.length) return null;
+  if (!contacts.length) return null;
   return (
     <section className="mx-auto max-w-7xl px-5 pt-24 sm:px-8 lg:pt-28">
       <Reveal>
-        <Eyebrow>Sales team</Eyebrow>
-        <H2>Talk to our sales team.</H2>
+        <Eyebrow>Management &amp; sales team</Eyebrow>
+        <H2>Talk to the right person.</H2>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
-          Call, WhatsApp or email us and our sales team will get back to you with pricing and availability.
+          Email our management or sales team directly, or call and WhatsApp us for pricing and availability.
         </p>
       </Reveal>
-      <div className="mt-10 grid gap-4 sm:grid-cols-2">
-        {sales.map((p, i) => (
-          <Reveal key={p.name} delay={i * 0.08} className="h-full">
-            <StaffCard p={p} />
+      <div className="mt-10 grid gap-3 min-[560px]:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+        {contacts.map((p, i) => (
+          <Reveal key={p.name} delay={i * 0.06} className="h-full">
+            <StaffCard p={p} contact />
           </Reveal>
         ))}
       </div>
