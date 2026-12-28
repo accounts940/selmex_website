@@ -94,8 +94,10 @@ export async function POST(req: Request) {
     const v = typeof body[k] === "string" ? (body[k] as string).trim() : "";
     clean[k] = v.slice(0, max);
   }
-  if (!clean.name || !clean.phone || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean.email)) {
-    return NextResponse.json({ error: "Please fill in your name, a valid email and phone number." }, { status: 400 });
+  // a name and one way to reply are needed (the chat assistant accepts a phone number or an email)
+  const phoneOk = clean.phone.replace(/\D/g, "").length >= 6;
+  if (!clean.name || (clean.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean.email)) || (!clean.email && !phoneOk)) {
+    return NextResponse.json({ error: "Please give your name and a valid phone number or email." }, { status: 400 });
   }
 
   // lead source: only short string values from a plain object

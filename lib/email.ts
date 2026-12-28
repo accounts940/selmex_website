@@ -13,6 +13,7 @@ import { company, siteUrl, telHref, waHref } from "@/lib/content";
 export type Lead = {
   name: string;
   company?: string | null;
+  /** a customer gives an email, a phone number or both; the missing one is "" */
   email: string;
   phone: string;
   buyer_type?: string | null;
@@ -76,9 +77,9 @@ export function alertEmail(l: Lead) {
 <div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${RED};font-weight:700">New website enquiry</div>
 <div style="font-size:22px;font-weight:700;color:#10124a;margin-top:6px">${esc(l.name)}${l.company ? ` · ${esc(l.company)}` : ""}</div>
 <div style="margin-top:16px">
-${button(`mailto:${l.email}?subject=${encodeURIComponent("Re: your enquiry — Selmex Industries")}`, "Reply by email", NAVY)}
+${l.email ? button(`mailto:${l.email}?subject=${encodeURIComponent("Re: your enquiry — Selmex Industries")}`, "Reply by email", NAVY) : ""}
 ${wa ? button(wa, "WhatsApp", "#25D366") : ""}
-${button(`tel:${l.phone.replace(/[^\d+]/g, "")}`, "Call", "#10124a")}
+${l.phone ? button(`tel:${l.phone.replace(/[^\d+]/g, "")}`, "Call", "#10124a") : ""}
 </div></td></tr>
 <tr><td style="padding:10px 28px 22px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e3e6ee">
 ${row("Product", l.product)}${row("Quantity", l.quantity)}${row("Industry", l.industry)}${row("Buyer type", l.buyer_type)}
@@ -91,8 +92,8 @@ ${row("Sent from page", l.source_page ? siteUrl + l.source_page : "")}${row("Cam
     "New website enquiry",
     `Name: ${l.name}`,
     l.company && `Company: ${l.company}`,
-    `Email: ${l.email}`,
-    `Phone: ${l.phone}`,
+    l.email && `Email: ${l.email}`,
+    l.phone && `Phone: ${l.phone}`,
     l.product && `Product: ${l.product}`,
     l.quantity && `Quantity: ${l.quantity}`,
     l.industry && `Industry: ${l.industry}`,
@@ -157,8 +158,8 @@ export async function sendEnquiryEmails(l: Lead) {
     .filter(Boolean);
   try {
     const [alert] = await Promise.all([
-      send(to, alertEmail(l), l.email),
-      process.env.ENQUIRY_AUTOREPLY === "true" ? send([l.email], autoReplyEmail(l), to[0]) : Promise.resolve(false),
+      send(to, alertEmail(l), l.email || undefined),
+      process.env.ENQUIRY_AUTOREPLY === "true" && l.email ? send([l.email], autoReplyEmail(l), to[0]) : Promise.resolve(false),
     ]);
     return alert;
   } catch (e) {
