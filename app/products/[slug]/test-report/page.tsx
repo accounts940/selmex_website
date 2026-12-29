@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import ReportPage from "@/components/report/ReportPage";
 import { productBySlug } from "@/lib/content";
-import { otherReportName, testReportSlugs } from "@/lib/testReports";
+import { isSheet, otherReportName, testReportSlugs } from "@/lib/testReports";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -16,8 +16,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const product = productBySlug(slug);
   const p = product ?? { slug, name: otherReportName(slug) };
   if (!p.name) return {};
-  const title = `${p.name} Test Report`;
-  const description = `Test report for Selmex ${p.name}: thickness, adhesion, strength and other tested values. View online or download the PDF.`;
+  const sheet = isSheet(slug);
+  const title = `${p.name} ${sheet ? "Technical Data Sheet" : "Test Report"}`;
+  const description = sheet
+    ? `Technical data sheet for ${p.name}: typical thickness, adhesion, strength and other values. View online or download the PDF.`
+    : `Test report for Selmex ${p.name}: thickness, adhesion, strength and other tested values. View online or download the PDF.`;
   return {
     title,
     description,

@@ -9,6 +9,8 @@
 export type ReportTable = { title: string; head: string[]; rows: string[][]; /** one column per tape */ compare?: boolean };
 export type TestReport = {
   id: string;
+  /** values from the maker's data sheet, not a Selmex test: shown as "Technical data sheet" with "typical values" everywhere */
+  sheet?: true;
   name: string;
   /** grade, size or material, shown next to the name */
   code: string;
@@ -20,6 +22,8 @@ export type TestReport = {
   why: string[];
   uses: string[];
   more?: { title: string; items: string[] }[];
+  /** replaces the usual note under the report, e.g. when one column comes from a data sheet */
+  note?: string;
   /** the product photo shows another colour or grade: print the logo instead */
   noPhoto?: boolean;
 };
@@ -28,6 +32,7 @@ export type SingleReport = TestReport & { short: string; file: string };
 
 const ROOM = "23 ± 2 °C, humidity 50 ± 5% RH";
 const results = (head: string[], rows: string[][]): ReportTable => ({ title: "Test results", head, rows });
+const typical = (head: string[], rows: string[][]): ReportTable => ({ title: "Typical values", head, rows });
 
 const eva = (id: string, mm: string, colour: string): TestReport => ({
   id,
@@ -210,12 +215,13 @@ export const testReports: Record<string, TestReport[]> = {
   "aluminium-foil-tape": [
     {
       id: "foil-40",
+      sheet: true,
       name: "Aluminium Foil Tape",
       code: "Aluminium foil, 40 micron",
       intro: "Soft aluminium foil tape for permanent sealing, holding, splicing or masking.",
       keys: [["Thickness", "40", "micron ± 0.05"], ["Peel adhesion", "≥ 16", "N/25 mm"], ["Tensile strength", "≥ 30", "N/25 mm"], ["Temperature", "0 to 60", "°C"]],
       tables: [
-        results(["Property", "Value"], [
+        typical(["Property", "Typical value"], [
           ["Colour", "Silver"],
           ["Backing", "Aluminium foil"],
           ["Adhesive type", "Hot melt based"],
@@ -269,16 +275,17 @@ export const testReports: Record<string, TestReport[]> = {
       id: "eva-range",
       name: "EVA Foam Tape, 2 to 6 mm",
       code: "EVA 3, 4 and 6 mm, and Deer Foam 2 mm",
-      intro: "Our EVA foam tapes with hot melt adhesive, side by side. BEST marks the better value between them.",
+      intro: "Our EVA foam tapes with hot melt adhesive, side by side. EVA 3, 4 and 6 mm: test results. Deer Foam 2 mm: typical values from the manufacturer's data sheet.",
+      note: "EVA 3, 4 and 6 mm: typical test values of the tested sample. Deer Foam 2 mm: typical values from the manufacturer's data sheet, not the result of a Selmex test. For reference only. Please check that the product suits your application before commercial use.",
       conditions: "EVA 3, 4 and 6 mm: " + ROOM,
       date: "EVA 3, 4 and 6 mm: 12 March 2026",
-      keys: [["Peel strength @ 90°", "≥ 18", "N/inch, EVA 3, 4, 6 mm"], ["Temperature", "0 to 80", "°C, Deer Foam 2 mm"], ["Thickness tolerance", "± 0.05", "mm, Deer Foam 2 mm"], ["Adhesive", "55", "g/m² ± 5, EVA 3, 4, 6 mm"]],
+      keys: [["Peel strength @ 90°", "≥ 18", "N/inch, EVA 3, 4, 6 mm"], ["Temperature", "0 to 80", "°C, Deer Foam data sheet"], ["Thickness tolerance", "± 0.05", "mm, Deer Foam data sheet"], ["Adhesive", "55", "g/m² ± 5, EVA 3, 4, 6 mm"]],
       tables: [
-        compare(["Property", "EVA 3, 4 and 6 mm", "Deer Foam 2 mm"], [
+        { ...compare(["Property", "EVA 3, 4 and 6 mm (tested)", "Deer Foam 2 mm (data sheet)"], [
           ["Colour", "3 and 4 mm black, 6 mm white", "White foam, yellow liner"],
-          ["Thickness", "3, 4 or 6 mm ± 0.5 mm", "2.0 ± 0.05 mm BEST"],
-          ["Peel strength", "≥ 18 N/inch @ 90° (17.7 N/25 mm) BEST", "≥ 14 N/25 mm"],
-          ["Temperature resistance", "50 to 60 °C", "0 to 80 °C BEST"],
+          ["Thickness", "3, 4 or 6 mm ± 0.5 mm", "2.0 ± 0.05 mm"],
+          ["Peel strength", "≥ 18 N/inch @ 90° (17.7 N/25 mm)", "≥ 14 N/25 mm"],
+          ["Temperature resistance", "50 to 60 °C", "0 to 80 °C"],
           ["Initial tack", "≤ 5 cm", "Steel ball no. 15"],
           ["Holding power", "> 2 N/inch", "≥ 2 hours"],
           ["Tensile strength", "", "≥ 50 N/25 mm"],
@@ -286,9 +293,9 @@ export const testReports: Record<string, TestReport[]> = {
           ["Adhesive", "Hot melt, 55 g/m² ± 5", "Hot melt based"],
           ["Release paper", "90 g ± 2 g/m²", ""],
           ["Width", "Custom, as per requirement", ""],
-        ]),
+        ]), title: "Side by side" },
       ],
-      why: ["EVA 3, 4, 6 mm: stronger peel, ≥ 18 N/inch", "Deer Foam: better heat range, 0 to 80 °C", "Deer Foam: closer thickness, ± 0.05 mm", "Deer Foam: resistant to moisture and most chemicals"],
+      why: ["EVA 3, 4, 6 mm: stronger peel, ≥ 18 N/inch", "Deer Foam: wider heat range, 0 to 80 °C", "Deer Foam: closer thickness, ± 0.05 mm", "Deer Foam: resistant to moisture and most chemicals"],
       uses: ["EVA 3, 4, 6 mm: gasketing, sealing and gap filling", "Deer Foam: fixing accessories in vehicles", "Deer Foam: securing parts in electronics and white goods", "Deer Foam: mounting in interiors and signage"],
       more: [
         { title: "Which one to choose", items: ["Strong sticking and thicker gaps: EVA 3, 4 or 6 mm", "More heat and exact thickness: Deer Foam 2 mm"] },
@@ -389,10 +396,6 @@ export const testReports: Record<string, TestReport[]> = {
       ],
     },
   ],
-};
-
-/** Reports for tapes that have no product page yet: same page, same PDF, but not linked from a product. Key = address of the report. */
-export const otherReports: Record<string, TestReport[]> = {
   "kapton-tape": [
     {
       id: "kapton",
@@ -449,9 +452,39 @@ export const otherReports: Record<string, TestReport[]> = {
     },
   ],
 };
+
+/** Reports for tapes that have no product page yet: same page, same PDF, but not linked from a product. Key = address of the report. */
+export const otherReports: Record<string, TestReport[]> = {
+  "blue-holding-tape": [
+    {
+      id: "blue-holding",
+      sheet: true,
+      name: "Blue Holding Tape",
+      code: "Light blue polyester (PET), 80 micron",
+      intro: "Single-sided polyester tape: 50 micron polyester film with acrylic adhesive. For temporary fixing or holding, and easy to remove without residue.",
+      keys: [["Total thickness", "80", "micron"], ["Adhesion to steel", "3.5", "N/25 mm"], ["Tensile strength", "200", "N/25 mm"], ["Short-time heat", "150", "°C, 15 minutes"]],
+      tables: [
+        typical(["Property", "Typical value"], [
+          ["Total thickness", "80 micron"],
+          ["Backing material", "Polyester film"],
+          ["Adhesive type", "Acrylic adhesive"],
+          ["Adhesion to steel", "3.5 N/25 mm"],
+          ["Tensile strength", "200 N/25 mm"],
+          ["Elongation", "80%"],
+          ["Volume resistivity", "10¹² Ω·cm"],
+          ["Dielectric breakdown voltage", "8 kV"],
+          ["Electrolytic corrosion", "10¹¹ Ω·m"],
+          ["Temperature resistance, short time", "150 °C, 15 minutes"],
+          ["Temperature resistance, long time", "80 °C, 90 days"],
+        ]),
+      ],
+      why: ["Easy to remove without residue", "Heat resistant: 150 °C for 15 minutes, 80 °C for 90 days", "Dielectric breakdown voltage 8 kV", "Jumbo or cut rolls, sizes as per requirement"],
+      uses: ["Temporary holding in electrical, electronic and automotive work", "Protective masking during assembly, shipping and storage", "Temporary mounting of parts for vehicles and home appliances"],
+    },
+  ],
+};
 const otherNames: Record<string, string> = {
-  "kapton-tape": "Kapton Tape",
-  "drywall-tape": "Drywall Tape",
+  "blue-holding-tape": "Blue Holding Tape",
 };
 
 /**
@@ -587,6 +620,7 @@ export const singleReports: Record<string, SingleReport[]> = {
     { ...eva("eva-6", "6", "White"), short: "EVA 6 mm", file: "eva-foam-tape-6-mm", noPhoto: true },
     {
       id: "deer-2",
+      sheet: true,
       short: "Deer Foam 2 mm",
       file: "deer-foam-tape-2-mm",
       noPhoto: true,
@@ -595,7 +629,7 @@ export const singleReports: Record<string, SingleReport[]> = {
       intro: "Single-side EVA foam tape coated with hot melt adhesive, with excellent adhesion, high shear strength and long ageing properties.",
       keys: [["Thickness", "2.0", "mm ± 0.05"], ["Peel adhesion", "≥ 14", "N/25 mm"], ["Tensile strength", "≥ 50", "N/25 mm"], ["Temperature", "0 to 80", "°C"]],
       tables: [
-        results(["Property", "Value"], [
+        typical(["Property", "Typical value"], [
           ["Colour", "White foam, yellow liner"],
           ["Backing", "EVA foam"],
           ["Adhesive type", "Hot melt based"],
@@ -735,9 +769,13 @@ export const testReportSlugs = [...Object.keys(testReports), ...Object.keys(othe
 export const reportsFor = (slug: string): TestReport[] | undefined => testReports[slug] ?? otherReports[slug];
 /** name of a tape that has a report but no product page */
 export const otherReportName = (slug: string): string | undefined => otherNames[slug];
-export const testReportPdf = (slug: string) => `/test-reports/selmex-${slug}-test-report.pdf`;
+/** a data sheet from the maker, not a test report. key = product, or the file name of a single tape */
+export const isSheet = (key: string) => !!(reportsFor(key)?.[0] ?? allSingles.find((x) => x.report.file === key)?.report)?.sheet;
+export const testReportPdf = (slug: string) => `/test-reports/selmex-${slug}-${isSheet(slug) ? "data-sheet" : "test-report"}.pdf`;
 export const singleReport = (slug: string, id: string) => singleReports[slug]?.find((r) => r.id === id);
 /** all single tape reports with their product, for the pages and PDFs */
 export const allSingles = Object.entries(singleReports).flatMap(([slug, list]) => list.map((report) => ({ slug, report })));
+export const SHEET_NOTE =
+  "Typical values from the manufacturer's data sheet, not the result of a Selmex test. Please check that the product suits your application.";
 export const REPORT_NOTE =
   "Values are typical test values of the tested sample, for reference only. Please check that the product suits your application before commercial use.";

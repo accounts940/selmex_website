@@ -58,7 +58,7 @@ export const allProducts = (f: Fact) => orderFacts([f]);
 /** `special`: a tape on request, whose figures are confirmed for each order */
 export function orderFacts(asked: Fact[], slug?: string, special?: string): { title: string; text: string[]; rows?: [string, string][] } {
   const name = special ?? (slug ? productBySlug(slug)!.name : "");
-  const onRequest = Boolean(special) || slug === "tape-dispenser";
+  const onRequest = Boolean(special) || slug === "tape-dispenser" || Boolean(slug && productBySlug(slug)?.supplied);
   const own = slug ? MOQ[slug] : undefined;
   const moq = own ?? `Usually ${OTHER_MOQ}`;
   const days = slug === BOPP ? BOPP_DAYS : `Usually ${OTHER_DAYS}`;

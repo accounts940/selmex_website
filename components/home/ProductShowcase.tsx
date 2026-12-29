@@ -36,6 +36,8 @@ const accent: Record<string, string> = {
   "nitrile-foam-tape": "#7d8494",
   "silicone-sealant-789": "#8ea6ff",
   "pu-foam": "#f3d34a",
+  "kapton-tape": "#e0964a",
+  "drywall-tape": "#b9c3e8",
 };
 
 /** one product's turn on the stage; dir: 1 = comes in from the right, -1 = from the left */

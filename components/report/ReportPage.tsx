@@ -7,7 +7,7 @@ import WhatsAppIcon from "@/components/WhatsAppIcon";
 import JsonLd from "@/components/JsonLd";
 import { ResultsTable } from "@/components/report/ReportParts";
 import { productBySlug, siteUrl, waHref } from "@/lib/content";
-import { REPORT_NOTE, otherReportName, reportsFor, singleReport, singleReports, testReportPdf } from "@/lib/testReports";
+import { REPORT_NOTE, SHEET_NOTE, isSheet, otherReportName, reportsFor, singleReport, singleReports, testReportPdf } from "@/lib/testReports";
 import { img } from "@/lib/images";
 
 function List({ title, items }: { title: string; items: string[] }) {
@@ -35,6 +35,9 @@ export default function ReportPage({ slug, tape }: { slug: string; tape?: string
   if (!name || !reports) notFound();
   const p = { name };
   const singles = singleReports[slug];
+  const sheet = isSheet(one ? one.file : slug);
+  const word = sheet ? "data sheet" : "test report";
+  const Word = sheet ? "Data sheet" : "Test report";
   const page = `/products/${slug}/test-report`;
   const url = `${siteUrl}/products/${slug}`;
 
@@ -48,7 +51,7 @@ export default function ReportPage({ slug, tape }: { slug: string; tape?: string
             { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
             { "@type": "ListItem", position: 2, name: "Products", item: `${siteUrl}/products` },
             ...(product ? [{ "@type": "ListItem", position: 3, name: p.name, item: url }] : []),
-            { "@type": "ListItem", position: product ? 4 : 3, name: product ? "Test report" : `${p.name} test report`, item: `${url}/test-report` },
+            { "@type": "ListItem", position: product ? 4 : 3, name: product ? Word : `${p.name} ${word}`, item: `${url}/test-report` },
             ...(one ? [{ "@type": "ListItem", position: 5, name: one.short, item: `${siteUrl}${page}/${one.id}` }] : []),
           ],
         }}
@@ -72,7 +75,7 @@ export default function ReportPage({ slug, tape }: { slug: string; tape?: string
                   <span className="font-medium text-navy">{one.short}</span>
                 </>
               ) : (
-                <span className="font-medium text-navy">Test report</span>
+                <span className="font-medium text-navy">{Word}</span>
               )}
             </nav>
           </Reveal>
@@ -80,15 +83,19 @@ export default function ReportPage({ slug, tape }: { slug: string; tape?: string
           <div className="mt-10 grid items-center gap-10 lg:grid-cols-[1.35fr_1fr] lg:gap-16">
             <Reveal now>
               <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-red ring-1 ring-black/5">
-                <FlaskConical className="size-4" /> Product test report
+                <FlaskConical className="size-4" /> {sheet ? "Technical data sheet" : "Product test report"}
               </span>
               <h1 className="mt-5 font-display text-4xl font-semibold leading-[1.08] tracking-[-0.02em] text-navy-ink text-balance sm:text-5xl">{one ? one.name : p.name}</h1>
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">
                 {one
-                  ? "Tested values for this tape only. View them here or download the report as a PDF."
+                  ? sheet
+                    ? "Typical values for this tape, from the manufacturer's data sheet. View them here or download the PDF."
+                    : "Tested values for this tape only. View them here or download the report as a PDF."
                   : singles
                     ? `${singles.length} similar tapes side by side, to help you compare. Need the report for one tape only? Choose it below.`
-                    : `Tested values for our ${p.name}. View them here or download the report as a PDF.`}
+                    : sheet
+                      ? `Typical values for this ${p.name}, from the manufacturer's data sheet. View them here or download the PDF.`
+                      : `Tested values for our ${p.name}. View them here or download the report as a PDF.`}
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <a
@@ -96,7 +103,7 @@ export default function ReportPage({ slug, tape }: { slug: string; tape?: string
                   download
                   className="btn-shine inline-flex items-center gap-2 rounded-md bg-red px-6 py-3.5 font-semibold text-white shadow-[0_8px_20px_-10px_rgba(225,35,43,0.8)] transition-colors hover:bg-red-deep"
                 >
-                  <FileDown className="size-4" /> Download test report (PDF)
+                  <FileDown className="size-4" /> Download {word} (PDF)
                 </a>
                 <Link
                   href={product ? `/products/${slug}` : "/products"}
@@ -130,7 +137,7 @@ export default function ReportPage({ slug, tape }: { slug: string; tape?: string
                   </div>
                 ) : (
                   // one tape, or no product photo yet: the sheet of the report itself
-                  <Image src={`/images/reports/${one ? one.file : slug}.webp`} alt={`${one ? one.name : p.name} test report, first page`} width={840} height={1188} priority sizes="(min-width:1024px) 26vw, 64vw" className="absolute left-1/2 top-[9%] w-[66%] -translate-x-1/2 rounded-md shadow-[0_24px_50px_-24px_rgba(16,18,74,0.55)] ring-1 ring-black/5" />
+                  <Image src={`/images/reports/${one ? one.file : slug}${sheet ? "-data-sheet" : ""}.webp`} alt={`${one ? one.name : p.name} ${word}, first page`} width={840} height={1188} priority sizes="(min-width:1024px) 26vw, 64vw" className="absolute left-1/2 top-[9%] w-[66%] -translate-x-1/2 rounded-md shadow-[0_24px_50px_-24px_rgba(16,18,74,0.55)] ring-1 ring-black/5" />
                 )}
               </div>
             </Reveal>
@@ -207,14 +214,14 @@ export default function ReportPage({ slug, tape }: { slug: string; tape?: string
         <div className="mx-auto max-w-7xl space-y-6 px-5 sm:px-8">
           <p className="flex items-start gap-3 rounded-2xl bg-surface p-5 text-sm leading-relaxed text-muted ring-1 ring-black/5 sm:px-7">
             <Info className="mt-0.5 size-4 shrink-0 text-navy" />
-            {REPORT_NOTE}
+            {reports[0].note ?? (sheet ? SHEET_NOTE : REPORT_NOTE)}
           </p>
           <Reveal>
             <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-ink via-navy-deep to-navy px-6 py-10 text-white sm:px-12 sm:py-12">
               <div className="pointer-events-none absolute -right-20 -top-24 size-80 glow text-red/35" />
               <div className="relative flex flex-wrap items-center justify-between gap-8">
                 <div className="max-w-xl">
-                  <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">Questions about this report?</h2>
+                  <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">Questions about this {sheet ? "data sheet" : "report"}?</h2>
                   <p className="mt-3 leading-relaxed text-white/75">Tell us your application and size. Our sales team will help you choose the right product.</p>
                   <div className="mt-4 flex items-center gap-2 text-sm text-white/60">
                     <MapPin className="size-4" /> Bahadurgarh, Haryana, India
@@ -225,7 +232,7 @@ export default function ReportPage({ slug, tape }: { slug: string; tape?: string
                     Request bulk quote <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
                   </Link>
                   <a
-                    href={waHref(`Hello Selmex, I have a question about the test report for ${one ? one.name : p.name}.`)}
+                    href={waHref(`Hello Selmex, I have a question about the ${word} for ${one ? one.name : p.name}.`)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-md border border-white/25 bg-white/10 px-6 py-3.5 font-semibold text-white transition-colors hover:bg-white/20"

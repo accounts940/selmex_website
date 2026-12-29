@@ -9,7 +9,6 @@
 /** Tapes on the Industries page without a product page: supplied on request */
 export type Special = { name: string; say: string[]; text: string; uses: string[] };
 export const specials: Special[] = [
-  { name: "Kapton (Polyimide) Tape", say: ["kapton tape", "kapton", "polyimide tape", "polyimide"], text: "Kapton is a thin, amber-coloured polyimide film tape. It is chosen where a tape must stay stable in high heat and insulate electrically.", uses: ["Masking circuit boards during soldering", "Coil and transformer insulation", "High-heat masking"] },
   { name: "Tamper-Evident Security Tape", say: ["tamper evident security tape", "tamper evident tape", "tamper proof tape", "security tape", "void tape"], text: "Security tape shows clearly when somebody has opened a parcel, so a carton cannot be opened and closed again unnoticed.", uses: ["E-commerce and courier parcels", "Pharma and high-value goods"] },
   { name: "Cleanroom Polyester (PET) Tape", say: ["cleanroom polyester tape", "cleanroom tape", "clean room tape"], text: "Cleanroom tape is a polyester tape for controlled areas, where paper dust and glue marks are a problem.", uses: ["Pharma packing areas", "Cleanrooms"] },
   { name: "Autoclave Indicator Tape", say: ["autoclave indicator tape", "autoclave tape", "autoclave", "sterilisation tape"], text: "Autoclave tape closes a pack before steam sterilisation. Its lines change colour to show that the pack has been through the process.", uses: ["Hospital and pharma sterilisation packs"] },
@@ -40,9 +39,9 @@ export const needs: Need[] = [
   { when: /\b(sign ?boards?|signage|signs?|name ?plates?|emblems?|badges?|trims?|mouldings? on (car|vehicle)|letters)\b/, text: "For signs, nameplates and trims, acrylic foam tape gives the strongest bond and also fills small gaps. On smooth, flat parts, the thinner red PET tape works well too.", slugs: ["acrylic-foam-tape", "double-sided-pet-tape", "double-sided-tissue-tape"] },
   { when: /\b(two tone|stripes?|curves?|fine paint|sharp (paint )?(line|edge)s?)\b/, text: "For curves, stripes and sharp paint edges, use PVC fine line tape, and cover the area next to it with masking tape.", slugs: ["pvc-fine-line-tape", "masking-tape"] },
   { when: /\b(car|vehicle|auto\w*|bike) .*paint|\bpaint\w* .*(car|vehicle|bike)\b/, text: "For vehicle painting, use PVC fine line tape for sharp edges and masking tape for larger areas. If the paint is baked, tell us the oven temperature and time, because the grade must match.", slugs: ["pvc-fine-line-tape", "masking-tape"], special: "High-Temperature Masking Tape" },
-  { when: /\b(solder\w*|pcbs?|circuit boards?)\b/, text: "To fix parts to a circuit board, use double-sided PET tape. To mask a board during soldering, Kapton tape is the usual choice, and we supply it on request.", slugs: ["double-sided-pet-tape"], special: "Kapton (Polyimide) Tape" },
+  { when: /\b(solder\w*|pcbs?|circuit boards?)\b/, text: "To fix parts to a circuit board, use double-sided PET tape. To mask a board during soldering, use Kapton tape. It is rated 260°C and leaves no residue.", slugs: ["kapton-tape", "double-sided-pet-tape"] },
   { when: /\b(anti ?static|static|esd|(electronics?|mobiles?|phones?) .*(pack\w*|ship\w*|bags?))\b/, text: "To pack electronics, choose the anti-static grade of air bubble film or EPE foam. CPE bags protect phones and accessories from dust and scratches.", slugs: ["air-bubble-film", "epe-foam", "pe-bags"] },
-  { when: /\b(ovens?|baking|baked|high (heat|temperature|temp)|(heat|temperature) (proof|resistant|resistance)|garam)\b/, text: "For heat, our PVC fine line tape is rated 163°C for 60 minutes and our standard masking tape 80°C for 30 minutes. For more heat, we supply special tapes on request. Please tell us the temperature and the time.", slugs: ["pvc-fine-line-tape", "masking-tape"], special: "High-Temperature Masking Tape" },
+  { when: /\b(ovens?|baking|baked|high (heat|temperature|temp)|(heat|temperature) (proof|resistant|resistance)|garam)\b/, text: "For heat, our PVC fine line tape is rated 163°C for 60 minutes and our standard masking tape 80°C for 30 minutes. Kapton tape is rated 260°C, for masking and insulating electrical parts. Please tell us the temperature and the time.", slugs: ["kapton-tape", "pvc-fine-line-tape", "masking-tape"], special: "High-Temperature Masking Tape" },
   { when: /\b(condensation|dripping|chilled|cold (pipe|line|water)s?|ac (pipe|line)s?|sweating)\b/, text: "Dripping on cold pipes is condensation. Wrap the joints with nitrile foam tape on a clean, dry pipe and leave no gaps. Foil tape then seals foil-faced insulation.", slugs: ["nitrile-foam-tape", "aluminium-foil-tape"] },
   { when: /\b(ducts?|ducting|hvac|insulation|rockwool|glass ?wool)\b/, text: "For duct and insulation joints, use aluminium foil tape, or FSK tape if the insulation has an FSK facing. Nitrile foam tape is for cold pipes, valves and flanges.", slugs: ["aluminium-foil-tape", "foil-scrim-kraft-tape", "nitrile-foam-tape"] },
   { when: /\b(leak\w*|water ?proof\w*|water resistant|rain|roof|moisture|damp)\b/, text: "It depends on the job. BOPP tape handles moisture better than paper tape on cartons, aluminium foil tape blocks moisture on insulation, and Glass Seal 789 silicone weather-seals building joints. For a leaking pipe or roof, please describe it and our team will advise you.", slugs: ["bopp-packaging-tape", "aluminium-foil-tape", "silicone-sealant-789"] },
@@ -180,6 +179,7 @@ export const sizeQuestion: Record<string, [ask: string, example: string]> = {
   "spacer-tape": ["Which thickness and width do you need? We have 2 to 8 mm.", "6 mm thick, 12 mm wide"],
   "pvc-fine-line-tape": ["Which width do you need, in green or blue?", "12 mm wide, blue"],
   "floor-marking-tape": ["Which width and colour do you need?", "48 mm wide, yellow & black"],
+  "drywall-tape": ["How many rolls or metres do you need, and in which width? Our standard width is 50 mm.", "50 mm wide, 90 m rolls"],
   "aluminium-foil-tape": ["Which width and foil thickness do you need? We have 25 to 50 micron.", "48 mm wide, 40 micron"],
   "foil-scrim-kraft-tape": ["Which width and length do you need?", "72 mm × 50 m"],
   "nitrile-foam-tape": ["Which thickness and width do you need? We have 3 to 13 mm.", "3 mm thick, 50 mm wide"],
@@ -188,6 +188,7 @@ export const sizeQuestion: Record<string, [ask: string, example: string]> = {
   "double-sided-pet-tape": ["Which thickness and width do you need? We have 125 to 205 micron.", "205 micron, 12 mm wide"],
   "double-sided-tissue-tape": ["Which width do you need, in hot melt or solvent?", "12 mm wide, hot melt"],
   "pvc-insulation-tape": ["Which width and colours do you need?", "18 mm wide, black and red"],
+  "kapton-tape": ["Which width do you need? Our standard roll is 33 m long.", "12 mm × 33 m"],
   "silicone-sealant-789": ["What will you seal with it?", "facade joints"],
   "nail-free-glue": ["What will you fix with it?", "ACP sheets on a metal frame"],
   "pu-foam": ["What will you use it for? Our can is 750 ml.", "door frames"],

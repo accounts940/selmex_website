@@ -19,7 +19,7 @@ import { sectors, type Sector } from "@/lib/sectors";
 import { leaders } from "@/lib/team";
 import { chooser, compare, needs, specials, type Special } from "@/lib/chatRange";
 import { allProducts, orderAsked, orderFacts, whichProduct, type Fact } from "@/lib/chatOrder";
-import { testReports } from "@/lib/testReports";
+import { isSheet, testReports } from "@/lib/testReports";
 import { packing, type Packing } from "@/lib/chatPackaging";
 import { knowledge } from "@/lib/chatKnowledge";
 
@@ -77,6 +77,7 @@ const NAMES: Record<string, string[]> = {
   "spacer-tape": ["spacer tape", "spacer", "glazing tape", "structural glazing tape"],
   "pvc-fine-line-tape": ["pvc fine line tape", "fine line tape", "fine line", "fineline"],
   "floor-marking-tape": ["pvc floor marking tape", "floor marking tape", "floor marking", "floor tape", "hazard tape", "warning tape", "marking tape"],
+  "drywall-tape": ["drywall joint tape", "drywall tape", "drywall", "gypsum board tape", "gypsum tape", "plasterboard tape", "fibreglass mesh tape", "mesh tape", "joint tape"],
   "aluminium-foil-tape": ["aluminium foil tape", "aluminium foil", "aluminium tape", "foil tape"],
   "foil-scrim-kraft-tape": ["foil scrim kraft tape", "foil scrim kraft", "fsk tape", "fsk"],
   "nitrile-foam-tape": ["nitrile foam tape", "nitrile foam", "nitrile tape", "nitrile"],
@@ -85,6 +86,7 @@ const NAMES: Record<string, string[]> = {
   "double-sided-pet-tape": ["double sided pet tape", "red polyester tape", "polyester tape", "pet tape", "pet", "red tape"],
   "double-sided-tissue-tape": ["double sided tissue tape", "tissue tape", "tissue"],
   "pvc-insulation-tape": ["pvc electrical tape", "electrical tape", "electric tape", "pvc insulation tape", "insulation tape", "wire tape", "pvc tape"],
+  "kapton-tape": ["kapton polyimide tape", "kapton tape", "kapton", "polyimide tape", "polyimide"],
   "silicone-sealant-789": ["glass seal 789 silicone", "glass seal 789", "glass seal", "silicone sealant", "silicone", "sealant"],
   "nail-free-glue": ["superr bond nail free glue", "nail free glue", "nail free", "superr bond", "super bond"],
   "pu-foam": ["hacker pu foam", "pu foam", "polyurethane foam", "spray foam", "expanding foam"],
@@ -305,7 +307,7 @@ const callUs = { label: `Call ${company.phone}`, href: telHref(company.phone) };
 const imported = (p: Product) => p.category === "Sealants & Adhesives";
 
 const pageLink = (slug: string): ChatLink => ({ label: "Open product page", href: `/products/${slug}` });
-const reportLink = (slug: string): ChatLink => ({ label: "Test report", href: `/products/${slug}/test-report` });
+const reportLink = (slug: string): ChatLink => ({ label: isSheet(slug) ? "Data sheet" : "Test report", href: `/products/${slug}/test-report` });
 
 const questionChips = (slug: string, skip?: number, max = 3): Chip[] =>
   (buyerInfo[slug]?.faqs ?? []).map(([q], n) => ({ label: q, act: `faq:${slug}:${n}` })).filter((_, n) => n !== skip).slice(0, max);
@@ -379,8 +381,8 @@ const sampleForm = (product?: string): Reply => ({ text: ["Samples are free anyw
 function figures(slug: string): Reply {
   const r = testReports[slug][0];
   return {
-    title: `${productBySlug(slug)!.name}: test values`,
-    text: ["These are typical values from our test report:"],
+    title: `${productBySlug(slug)!.name}: ${isSheet(slug) ? "typical" : "test"} values`,
+    text: [isSheet(slug) ? "These are typical values from the manufacturer's data sheet:" : "These are typical values from our test report:"],
     rows: r.keys.map(([label, value, unit]): [string, string] => [label, `${value} ${unit}`]),
     links: [reportLink(slug), callUs],
     chips: [QUOTE(slug), { label: "Request a free sample", act: `quote:${slug}:sample` }],
@@ -592,13 +594,13 @@ const TOPICS: { when: RegExp; say: (slug: string | undefined, ctx: Context) => R
     when: /\b(tds|data ?sheets?|(test|lab|quality) reports?|reports?)\b/,
     say: (slug, ctx) =>
       slug && ctx.reports.includes(slug)
-        ? { text: [`Yes. The test report for our ${productBySlug(slug)!.name} is on our website, and you can download it.`], links: [reportLink(slug)], chips: [QUOTE(slug)], product: slug }
+        ? { text: [isSheet(slug) ? `We have a technical data sheet with typical values for our ${productBySlug(slug)!.name}, and you can download it. If you need a lab test report, please ask our sales team.` : `Yes. The test report for our ${productBySlug(slug)!.name} is on our website, and you can download it.`], links: [reportLink(slug)], chips: [QUOTE(slug)], product: slug }
         : {
             text: [
               slug ? `The test report for our ${productBySlug(slug)!.name} is not on the website yet. Please ask our sales team for it.` : "These products have test reports that you can open and download:",
               ...(slug ? ["These products do have a report online:"] : []),
             ],
-            links: ctx.reports.map((s) => ({ label: productBySlug(s)!.name, href: `/products/${s}/test-report` })),
+            links: ctx.reports.map((s) => ({ label: `${productBySlug(s)!.name}${isSheet(s) ? " (data sheet)" : ""}`, href: `/products/${s}/test-report` })),
             chips: [QUOTE(slug)],
           },
   },
@@ -659,7 +661,9 @@ const TOPICS: { when: RegExp; say: (slug: string | undefined, ctx: Context) => R
   {
     when: /\b(manufactur\w*|maker|trader|importer|do you make|make in india|made in india)\b/,
     say: (slug) =>
-      slug && imported(productBySlug(slug)!)
+      slug && productBySlug(slug)!.supplied
+        ? { text: [`We supply ${productBySlug(slug)!.name} on request. If you need the maker or the country of origin, our sales team will confirm it.`], links: [pageLink(slug)], chips: [QUOTE(slug)], product: slug }
+        : slug && imported(productBySlug(slug)!)
         ? { text: ["Selmex imports and supplies sealants and adhesives."], links: [pageLink(slug)], chips: [QUOTE(slug)], product: slug }
         : { text: ["Selmex makes adhesive tapes at its own plant in Bahadurgarh, Haryana, with coating, printing, slitting and quality checks under one roof. Sealants and adhesives are imported and supplied by us."], links: [{ label: "About Selmex", href: "/about" }], chips: [{ label: "See all products", act: "categories" }, QUOTE()] },
   },
@@ -668,7 +672,7 @@ const TOPICS: { when: RegExp; say: (slug: string | undefined, ctx: Context) => R
     say: () => ({
       title: "About Selmex",
       text: ["Selmex is a family business, established in 1967 and now in its third generation. We have converted adhesive tape since 2011 and opened our own plant in Bahadurgarh in 2016."],
-      list: ["29 products: tapes, films, foams and sealants", "18,000 sq ft plant in Bahadurgarh, Haryana", "Exports to Europe and the UK"],
+      list: ["31 products: tapes, films, foams and sealants", "18,000 sq ft plant in Bahadurgarh, Haryana", "Exports to Europe and the UK"],
       links: [{ label: "About Selmex", href: "/about" }],
       chips: [{ label: "See all products", act: "categories" }, QUOTE()],
     }),

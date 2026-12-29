@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { company, productBySlug } from "@/lib/content";
-import { REPORT_NOTE, allSingles, otherReportName, reportsFor, testReportSlugs, type TestReport } from "@/lib/testReports";
+import { REPORT_NOTE, SHEET_NOTE, allSingles, isSheet, otherReportName, reportsFor, testReportSlugs, type TestReport } from "@/lib/testReports";
 
 /** a report page name: a product, or the file name of a single tape */
 const find = (key: string) => {
@@ -15,7 +15,7 @@ const find = (key: string) => {
 /** A4 sheets for the test report PDFs (scripts/build-test-reports.ps1). Buyers use /products/…/test-report. */
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  return { title: `${find(slug).name ?? "Product"} Test Report`, robots: { index: false, follow: false } };
+  return { title: `${find(slug).name ?? "Product"} ${isSheet(slug) ? "Technical Data Sheet" : "Test Report"}`, robots: { index: false, follow: false } };
 }
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -58,7 +58,7 @@ function Sheet({ r, slug, product, photo, n, of }: { r: TestReport; slug: string
       <div className={`relative mx-[13mm] flex ${full ? "h-[37mm]" : "h-[48mm]"} shrink-0 items-center overflow-hidden rounded-[5mm] bg-[linear-gradient(115deg,#10124a_0%,#191c68_45%,#2e3192_100%)] text-white`}>
         <div className="relative z-[1] w-[122mm] pl-[9mm]">
           <div className="flex items-center gap-[2.5mm] text-[7pt] font-semibold uppercase tracking-[0.2em] text-[#ff9a9e]">
-            <span className="h-[0.5mm] w-[7mm] bg-red" /> Product test report
+            <span className="h-[0.5mm] w-[7mm] bg-red" /> {r.sheet ? "Technical data sheet" : "Product test report"}
           </div>
           <h1 className="mt-[2.5mm] font-display text-[19pt] font-semibold leading-[1.12] tracking-[-0.02em]">{r.name}</h1>
           <div className="mt-[2mm] text-[9pt] text-[#c9cbea]">{r.code}</div>
@@ -136,7 +136,7 @@ function Sheet({ r, slug, product, photo, n, of }: { r: TestReport; slug: string
         ))}
       </div>
 
-      <div className="mt-auto px-[13mm] pb-[3.5mm] pt-[3mm] text-[7.4pt] leading-[1.45] text-muted">{REPORT_NOTE}</div>
+      <div className="mt-auto px-[13mm] pb-[3.5mm] pt-[3mm] text-[7.4pt] leading-[1.45] text-muted">{r.note ?? (r.sheet ? SHEET_NOTE : REPORT_NOTE)}</div>
       <footer className="border-t-[0.9mm] border-red bg-navy-deep px-[13mm] py-[3.6mm] text-[7.2pt] leading-[1.55] text-[#d5d7ef]">
         <div className="flex justify-between gap-[6mm]">
           <span>Office: {company.offices[0].address}</span>

@@ -12,9 +12,9 @@ import JsonLd from "@/components/JsonLd";
 import Faqs from "@/components/Faqs";
 import { buyerInfo } from "@/lib/buyerInfo";
 import { foamPage, guidesForProduct } from "@/lib/guides";
-import { company, productBySlug, products, siteUrl } from "@/lib/content";
+import { company, productBySlug, products, siteUrl, type Product } from "@/lib/content";
 import { productDetails } from "@/lib/productDetails";
-import { hasTestReport, testReportPdf } from "@/lib/testReports";
+import { hasTestReport, isSheet, testReportPdf } from "@/lib/testReports";
 import { sectorsForProduct } from "@/lib/sectors";
 import { img } from "@/lib/images";
 
@@ -27,10 +27,10 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const p = productBySlug((await params).slug);
   if (!p) return {};
-  const role = imported(p.category) || p.slug === "tape-dispenser" ? "Supplier" : "Manufacturer & supplier";
+  const role = imported(p) || p.slug === "tape-dispenser" ? "Supplier" : "Manufacturer & supplier";
   const description = `${p.blurb} ${role} in Delhi NCR, India.`;
   return {
-    title: { absolute: `${searchNames[p.slug] ?? p.name} ${imported(p.category) || p.slug === "tape-dispenser" ? "Supplier" : "Manufacturer & Supplier"} in India | Selmex` },
+    title: { absolute: `${searchNames[p.slug] ?? p.name} ${imported(p) || p.slug === "tape-dispenser" ? "Supplier" : "Manufacturer & Supplier"} in India | Selmex` },
     description,
     alternates: { canonical: `/products/${p.slug}` },
     openGraph: {
@@ -44,8 +44,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 /** names buyers search for, used in the Google title */
 const searchNames: Record<string, string> = { "gasket-eva-tape": "EVA Foam & Gasket Tape", "spacer-tape": "EVA Foam Spacer Tape" };
 
-/** sealants and adhesives are supplied by Selmex, not made in the tape plant */
-const imported = (category: string) => category === "Sealants & Adhesives";
+/** sealants and adhesives, and tapes marked "supplied", are supplied by Selmex, not made in the tape plant */
+const imported = (p: Product) => p.category === "Sealants & Adhesives" || !!p.supplied;
 
 const promises = [
   { icon: Factory, title: "Factory direct", text: "Manufactured and supplied from our Bahadurgarh plant." },
@@ -62,6 +62,10 @@ const supplyPromises = [
   { icon: ShieldCheck, title: "One supplier", text: "Order sealants and adhesives together with your tapes." },
   { icon: Truck, title: "Pan-India & export", text: "Dispatch to distributors, industries and overseas buyers." },
 ];
+
+const tapeSupplyPromises = supplyPromises.map((x) =>
+  x.title === "One supplier" ? { ...x, text: "Order it together with all your other tapes." } : x.title === "Help with selection" ? { ...x, text: "Tell us the job and the size, and we will guide you." } : x,
+);
 
 export default async function ProductPage({ params }: Params) {
   const p = productBySlug((await params).slug);
@@ -89,7 +93,7 @@ export default async function ProductPage({ params }: Params) {
             category: p.category,
             url,
             brand: { "@type": "Brand", name: brands[p.slug] ?? "Selmex" },
-            ...(imported(p.category) ? {} : { manufacturer: { "@type": "Organization", name: company.name, url: siteUrl } }),
+            ...(imported(p) ? {} : { manufacturer: { "@type": "Organization", name: company.name, url: siteUrl } }),
             additionalProperty: d?.options.map(([name, value]) => ({ "@type": "PropertyValue", name, value })),
           },
           {
@@ -162,7 +166,7 @@ export default async function ProductPage({ params }: Params) {
                 </div>
               )}
 
-              <ProductActions name={p.name} slug={p.slug} reportPdf={hasTestReport(p.slug) ? testReportPdf(p.slug) : undefined} />
+              <ProductActions name={p.name} slug={p.slug} reportPdf={hasTestReport(p.slug) ? testReportPdf(p.slug) : undefined} sheet={isSheet(p.slug)} />
             </Reveal>
           </div>
         </div>
@@ -253,7 +257,7 @@ export default async function ProductPage({ params }: Params) {
       {/* ── why buy from Selmex ── */}
       <section className="later [--hd:310px] [--hm:926px] bg-surface py-16">
         <div className="mx-auto grid max-w-7xl gap-6 px-5 sm:grid-cols-2 sm:px-8 lg:grid-cols-4">
-          {(imported(p.category) ? supplyPromises : promises).map(({ icon: I, title, text }, i) => (
+          {(p.supplied ? tapeSupplyPromises : imported(p) ? supplyPromises : promises).map(({ icon: I, title, text }, i) => (
             <Reveal key={title} delay={i * 0.06}>
               <div className="h-full rounded-2xl bg-white p-6 ring-1 ring-black/5">
                 <span className="grid size-11 place-items-center rounded-xl bg-navy/[0.07] text-navy">

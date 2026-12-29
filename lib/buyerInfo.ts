@@ -168,6 +168,18 @@ export const buyerInfo: Record<string, BuyerInfo> = {
       ["Which thicknesses do you offer?", "130 to 170 micron, in single colours and in yellow & black."],
     ],
   },
+  "drywall-tape": {
+    about: [
+      "Drywall tape covers the joint between two gypsum boards before the joint compound goes on. It holds the compound together over the gap, so the finished wall is less likely to show a crack along the joint.",
+      "The tape is self-adhesive, so it goes straight on the board without a first layer of compound. The board must be clean, dry and free of dust. Press the tape down along its full length, then cover it with compound.",
+    ],
+    faqs: [
+      ["What is drywall tape used for?", "It seals the joints between gypsum boards and reinforces the seams, which helps to prevent cracks and lifting."],
+      ["What is the difference between paper and mesh drywall tape?", "Fibreglass mesh lets the joint compound pass through the tape. Paper tape is smoother and folds neatly into inside corners. Tell us your job and we will suggest one."],
+      ["Which size of drywall tape do you supply?", "The width is 50 mm (2 inch), with roll lengths from 90 to 150 m."],
+      ["At what temperature should drywall tape be applied?", "Apply it at +10 to +40°C on a clean, dry surface. The full bond strength develops in 24 to 48 hours."],
+    ],
+  },
   "aluminium-foil-tape": {
     about: [
       "Aluminium foil tape seals the joints of insulation and ductwork. The metal foil blocks moisture and vapour and reflects heat, which ordinary plastic tape cannot do.",
@@ -262,6 +274,18 @@ export const buyerInfo: Record<string, BuyerInfo> = {
       ["What temperature is it made for?", "Up to 70°C."],
       ["Is it flame retardant?", "Yes, it is made from flame-retardant PVC."],
       ["Which colours are available?", "It comes in fade-resistant colours for phase marking and colour coding. Send us the list of colours you need."],
+    ],
+  },
+  "kapton-tape": {
+    about: [
+      "Kapton tape is a thin, amber-coloured polyimide film tape. It stays stable in heat that would melt or shrink an ordinary plastic tape, and it insulates electrically.",
+      "The silicone adhesive is what lets it come off without residue after a hot process. Tell us the temperature, how long the part stays hot and the width you need, and test the tape on your own part before regular use.",
+    ],
+    faqs: [
+      ["What temperature can Kapton tape take?", "Our Kapton tape is rated 260°C. How long it stays hot also matters, so share your temperature and time with us."],
+      ["Is Kapton tape the same as polyimide tape?", "Yes, in everyday use. Polyimide is the film material, and Kapton is the name most buyers know it by."],
+      ["Can Kapton tape be used for soldering?", "Yes. It is used to mask the gold fingers of circuit boards during wave soldering, and it leaves no residue after removal."],
+      ["How thick is Kapton tape?", "The polyimide film is 0.025 mm, and the total thickness with adhesive is 0.055 mm. The standard roll is 33 m long."],
     ],
   },
   "silicone-sealant-789": {

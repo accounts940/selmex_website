@@ -70,7 +70,7 @@ export const nav = [
 
 export const stats = [
   { value: company.established, suffix: "", label: "Established", plain: true },
-  { value: 29, suffix: "+", label: "Products in our range" },
+  { value: 31, suffix: "+", label: "Products in our range" },
   { value: 2, suffix: "", label: "Locations — Delhi & Bahadurgarh" },
   { value: 10, suffix: "+", label: "Export countries" }, // TODO: confirm figure
 ];
@@ -97,6 +97,8 @@ export type Product = {
   fit: "cut" | "studio" | "photo";
   badge?: string;
   featured?: boolean;
+  /** supplied on request: the pages say "supplier", not "made in our plant", until Selmex confirms where it is made */
+  supplied?: boolean;
 };
 
 const p = (x: Product) => x;
@@ -171,6 +173,12 @@ export const products: Product[] = [
     specs: ["130–170 micron", "Single colours", "Yellow & black"],
   }),
 
+  p({
+    slug: "drywall-tape", name: "Drywall Tape", category: "Construction Tapes", fit: "studio", supplied: true,
+    blurb: "Self-adhesive joint tape for sealing drywall joints and reinforcing gypsum board seams.",
+    specs: ["50 mm (2 inch)", "0.25–0.35 mm", "90–150 m rolls"],
+  }),
+
   // HVAC
   p({
     slug: "aluminium-foil-tape", name: "Aluminium Foil Tape", category: "HVAC & Insulation", fit: "studio", featured: true,
@@ -213,6 +221,12 @@ export const products: Product[] = [
     slug: "pvc-insulation-tape", name: "PVC Electrical Tape", category: "Double-Sided & Electrical", fit: "studio",
     blurb: "Flame-retardant PVC insulation tape withstanding up to 6500 V AC, in fade-resistant colours.",
     specs: ["Up to 70°C", "6500 V AC", "Flame retardant"],
+  }),
+
+  p({
+    slug: "kapton-tape", name: "Kapton Tape", category: "Double-Sided & Electrical", fit: "studio", supplied: true,
+    blurb: "Amber polyimide film tape with silicone adhesive for high-heat masking and electrical insulation.",
+    specs: ["260°C", "0.055 mm", "33 m rolls"],
   }),
 
   // Sealants
@@ -274,7 +288,7 @@ export const categories = [
   },
   {
     title: "Construction Tapes",
-    text: "Masking, protection, spacer, acrylic foam (XHB), fine line and floor-marking tapes.",
+    text: "Masking, protection, spacer, acrylic foam (XHB), fine line, floor-marking and drywall tapes.",
     icon: "Layers",
     tags: ["Masking", "XHB", "Protection"],
   },
@@ -286,7 +300,7 @@ export const categories = [
   },
   {
     title: "Double-Sided & Electrical",
-    text: "PET, tissue and PVC electrical tapes for mounting, bonding and insulation.",
+    text: "PET, tissue, PVC electrical and Kapton tapes for mounting, bonding and insulation.",
     icon: "Zap",
     tags: ["PET", "Tissue", "PVC electrical"],
   },

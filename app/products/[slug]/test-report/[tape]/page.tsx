@@ -14,8 +14,10 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug, tape } = await params;
   const r = singleReport(slug, tape);
   if (!r) return {};
-  const title = `${r.name} Test Report`;
-  const description = `Test report for Selmex ${r.name}: tested values for this tape only. View online or download the PDF.`;
+  const title = `${r.name} ${r.sheet ? "Technical Data Sheet" : "Test Report"}`;
+  const description = r.sheet
+    ? `Technical data sheet for ${r.name}: typical values for this tape. View online or download the PDF.`
+    : `Test report for Selmex ${r.name}: tested values for this tape only. View online or download the PDF.`;
   return {
     title,
     description,

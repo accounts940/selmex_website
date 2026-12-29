@@ -16,11 +16,15 @@ $data = [IO.File]::ReadAllText((Join-Path $root "lib\testReports.ts"))
 $slugs = [regex]::Matches($data, '(?m)^  "([a-z0-9-]+)": \[|\bfile: "([a-z0-9-]+)"') | ForEach-Object { $_.Groups[1].Value + $_.Groups[2].Value } | Select-Object -Unique
 if ($Only.Count) { $list = $Only -split ","; $slugs = $slugs | Where-Object { $list -contains $_ } }
 
+# data sheets from the maker (sheet: true) get another file name, as in testReportPdf()
+$sheets = [regex]::Matches($data, '(?m)^  "([a-z0-9-]+)": \[\s+\{\s+id: "[^"]+",\s+sheet: true|sheet: true,\s+short: "[^"]+",\s+file: "([a-z0-9-]+)"') | ForEach-Object { $_.Groups[1].Value + $_.Groups[2].Value }
+
 $profileDir = Join-Path $env:TEMP "selmex-reports-edge"
 foreach ($s in $slugs) {
   $url = "$Site/catalogue/test-report/$s"
   Invoke-WebRequest $url -UseBasicParsing -TimeoutSec 60 | Out-Null   # page is ready before printing
-  $out = Join-Path $dir "selmex-$s-test-report.pdf"
+  $kind = if ($sheets -contains $s) { "data-sheet" } else { "test-report" }
+  $out = Join-Path $dir "selmex-$s-$kind.pdf"
   if (Test-Path $out) { Remove-Item $out -Confirm:$false }
   $a = "--headless=new --disable-gpu --no-first-run --no-pdf-header-footer --user-data-dir=`"$profileDir`" --virtual-time-budget=12000 --run-all-compositor-stages-before-draw --print-to-pdf=`"$out`" $url"
   Start-Process $edge $a -Wait -WindowStyle Hidden

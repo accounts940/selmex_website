@@ -37,6 +37,8 @@ const MAP: Record<string, string> = {
   "PE Protective Film / Tape": "protection-tape",
   "Cloth Duct Tape": "cloth-duct-tape",
   "Duct Tape": "cloth-duct-tape",
+  "Kapton / Polyimide Tape": "kapton-tape",
+  "Kapton / Special Tape": "kapton-tape",
   "PVC Fine Line Tape": "pvc-fine-line-tape",
   "Fine Line Masking Tape": "pvc-fine-line-tape",
   "Masking Tape": "masking-tape",

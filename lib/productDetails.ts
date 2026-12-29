@@ -142,6 +142,17 @@ export const productDetails: Record<string, ProductDetail> = {
     ],
     variants: ["Yellow", "Red", "Green", "Yellow & black"],
   },
+  "drywall-tape": {
+    uses: ["Sealing drywall joints", "Reinforcing gypsum board seams", "Joints in humid areas"],
+    options: [
+      ["Backing", "Reinforced paper / fibreglass mesh"],
+      ["Width", "50 mm (2 inch)"],
+      ["Thickness", "0.25–0.35 mm"],
+      ["Roll length", "90–150 m"],
+      ["Adhesive", "Modified acrylic / synthetic resin"],
+      ["Temperature range", "-10 to +80°C"],
+    ],
+  },
   "aluminium-foil-tape": {
     uses: ["Insulation joint sealing", "HVAC duct seaming", "Moisture and vapour barrier", "Heat reflection"],
     options: [
@@ -212,6 +223,18 @@ export const productDetails: Record<string, ProductDetail> = {
       ["Voltage", "Up to 6500 V AC"],
       ["Temperature", "Up to 70°C"],
       ["Colours", "Fade-resistant colours"],
+    ],
+  },
+  "kapton-tape": {
+    uses: ["Masking circuit boards during wave soldering", "Coil insulation in transformers", "Fixing lithium batteries in mobile phones", "Masking electrical parts in high heat"],
+    options: [
+      ["Film", "Polyimide, 0.025 mm"],
+      ["Adhesive", "Silicone"],
+      ["Total thickness", "0.055 mm"],
+      ["Heat resistance", "260°C"],
+      ["Voltage resistance", "5 kV minimum"],
+      ["Roll length", "33 m"],
+      ["Colour", "Amber"],
     ],
   },
   "silicone-sealant-789": {

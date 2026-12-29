@@ -325,7 +325,7 @@ export const delhiPage: Article = {
         "Coating, printing, slitting and quality checks under one roof, with hot melt and water-based coating.",
         "Premium quality you can check: every batch is tested, and test reports can be downloaded.",
         "Made for you: width, length, thickness, colour and your own logo print.",
-        "29 products from one supplier: tapes, films, foams and sealants.",
+        "31 products from one supplier: tapes, films, foams and sealants.",
         "Supply across India, and exports to Europe and the UK.",
       ],
     },
