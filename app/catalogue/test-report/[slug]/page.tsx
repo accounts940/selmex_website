@@ -2,16 +2,24 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { company, productBySlug } from "@/lib/content";
-import { REPORT_NOTE, testReportSlugs, testReports, type TestReport } from "@/lib/testReports";
+import { REPORT_NOTE, allSingles, otherReportName, reportsFor, testReportSlugs, type TestReport } from "@/lib/testReports";
+
+/** a report page name: a product, or the file name of a single tape */
+const find = (key: string) => {
+  const one = allSingles.find((x) => x.report.file === key);
+  const slug = one ? one.slug : key;
+  const product = productBySlug(slug);
+  return { slug, product, name: one?.report.name ?? product?.name ?? otherReportName(slug), reports: one ? [one.report] : reportsFor(slug) };
+};
 
 /** A4 sheets for the test report PDFs (scripts/build-test-reports.ps1). Buyers use /products/…/test-report. */
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const p = productBySlug((await params).slug);
-  return { title: `${p?.name ?? "Product"} Test Report`, robots: { index: false, follow: false } };
+  const { slug } = await params;
+  return { title: `${find(slug).name ?? "Product"} Test Report`, robots: { index: false, follow: false } };
 }
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return testReportSlugs.map((slug) => ({ slug }));
+  return [...testReportSlugs, ...allSingles.map((x) => x.report.file)].map((slug) => ({ slug }));
 }
 
 const list = (items: string[], full: boolean) => (
@@ -25,7 +33,7 @@ const list = (items: string[], full: boolean) => (
   </ul>
 );
 
-function Sheet({ r, slug, product, n, of }: { r: TestReport; slug: string; product: string; n: number; of: number }) {
+function Sheet({ r, slug, product, photo, n, of }: { r: TestReport; slug: string; product: string; photo: boolean; n: number; of: number }) {
   const boxes = [{ title: "Why choose this product", items: r.why }, { title: "Where to use it", items: r.uses }, ...(r.more ?? [])];
   const rows = r.tables.reduce((a, t) => a + t.rows.length, 0);
   const full = !!r.more?.length || rows > 13;
@@ -56,7 +64,13 @@ function Sheet({ r, slug, product, n, of }: { r: TestReport; slug: string; produ
           <div className="mt-[2mm] text-[9pt] text-[#c9cbea]">{r.code}</div>
         </div>
         <div className="absolute inset-y-0 right-0 w-[52mm] bg-[#eceef3]">
-          <img src={`/images/og/fade/${slug}.jpg`} alt={product} className="h-full w-full object-contain" />
+          {photo ? (
+            <img src={`/images/og/fade/${slug}.jpg`} alt={product} className="h-full w-full object-contain" />
+          ) : (
+            <span className="flex h-full w-full items-center justify-center bg-white">
+              <img src="/images/og/logo-white.jpg" alt="Selmex" className="w-[36mm]" />
+            </span>
+          )}
           <span className="absolute inset-y-0 left-0 w-[1mm] bg-red" />
         </div>
       </div>
@@ -89,7 +103,7 @@ function Sheet({ r, slug, product, n, of }: { r: TestReport; slug: string; produ
               <thead>
                 <tr className="bg-navy-deep text-white">
                   {t.head.map((h, i) => (
-                    <th key={h} className={`px-[4mm] py-[2.2mm] font-semibold ${i === 0 ? (t.head.length === 4 ? "w-[27%]" : "w-[40%]") : t.head.length === 4 && i < 3 ? "w-[21%]" : ""}`}>{i === 0 && r.tables.length > 1 ? `${t.title}: ${h.toLowerCase()}` : h}</th>
+                    <th key={h} className={`px-[4mm] py-[2.2mm] font-semibold ${i === 0 ? (t.head.length === 4 ? "w-[27%]" : t.compare ? "w-[28%]" : "w-[40%]") : t.compare ? (t.head.length === 4 ? "w-[24.3%]" : "w-[36%]") : t.head.length === 4 && i < 3 ? "w-[21%]" : ""}`}>{i === 0 && r.tables.length > 1 ? `${t.title}: ${h.toLowerCase()}` : h}</th>
                   ))}
                 </tr>
               </thead>
@@ -97,9 +111,9 @@ function Sheet({ r, slug, product, n, of }: { r: TestReport; slug: string; produ
                 {t.rows.map((row, k) => (
                   <tr key={row[0]} className={k % 2 ? "bg-surface" : "bg-white"}>
                     {row.map((v, i) => (
-                      <td key={i} className={`px-[4mm] ${pad} align-top ${i === 0 ? "text-muted" : i === 1 || t.head.length > 4 ? "font-semibold text-ink" : "text-[#3b4263]"}`}>
-                        {v.endsWith(" PASS") ? (
-                          <span className="font-semibold text-ink">{v.replace(" PASS", "")} <span className="ml-[1.5mm] text-[7.4pt] font-bold text-[#137a44]">PASS</span></span>
+                      <td key={i} className={`px-[4mm] ${pad} align-top ${i === 0 ? "text-muted" : i === 1 || t.compare || t.head.length > 4 ? "font-semibold text-ink" : "text-[#3b4263]"}`}>
+                        {/ (PASS|BEST)$/.test(v) ? (
+                          <span className="font-semibold text-ink">{v.slice(0, -5)} <span className="ml-[1.5mm] text-[7.4pt] font-bold text-[#137a44]">{v.slice(-4)}</span></span>
                         ) : (
                           v || "–"
                         )}
@@ -138,10 +152,8 @@ function Sheet({ r, slug, product, n, of }: { r: TestReport; slug: string; produ
 }
 
 export default async function PrintReport({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const p = productBySlug(slug);
-  const reports = testReports[slug];
-  if (!p || !reports) notFound();
+  const { slug, product, name, reports } = find((await params).slug);
+  if (!name || !reports) notFound();
   return (
     <div className="space-y-10 overflow-x-auto bg-surface pb-24 pt-32 print:space-y-0 print:overflow-visible print:bg-white print:p-0">
       <style>{`
@@ -155,7 +167,7 @@ export default async function PrintReport({ params }: { params: Promise<{ slug: 
         }
       `}</style>
       {reports.map((r, i) => (
-        <Sheet key={r.id} r={r} slug={slug} product={p.name} n={i + 1} of={reports.length} />
+        <Sheet key={r.id} r={r} slug={slug} product={name} photo={!!product && !r.noPhoto} n={i + 1} of={reports.length} />
       ))}
     </div>
   );

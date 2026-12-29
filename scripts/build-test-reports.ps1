@@ -12,7 +12,8 @@ $edge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$en
 if (-not $edge) { throw "Microsoft Edge not found" }
 
 $data = [IO.File]::ReadAllText((Join-Path $root "lib\testReports.ts"))
-$slugs = [regex]::Matches($data, '(?m)^  "([a-z0-9-]+)": \[') | ForEach-Object { $_.Groups[1].Value }
+# products, then the single tapes (file: "...")
+$slugs = [regex]::Matches($data, '(?m)^  "([a-z0-9-]+)": \[|\bfile: "([a-z0-9-]+)"') | ForEach-Object { $_.Groups[1].Value + $_.Groups[2].Value } | Select-Object -Unique
 if ($Only.Count) { $list = $Only -split ","; $slugs = $slugs | Where-Object { $list -contains $_ } }
 
 $profileDir = Join-Path $env:TEMP "selmex-reports-edge"
