@@ -6,7 +6,7 @@ import Icon from "@/components/Icon";
 
 export default function Categories() {
   return (
-    <section className="later [--hd:1090px] [--hm:2560px] mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:py-28">
+    <section className="later [--hd:1126px] [--hm:3279px] mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:py-28">
       <div className="grid gap-6 lg:grid-cols-2 lg:items-end">
         <Reveal>
           <Eyebrow>Product categories & services</Eyebrow>
@@ -20,10 +20,10 @@ export default function Categories() {
         </Reveal>
       </div>
 
-      <div className="mt-14 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-14 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
         {categories.map((c, i) => (
-          <Reveal key={c.title} delay={(i % 3) * 0.06} className="bg-white">
-            <Link href={categoryHref(c.title)} className="group relative flex h-full flex-col p-8 transition-colors duration-300 hover:bg-surface">
+          <Reveal key={c.title} delay={(i % 4) * 0.06} className="bg-white">
+            <Link href={categoryHref(c.title)} className="group relative flex h-full flex-col p-8 lg:p-7 transition-colors duration-300 hover:bg-surface">
               <span className="absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-red transition-transform duration-500 group-hover:scale-x-100" />
               <span className="grid size-14 place-items-center rounded-xl bg-red-soft text-red transition duration-500 group-hover:bg-gradient-to-br group-hover:from-red group-hover:to-red-deep group-hover:text-white group-hover:shadow-[0_10px_24px_-10px_rgba(225,35,43,0.8)]">
                 <Icon name={c.icon} className="size-7" strokeWidth={1.6} />

@@ -9,7 +9,7 @@ const find = (key: string) => {
   const one = allSingles.find((x) => x.report.file === key);
   const slug = one ? one.slug : key;
   const product = productBySlug(slug);
-  return { slug, product, name: one?.report.name ?? product?.name ?? otherReportName(slug), reports: one ? [one.report] : reportsFor(slug) };
+  return { slug, product, name: one?.report.name ?? product?.name ?? otherReportName(slug), photo: one?.report.product ?? (product ? slug : undefined), reports: one ? [one.report] : reportsFor(slug) };
 };
 
 /** A4 sheets for the test report PDFs (scripts/build-test-reports.ps1). Buyers use /products/…/test-report. */
@@ -33,7 +33,7 @@ const list = (items: string[], full: boolean) => (
   </ul>
 );
 
-function Sheet({ r, slug, product, photo, n, of }: { r: TestReport; slug: string; product: string; photo: boolean; n: number; of: number }) {
+function Sheet({ r, product, photo, n, of }: { r: TestReport; product: string; photo?: string; n: number; of: number }) {
   const boxes = [{ title: "Why choose this product", items: r.why }, { title: "Where to use it", items: r.uses }, ...(r.more ?? [])];
   const rows = r.tables.reduce((a, t) => a + t.rows.length, 0);
   const full = !!r.more?.length || rows > 13;
@@ -65,7 +65,7 @@ function Sheet({ r, slug, product, photo, n, of }: { r: TestReport; slug: string
         </div>
         <div className="absolute inset-y-0 right-0 w-[52mm] bg-[#eceef3]">
           {photo ? (
-            <img src={`/images/og/fade/${slug}.jpg`} alt={product} className="h-full w-full object-contain" />
+            <img src={`/images/og/fade/${photo}.jpg`} alt={product} className="h-full w-full object-contain" />
           ) : (
             <span className="flex h-full w-full items-center justify-center bg-white">
               <img src="/images/og/logo-white.jpg" alt="Selmex" className="w-[36mm]" />
@@ -152,7 +152,7 @@ function Sheet({ r, slug, product, photo, n, of }: { r: TestReport; slug: string
 }
 
 export default async function PrintReport({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug, product, name, reports } = find((await params).slug);
+  const { name, photo, reports } = find((await params).slug);
   if (!name || !reports) notFound();
   return (
     <div className="space-y-10 overflow-x-auto bg-surface pb-24 pt-32 print:space-y-0 print:overflow-visible print:bg-white print:p-0">
@@ -167,7 +167,7 @@ export default async function PrintReport({ params }: { params: Promise<{ slug: 
         }
       `}</style>
       {reports.map((r, i) => (
-        <Sheet key={r.id} r={r} slug={slug} product={name} photo={!!product && !r.noPhoto} n={i + 1} of={reports.length} />
+        <Sheet key={r.id} r={r} product={name} photo={photo} n={i + 1} of={reports.length} />
       ))}
     </div>
   );

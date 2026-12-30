@@ -19,7 +19,7 @@ import { sectors, type Sector } from "@/lib/sectors";
 import { leaders } from "@/lib/team";
 import { chooser, compare, needs, specials, type Special } from "@/lib/chatRange";
 import { allProducts, orderAsked, orderFacts, whichProduct, type Fact } from "@/lib/chatOrder";
-import { isSheet, testReports } from "@/lib/testReports";
+import { isSheet, productReport, productReportPage } from "@/lib/testReports";
 import { packing, type Packing } from "@/lib/chatPackaging";
 import { knowledge } from "@/lib/chatKnowledge";
 
@@ -71,6 +71,7 @@ const NAMES: Record<string, string[]> = {
   "laser-tape": ["laser tape", "laser", "holographic tape", "holographic"],
   "hdpe-tape": ["hdpe tape", "hdpe", "hdpe bag", "woven bag", "fibc", "fibc bag", "jumbo bag"],
   "tape-dispenser": ["water activated tape dispenser", "tape dispenser", "dispenser"],
+  "brown-masking-tape": ["brown masking tape", "masking tape brown", "brown crepe tape", "brown paper masking tape"],
   "masking-tape": ["masking tape", "masking", "crepe tape", "crepe paper tape", "painter tape", "painting tape", "paint tape", "paper tape"],
   "acrylic-foam-tape": ["acrylic foam tape", "acrylic foam", "xhb", "vhb", "vhb tape", "high bond tape", "mounting tape"],
   "protection-tape": ["protection tape", "surface protection tape", "surface protection", "floor protection", "protection film", "protective film"],
@@ -81,12 +82,16 @@ const NAMES: Record<string, string[]> = {
   "aluminium-foil-tape": ["aluminium foil tape", "aluminium foil", "aluminium tape", "foil tape"],
   "foil-scrim-kraft-tape": ["foil scrim kraft tape", "foil scrim kraft", "fsk tape", "fsk"],
   "nitrile-foam-tape": ["nitrile foam tape", "nitrile foam", "nitrile tape", "nitrile"],
+  "black-neoprene-foam-tape": ["black neoprene foam tape", "black neoprene", "neoprene foam tape", "neoprene gasket", "neoprene tape", "neoprene foam", "neoprene"],
+  "white-eva-foam-tape": ["white eva foam tape", "white eva tape", "white eva foam", "white eva"],
+  "deer-foam-tape": ["deer foam tape", "deer foam", "deer tape"],
   "gasket-eva-tape": ["gasket eva tape", "eva gasket tape", "eva foam tape", "gasket tape", "gasket", "eva tape", "eva foam", "eva"],
   "cloth-duct-tape": ["cloth duct tape", "duct tape", "cloth tape"],
   "double-sided-pet-tape": ["double sided pet tape", "red polyester tape", "polyester tape", "pet tape", "pet", "red tape"],
   "double-sided-tissue-tape": ["double sided tissue tape", "tissue tape", "tissue"],
   "pvc-insulation-tape": ["pvc electrical tape", "electrical tape", "electric tape", "pvc insulation tape", "insulation tape", "wire tape", "pvc tape"],
   "kapton-tape": ["kapton polyimide tape", "kapton tape", "kapton", "polyimide tape", "polyimide"],
+  "blue-holding-tape": ["blue holding tape", "blue polyester tape", "blue pet tape", "holding tape", "appliance tape"],
   "silicone-sealant-789": ["glass seal 789 silicone", "glass seal 789", "glass seal", "silicone sealant", "silicone", "sealant"],
   "nail-free-glue": ["superr bond nail free glue", "nail free glue", "nail free", "superr bond", "super bond"],
   "pu-foam": ["hacker pu foam", "pu foam", "polyurethane foam", "spray foam", "expanding foam"],
@@ -107,8 +112,8 @@ const FAMILIES: { names: string[]; text: string; slugs: string[]; href?: ChatLin
   },
   {
     names: ["foam tape"],
-    text: "We make four foam tapes: EVA gasket tape for sealing and cushioning, spacer tape for structural glazing, nitrile foam tape for pipes and ducts, and acrylic foam tape for permanent bonding.",
-    slugs: ["gasket-eva-tape", "spacer-tape", "nitrile-foam-tape", "acrylic-foam-tape"],
+    text: "We have foam tapes for different jobs: EVA and deer foam tape for sealing and cushioning, spacer tape for structural glazing, nitrile and neoprene foam tape for ducts and joints, and acrylic foam tape for permanent bonding.",
+    slugs: ["gasket-eva-tape", "white-eva-foam-tape", "deer-foam-tape", "spacer-tape", "nitrile-foam-tape", "black-neoprene-foam-tape", "acrylic-foam-tape"],
     href: { label: "EVA & foam tapes", href: "/eva-foam-tape-manufacturer" },
   },
   { names: ["hacker"], text: "We supply PU foam and silicone sealants under the Hacker name.", slugs: ["pu-foam", "silicone-sealant-789"] },
@@ -307,7 +312,7 @@ const callUs = { label: `Call ${company.phone}`, href: telHref(company.phone) };
 const imported = (p: Product) => p.category === "Sealants & Adhesives";
 
 const pageLink = (slug: string): ChatLink => ({ label: "Open product page", href: `/products/${slug}` });
-const reportLink = (slug: string): ChatLink => ({ label: isSheet(slug) ? "Data sheet" : "Test report", href: `/products/${slug}/test-report` });
+const reportLink = (slug: string): ChatLink => ({ label: isSheet(slug) ? "Data sheet" : "Test report", href: productReportPage(slug) });
 
 const questionChips = (slug: string, skip?: number, max = 3): Chip[] =>
   (buyerInfo[slug]?.faqs ?? []).map(([q], n) => ({ label: q, act: `faq:${slug}:${n}` })).filter((_, n) => n !== skip).slice(0, max);
@@ -379,7 +384,7 @@ const sampleForm = (product?: string): Reply => ({ text: ["Samples are free anyw
 
 /** measured values from the test report of a product */
 function figures(slug: string): Reply {
-  const r = testReports[slug][0];
+  const r = productReport(slug)!;
   return {
     title: `${productBySlug(slug)!.name}: ${isSheet(slug) ? "typical" : "test"} values`,
     text: [isSheet(slug) ? "These are typical values from the manufacturer's data sheet:" : "These are typical values from our test report:"],
@@ -392,7 +397,7 @@ function figures(slug: string): Reply {
 
 function fromPacking(p: Packing, t: string): Reply {
   if (p.go === "choose") return { ...choose("start"), title: p.title, text: (p.text as string[]) ?? ["I will help you to find the right product. What do you want to do?"], end: p.end };
-  if (p.go === "products") return categoryList([`We have ${products.length} products in six groups. Which group are you interested in?`]);
+  if (p.go === "products") return categoryList([`We have ${products.length} products in eight groups. Which group are you interested in?`]);
   if (p.go === "quote") return { text: [], quote: {} };
   if (p.go === "welcome") return { ...welcome(), title: p.title, text: p.text as string[], end: p.end };
   return {
@@ -447,7 +452,7 @@ function productDetail(slug: string, rest: string[], ctx: Context, hit?: Hit): R
   if (asked.length) {
     let rows = (productDetails[slug]?.options ?? []).filter(([label]) => asked.some((d) => d.rows.test(label)));
     // not on the product page, but measured in the test report
-    if (!rows.length && !asked.some((d) => d.name === "specification")) rows = (testReports[slug]?.[0].tables ?? []).filter((x) => x.head.length === 2).flatMap((x) => x.rows).filter(([label]) => asked.some((d) => d.rows.test(label))).slice(0, 4).map(([label, value]): [string, string] => [label, value.replace(/\s*PASS$/, "")]);
+    if (!rows.length && !asked.some((d) => d.name === "specification")) rows = (productReport(slug)?.tables ?? []).filter((x) => x.head.length === 2).flatMap((x) => x.rows).filter(([label]) => asked.some((d) => d.rows.test(label))).slice(0, 4).map(([label, value]): [string, string] => [label, value.replace(/\s*PASS$/, "")]);
     const sizes = asked.some((d) => d.name === "sizes") && docs.find((d) => d.kind === "faq" && d.slug === slug && /size|width|rolls/i.test(d.title));
     if (sizes) return { ...fromDoc(sizes), rows: rows.filter(([label]) => !/supply|formats/i.test(label)), product: slug };
     if (rows.length) return { ...base, title: p.name, text: faq && faq.cover >= 0.9 ? faq.d.text : [], rows };
@@ -480,7 +485,7 @@ const aboutBot = /\b(bot|chat ?bot|assistant|robot|stupid|idiot|dumb|nonsense|(d
 
 /** from the test report, if it is measured there */
 const shelfLife = (slug?: string) => {
-  const months = slug && testReports[slug]?.[0].tables.flatMap((x) => x.rows).find(([k]) => /shelf life/i.test(k))?.[1];
+  const months = slug && productReport(slug)?.tables.flatMap((x) => x.rows).find(([k]) => /shelf life/i.test(k))?.[1];
   return months ? `The shelf life of our ${productBySlug(slug)!.name} is ${months}.` : "Our sales team will confirm the shelf life of the grade you choose.";
 };
 
@@ -600,7 +605,7 @@ const TOPICS: { when: RegExp; say: (slug: string | undefined, ctx: Context) => R
               slug ? `The test report for our ${productBySlug(slug)!.name} is not on the website yet. Please ask our sales team for it.` : "These products have test reports that you can open and download:",
               ...(slug ? ["These products do have a report online:"] : []),
             ],
-            links: ctx.reports.map((s) => ({ label: `${productBySlug(s)!.name}${isSheet(s) ? " (data sheet)" : ""}`, href: `/products/${s}/test-report` })),
+            links: ctx.reports.map((s) => ({ label: `${productBySlug(s)!.name}${isSheet(s) ? " (data sheet)" : ""}`, href: productReportPage(s) })),
             chips: [QUOTE(slug)],
           },
   },
@@ -672,7 +677,7 @@ const TOPICS: { when: RegExp; say: (slug: string | undefined, ctx: Context) => R
     say: () => ({
       title: "About Selmex",
       text: ["Selmex is a family business, established in 1967 and now in its third generation. We have converted adhesive tape since 2011 and opened our own plant in Bahadurgarh in 2016."],
-      list: ["31 products: tapes, films, foams and sealants", "18,000 sq ft plant in Bahadurgarh, Haryana", "Exports to Europe and the UK"],
+      list: ["36 products: tapes, films, foams and sealants", "18,000 sq ft plant in Bahadurgarh, Haryana", "Exports to Europe and the UK"],
       links: [{ label: "About Selmex", href: "/about" }],
       chips: [{ label: "See all products", act: "categories" }, QUOTE()],
     }),
@@ -746,6 +751,8 @@ export function act(id: string, ctx: Context): Reply {
   const [what, ...more] = id.split(":");
   const arg = more.join(":");
   if (what === "categories") return categoryList(["Here is our range. Which group are you interested in?"]);
+  // a group name from an older chat
+  if (what === "category" && !products.some((p) => p.category === arg)) return act("categories", ctx);
   if (what === "category") return { text: [`${arg}: which one are you interested in?`], chips: productChips(products.filter((p) => p.category === arg).map((p) => p.slug)), pending: ctx.pending };
   if (what === "facts") return { ...allProducts(arg as Fact), chips: [QUOTE(), { label: "Choose a product", act: `which:${arg}` }], links: [callUs, whatsapp()] };
   if (what === "which") return which(arg as Fact);
@@ -790,6 +797,18 @@ export function answer(message: string, ctx: Context): Reply {
   return find(raw, ctx);
 }
 
+/** "all foam tapes", "PVC tapes": the whole group is shown */
+const GROUPS: [RegExp, (typeof productCategories)[number]][] = [
+  [/^(all bopp|bopp (and )?packaging) tapes$/, "BOPP & Packaging Tapes"],
+  [/^(all )?paper ((and )?masking )?tapes$/, "Paper & Masking Tapes"],
+  [/^(all )?foam tapes$/, "Foam Tapes"],
+  [/^all double sided? tapes$/, "Double-Sided Tapes"],
+  [/^(all )?foil,? duct (and )?drywall( tapes)?$/, "Foil, Duct & Drywall"],
+  [/^(all )?(pvc|film|pvc (and )?film) tapes$/, "PVC & Film Tapes"],
+  [/^(all )?(sealants?|sealants (and )?adhesives)$/, "Sealants & Adhesives"],
+  [/^(all )?packaging (films|films (and )?foams)$/, "Packaging Films & Foams"],
+];
+
 function find(raw: string, ctx: Context): Reply {
   const t = clean(expand(raw));
   const all = read(expand(raw));
@@ -815,6 +834,10 @@ function find(raw: string, ctx: Context): Reply {
 
   if (/\b(weather|joke|cricket (match|score|team|world)|ipl|prime minister|president|politics|movie|song|poem|girlfriend|marry|horoscope|bitcoin|share market|homework|recipe|capital of|cook\w*|iphone|python|javascript|programming|news|astrology|dating|sell shoes|mobile price|train ticket|flight ticket|lottery|movie)\b/.test(t)) return { text: ["I am sorry, I can only help with Selmex products, packaging and orders. May I help you to find a tape, film, foam or sealant?"], chips: welcome().chips };
 
+  const wanted = t.replace(/^(please )?((can you )?(show|see|list|give|tell)( me)?( the)?( list of)?|i (want|need)( to see)?|do you have) /, "").replace(/^(all )(your|the|types of|kinds of) /, "$1").replace(/ (please|list)$/, "");
+  const group = productCategories.find((c) => c.toLowerCase() === raw.trim().toLowerCase()) ?? GROUPS.find(([name]) => name.test(wanted))?.[1];
+  if (group) return act(`category:${group}`, ctx);
+
   // the visitor was asked "which product?" and now names it
   if (ctx.pending && (slugs.length || special.length) && !rest.length) {
     if (ctx.pending === "sample") return sampleForm(slugs[0] ? productBySlug(slugs[0])!.name : special[0].name);
@@ -830,7 +853,7 @@ function find(raw: string, ctx: Context): Reply {
   // what a packaging buyer asks
   if (/\b(order status|track\w*|cancel (the |an |my )?order|order cancel\w*|where is my|my (order|material|goods|dispatch))\b/.test(typed)) return TOPICS.find((x) => x.when.source.includes("order status"))!.say(undefined, ctx);
   const pack = exact && useful(all).length > 1 && (!/\bjumbo\b/.test(t) || hit.d.slug === (slugs[0] ?? ctx.product)) ? undefined : findPacking(typed) ?? findPacking(t);
-  if (pack?.figures && slugs[0] && testReports[slugs[0]]) return figures(slugs[0]);
+  if (pack?.figures && slugs[0] && productReport(slugs[0])) return figures(slugs[0]);
   if (pack && typeof pack.text === "function") return fromPacking(pack, t);
   if (pack && !(asksToBuy(t) && /\d/.test(t) && slugs.length && !asks(raw) && !pack.go)) return fromPacking(pack, t);
 
@@ -875,7 +898,10 @@ function find(raw: string, ctx: Context): Reply {
   // "tape for glass"
   const need = /\b(tapes?|films?|foam|something|product) (for|to)\b/.test(t) && !/\b(difference|how)\b/.test(t);
 
-  if (!special.length && !(asksToBuy(t) && full.length < 2) && hit && hit.cover >= 0.9 && hit.exact >= 0.75 && (rest.length || define) && !(need && full.length < 2)) return fromDoc(hit.d);
+  // "kraft vs bopp": the comparison of the two, not one question about them
+  const versus = slugs.length === 2 && /\b(vs|versus)\b/i.test(raw) && compare.some((c) => c.of.every((s) => slugs.includes(s)));
+
+  if (!special.length && !(asksToBuy(t) && full.length < 2) && hit && hit.cover >= 0.9 && hit.exact >= 0.75 && (rest.length || define) && !(need && full.length < 2) && !versus) return fromDoc(hit.d);
 
   // company and order questions
   const slug = slugs[0];
@@ -934,7 +960,7 @@ function find(raw: string, ctx: Context): Reply {
   }
 
   if (!full.length && wants(t)) return { ...choose("start"), text: ["Of course. I will help you to find the right one. What do you want to do?"] };
-  if (!full.filter((w) => !isFiller(w) && !/^(product|item|list|everything)$/.test(w)).length) return categoryList([`We have ${products.length} products in six groups. Which group are you interested in?`]);
+  if (!full.filter((w) => !isFiller(w) && !/^(product|item|list|everything)$/.test(w)).length) return categoryList([`We have ${products.length} products in eight groups. Which group are you interested in?`]);
 
   // "tape for glass" → products whose listed uses match
   const list = [...new Set(rest)].filter((w) => !isFiller(w) && !/^(best|suit|suitable|material|product|stick|fix|join|attach|paste|bond)$/.test(w));

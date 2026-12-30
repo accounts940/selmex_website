@@ -288,6 +288,66 @@ export const buyerInfo: Record<string, BuyerInfo> = {
       ["How thick is Kapton tape?", "The polyimide film is 0.025 mm, and the total thickness with adhesive is 0.055 mm. The standard roll is 33 m long."],
     ],
   },
+  "blue-holding-tape": {
+    about: [
+      "Blue holding tape keeps loose parts in place while a product is assembled, packed or moved. When the job is done, it peels off without leaving glue behind.",
+      "The backing is a thin polyester film, which is strong for its thickness and does not stretch easily. Try the tape on your own surface first, and check that it comes off clean after the time you need.",
+    ],
+    faqs: [
+      ["What is blue holding tape used for?", "It holds parts in place for a short time in electrical, electronic, automotive and home appliance work. It is also used to mask and protect surfaces during assembly and shipping."],
+      ["Does it leave residue?", "It is made to come off without residue. Surfaces differ, so test it on your own part first."],
+      ["How much heat can blue holding tape take?", "The typical values are 150°C for 15 minutes, and 80°C for up to 90 days."],
+      ["Which sizes can I order?", "Jumbo rolls or cut rolls, in the size you need. Send us the width, length and quantity."],
+    ],
+  },
+  "brown-masking-tape": {
+    about: [
+      "Brown masking tape is a paper tape for packing. It has a stronger job than ordinary masking tape: it stays on the carton, instead of being peeled off after painting.",
+      "Use it on light to medium weight cartons, for splicing boards, or where you want to use less plastic tape. For heavy or export cartons, choose cross filament or water-activated kraft tape.",
+    ],
+    faqs: [
+      ["What is brown masking tape used for?", "Sealing light to medium weight cartons, splicing in board manufacturing, and e-commerce packing in place of plastic tape."],
+      ["Can I use it for painting?", "For painting, choose our standard masking tape or PVC fine line tape. The brown tape has a strong adhesive and is made for packing."],
+      ["Which sizes are available?", "The standard widths are 48 mm and 72 mm, and the roll is 50 m long. Tell us if you need another size."],
+      ["How thick is it?", "The total thickness is 0.130 mm, with adhesion to steel of at least 600 g/25 mm."],
+    ],
+  },
+  "black-neoprene-foam-tape": {
+    about: [
+      "Black neoprene foam tape is a rubber foam tape with adhesive on it. It seals the joints of ducts, covers and panels, and cushions parts that touch each other.",
+      "Measure the gap before you order. The foam should be a little thicker than the gap, so that it is pressed when the parts close. Apply it on a clean, dry surface, without stretching it.",
+    ],
+    faqs: [
+      ["What is neoprene foam tape used for?", "HVAC duct sealing and insulation, gaskets, cushioning and gap filling."],
+      ["What is the difference between neoprene and nitrile foam tape?", "Both are rubber foam tapes with the same peel strength in our reports. Our nitrile tape was also tested for short-time heat of 200 to 250°C."],
+      ["Which size do you supply?", "Our tested size is 6 mm thick, 15 mm wide and 5 m long. Send us your size if you need another one."],
+      ["Can I see a test report?", "Yes. Use the Test report button on this page to view it or download the PDF."],
+    ],
+  },
+  "white-eva-foam-tape": {
+    about: [
+      "White EVA foam tape is the 6 mm foam in our EVA range. The thicker foam fills larger gaps and gives more cushioning than thin foam tape, and white is less visible on light-coloured parts.",
+      "The foam should be slightly thicker than the gap, so that it is pressed when the parts close. If your gap is smaller, choose a thinner foam from our Gasket / EVA tape range.",
+    ],
+    faqs: [
+      ["What is white EVA foam tape used for?", "Gasketing, sealing, cushioning and filling larger gaps."],
+      ["Which widths can you supply?", "The width is cut to your requirement. Tell us the width and the quantity."],
+      ["Do you have other thicknesses?", "Yes. Our Gasket / EVA tape range is 1 to 8 mm, in white and black."],
+      ["How much heat can it take?", "It is suitable up to 50 to 60°C. For more heat, tell us the temperature and we will suggest another tape."],
+    ],
+  },
+  "deer-foam-tape": {
+    about: [
+      "Deer foam tape is a thin white EVA foam tape with a yellow release liner. The foam follows uneven surfaces, so it holds and cushions small parts well.",
+      "It is 2 mm thick. For larger gaps, choose a thicker foam such as our 6 mm white EVA foam tape. Test it on your own surface before regular use.",
+    ],
+    faqs: [
+      ["What is deer foam tape used for?", "Fixing accessories in vehicles, securing parts in electronics and white goods, and mounting in interiors and signage."],
+      ["How thick is deer foam tape?", "It is 2 mm thick, with a tolerance of ± 0.05 mm."],
+      ["What temperature can it take?", "The typical range is 0 to 80°C."],
+      ["Is it sticky on both sides?", "No. It is a single-sided tape with hot melt based adhesive, protected by the yellow liner."],
+    ],
+  },
   "silicone-sealant-789": {
     about: [
       "Glass Seal 789 is a neutral-cure silicone for weather sealing. Neutral cure means it does not release acetic acid while curing, so it is suited to metal frames, coated glass and other surfaces that an acidic silicone can affect.",

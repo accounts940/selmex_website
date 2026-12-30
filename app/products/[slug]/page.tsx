@@ -14,7 +14,7 @@ import { buyerInfo } from "@/lib/buyerInfo";
 import { foamPage, guidesForProduct } from "@/lib/guides";
 import { company, productBySlug, products, siteUrl, type Product } from "@/lib/content";
 import { productDetails } from "@/lib/productDetails";
-import { hasTestReport, isSheet, testReportPdf } from "@/lib/testReports";
+import { isSheet, productReport, productReportPage, productReportPdf } from "@/lib/testReports";
 import { sectorsForProduct } from "@/lib/sectors";
 import { img } from "@/lib/images";
 
@@ -72,7 +72,8 @@ export default async function ProductPage({ params }: Params) {
   if (!p) notFound();
   const d = productDetails[p.slug];
   const sectors = sectorsForProduct(p.slug);
-  const related = products.filter((x) => x.category === p.category && x.slug !== p.slug);
+  const alsoSee = p.category === "Double-Sided Tapes" ? ["acrylic-foam-tape", "gasket-eva-tape"] : [];
+  const related = products.filter((x) => (x.category === p.category || alsoSee.includes(x.slug)) && x.slug !== p.slug).sort((a, b) => alsoSee.indexOf(a.slug) - alsoSee.indexOf(b.slug));
   const url = `${siteUrl}/products/${p.slug}`;
   const info = buyerInfo[p.slug];
   const guides = [
@@ -166,7 +167,7 @@ export default async function ProductPage({ params }: Params) {
                 </div>
               )}
 
-              <ProductActions name={p.name} slug={p.slug} reportPdf={hasTestReport(p.slug) ? testReportPdf(p.slug) : undefined} sheet={isSheet(p.slug)} />
+              <ProductActions name={p.name} slug={p.slug} report={productReport(p.slug) && { page: productReportPage(p.slug), pdf: productReportPdf(p.slug) }} sheet={isSheet(p.slug)} />
             </Reveal>
           </div>
         </div>
@@ -272,7 +273,7 @@ export default async function ProductPage({ params }: Params) {
       </section>
 
       {related.length > 0 && (
-        <FeaturedProducts items={related} later eyebrow="Related products" title={`More ${p.category.toLowerCase()}`} />
+        <FeaturedProducts items={related} later eyebrow="Related products" title={`More ${p.category.replace(/[A-Z][a-z]+/g, (w) => w.toLowerCase())}`} />
       )}
 
       <Quote product={p.name} />

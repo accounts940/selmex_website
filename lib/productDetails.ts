@@ -237,6 +237,60 @@ export const productDetails: Record<string, ProductDetail> = {
       ["Colour", "Amber"],
     ],
   },
+  "blue-holding-tape": {
+    uses: ["Temporary holding in electrical and electronic work", "Holding parts of vehicles and home appliances", "Protective masking during assembly and shipping"],
+    options: [
+      ["Backing", "Polyester (PET) film, 50 micron"],
+      ["Adhesive", "Acrylic"],
+      ["Total thickness", "80 micron"],
+      ["Heat resistance", "150°C for 15 minutes, 80°C for 90 days"],
+      ["Breakdown voltage", "8 kV"],
+      ["Rolls", "Jumbo or cut rolls, sizes as required"],
+      ["Colour", "Blue"],
+    ],
+  },
+  "brown-masking-tape": {
+    uses: ["Sealing light to medium weight cartons", "Butt splicing in board manufacturing", "E-commerce packing in place of plastic tape"],
+    options: [
+      ["Backing", "Crepe paper, brown"],
+      ["Thickness", "0.130 mm"],
+      ["Width", "48 mm and 72 mm"],
+      ["Roll length", "50 m"],
+      ["Adhesion to steel", "600 g/25 mm minimum"],
+    ],
+  },
+  "black-neoprene-foam-tape": {
+    uses: ["HVAC duct sealing and insulation", "Gasketing and sealing", "Cushioning and gap filling"],
+    options: [
+      ["Foam", "Black neoprene"],
+      ["Adhesive", "Solvent adhesive"],
+      ["Thickness", "6 mm"],
+      ["Size", "15 mm × 5 m"],
+      ["Peel strength", "18 N/inch minimum"],
+    ],
+  },
+  "white-eva-foam-tape": {
+    uses: ["Gasketing and sealing", "Cushioning between parts", "Filling larger gaps"],
+    options: [
+      ["Foam", "White EVA"],
+      ["Adhesive", "Hot melt"],
+      ["Thickness", "6 mm"],
+      ["Width", "Custom, as per requirement"],
+      ["Peel strength", "18 N/inch minimum"],
+      ["Heat resistance", "50 to 60°C"],
+    ],
+  },
+  "deer-foam-tape": {
+    uses: ["Fixing accessories in vehicles", "Securing parts in electronics and white goods", "Mounting in interiors and signage"],
+    options: [
+      ["Foam", "White EVA"],
+      ["Adhesive", "Hot melt based"],
+      ["Thickness", "2 mm"],
+      ["Liner", "Yellow"],
+      ["Temperature range", "0 to 80°C"],
+      ["Peel adhesion", "14 N/25 mm minimum"],
+    ],
+  },
   "silicone-sealant-789": {
     uses: ["Facade and curtain wall weather sealing", "Glazing", "Solar panel framing", "Expansion joints"],
     options: [

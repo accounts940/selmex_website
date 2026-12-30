@@ -48,8 +48,7 @@ const MAP: Record<string, string> = {
 };
 
 const list = (names: string[]): SectorItem[] => names.map((name) => ({ name, slug: MAP[name] }));
-const fromCatalogue = (cats: string[]): SectorItem[] =>
-  products.filter((p) => cats.includes(p.category)).map((p) => ({ name: p.name, slug: p.slug }));
+const fromCatalogue = (slugs: string[]): SectorItem[] => slugs.map((slug) => ({ name: products.find((p) => p.slug === slug)!.name, slug }));
 
 export const sectors: Sector[] = [
   {
@@ -133,14 +132,21 @@ export const sectors: Sector[] = [
     name: "Construction & Facades",
     icon: "Building2",
     intro: "Masking, glazing, spacer and protection tapes with sealants and adhesives for building sites.",
-    items: fromCatalogue(["Construction Tapes", "Sealants & Adhesives"]),
+    items: fromCatalogue([
+      "masking-tape", "brown-masking-tape", "pvc-fine-line-tape", "floor-marking-tape",
+      "protection-tape", "drywall-tape", "acrylic-foam-tape", "spacer-tape",
+      "silicone-sealant-789", "nail-free-glue", "pu-foam",
+    ]),
   },
   {
     slug: "hvac-insulation",
     name: "HVAC & Insulation",
     icon: "Wind",
     intro: "Foil, FSK, foam and duct tapes for vapour-tight insulation and ductwork.",
-    items: fromCatalogue(["HVAC & Insulation"]),
+    items: fromCatalogue([
+      "aluminium-foil-tape", "foil-scrim-kraft-tape", "cloth-duct-tape", "nitrile-foam-tape",
+      "black-neoprene-foam-tape", "gasket-eva-tape", "white-eva-foam-tape", "deer-foam-tape",
+    ]),
   },
 ];
 

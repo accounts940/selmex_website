@@ -24,11 +24,9 @@ export type TestReport = {
   more?: { title: string; items: string[] }[];
   /** replaces the usual note under the report, e.g. when one column comes from a data sheet */
   note?: string;
-  /** the product photo shows another colour or grade: print the logo instead */
-  noPhoto?: boolean;
 };
 /** one tape on its own. short = button text, file = name of its PDF */
-export type SingleReport = TestReport & { short: string; file: string };
+export type SingleReport = TestReport & { short: string; file: string; /** its own product page, if it has one */ product?: string };
 
 const ROOM = "23 ± 2 °C, humidity 50 ± 5% RH";
 const results = (head: string[], rows: string[][]): ReportTable => ({ title: "Test results", head, rows });
@@ -242,30 +240,29 @@ export const testReports: Record<string, TestReport[]> = {
       id: "rubber-foam-range",
       name: "Nitrile and Neoprene Foam Tape",
       code: "Rubber foam tapes, 6 mm",
-      intro: "Three 6 mm rubber foam tapes side by side, all with solvent adhesive and the same peel strength. BEST marks the better value between them.",
+      intro: "Two 6 mm rubber foam tapes side by side, both with solvent adhesive and the same peel strength.",
       conditions: "Nitrile: 200 to 250 °C (short time), humidity 50 ± 5%. Neoprene: " + ROOM,
       date: "Nitrile: 21 March 2025",
-      keys: [["Peel strength @ 180°", "≥ 18", "N/inch, all three"], ["Short-time heat", "200 to 250", "°C, Nitrile"], ["Foam thickness", "6", "mm ± 0.5, Nitrile and HVAC"], ["Initial tack", "≤ 5", "cm, all three"]],
+      keys: [["Peel strength @ 180°", "≥ 18", "N/inch, both"], ["Short-time heat", "200 to 250", "°C, Nitrile"], ["Foam thickness", "6", "mm, both"], ["Initial tack", "≤ 5", "cm, both"]],
       tables: [
-        compare(["Property", "Nitrile", "Neoprene, HVAC", "Black Neoprene gasket"], [
-          ["Size", "6 mm × 15 mm × 5 m", "6 mm × 15 mm × 5 m", "6 mm, 15 ± 1 mm wide"],
-          ["Backing", "Nitrile foam, aluminium foil scrim", "Neoprene foam", "Black neoprene foam"],
-          ["Thickness of backing", "6 mm ± 0.5 mm BEST", "6 mm ± 0.5 mm BEST", "6 mm ± 1 mm"],
-          ["Total thickness", "", "6 mm + 160 micron", "6 mm ± 1 mm, with glue"],
-          ["Initial tack", "≤ 5 cm", "≤ 5 cm", "≤ 5 cm"],
-          ["Peel strength @ 180°", "≥ 18 N/inch", "≥ 18 N/inch", "≥ 18 N/inch"],
-          ["Holding power", "> 2", "> 2", "> 2"],
-          ["Short-time heat", "200 to 250 °C", "", ""],
-          ["Adhesive", "Solvent adhesive", "Solvent adhesive", "Solvent adhesive"],
-          ["Quantity of adhesive", "", "", "55 g/m² ± 5"],
-          ["Release paper", "160 g ± 2 g/m²", "160 g ± 2 g/m²", "83 g ± 2 g/m²"],
-          ["Mesh", "#50", "", ""],
+        compare(["Property", "Nitrile", "Black Neoprene"], [
+          ["Size", "6 mm × 15 mm × 5 m", "6 mm × 15 mm × 5 m"],
+          ["Backing", "Nitrile foam, aluminium foil scrim", "Black neoprene foam"],
+          ["Thickness of backing", "6 mm ± 0.5 mm", "6 mm ± 1 mm"],
+          ["Initial tack", "≤ 5 cm", "≤ 5 cm"],
+          ["Peel strength @ 180°", "≥ 18 N/inch", "≥ 18 N/inch"],
+          ["Holding power", "> 2", "> 2"],
+          ["Short-time heat", "200 to 250 °C", ""],
+          ["Adhesive", "Solvent adhesive", "Solvent adhesive"],
+          ["Quantity of adhesive", "", "55 g/m² ± 5"],
+          ["Release paper", "160 g ± 2 g/m²", ""],
+          ["Mesh", "#50", ""],
         ]),
       ],
-      why: ["Same peel strength in all three: ≥ 18 N/inch", "Nitrile: tested for short-time heat of 200 to 250 °C", "Neoprene: for HVAC ducts and gaskets"],
-      uses: ["Nitrile: sealing and insulating joints, short-time heat", "Neoprene HVAC: duct sealing and insulation", "Black Neoprene: gasketing, cushioning and gap filling"],
+      why: ["Same peel strength in both: ≥ 18 N/inch", "Nitrile: tested for short-time heat of 200 to 250 °C", "Neoprene: for HVAC ducts and gaskets"],
+      uses: ["Nitrile: sealing and insulating joints, short-time heat", "Neoprene: HVAC duct sealing and insulation", "Neoprene: gasketing, cushioning and gap filling"],
       more: [
-        { title: "Which one to choose", items: ["Short-time heat: Nitrile", "HVAC ducts: Neoprene, HVAC", "Gaskets and gap filling: Black Neoprene"] },
+        { title: "Which one to choose", items: ["Short-time heat: Nitrile", "HVAC ducts, gaskets and gap filling: Black Neoprene"] },
         { title: "Test methods", items: ["Thickness PSTC-33, initial tack PSTC-6", "Peel strength PSTC-1, holding power PSTC-7"] },
       ],
     },
@@ -451,10 +448,6 @@ export const testReports: Record<string, TestReport[]> = {
       ],
     },
   ],
-};
-
-/** Reports for tapes that have no product page yet: same page, same PDF, but not linked from a product. Key = address of the report. */
-export const otherReports: Record<string, TestReport[]> = {
   "blue-holding-tape": [
     {
       id: "blue-holding",
@@ -483,8 +476,11 @@ export const otherReports: Record<string, TestReport[]> = {
     },
   ],
 };
+
+/** Reports for tapes that have no product page yet: same page, same PDF, but not linked from a product. Key = address of the report. */
+export const otherReports: Record<string, TestReport[]> = {
+};
 const otherNames: Record<string, string> = {
-  "blue-holding-tape": "Blue Holding Tape",
 };
 
 /**
@@ -520,7 +516,7 @@ export const singleReports: Record<string, SingleReport[]> = {
       id: "brown",
       short: "Brown",
       file: "masking-tape-brown",
-      noPhoto: true,
+      product: "brown-masking-tape",
       name: "Masking Tape, Brown",
       code: "Crepe paper, 0.130 mm",
       intro: "Brown crepe paper masking tape coated with a strong adhesive. High adhesion strength and tear resistant, for packing solutions.",
@@ -564,66 +560,40 @@ export const singleReports: Record<string, SingleReport[]> = {
       uses: ["Sealing and insulating joints", "Heat-exposed applications (short time)"],
     },
     {
-      id: "neoprene-hvac",
-      short: "Neoprene HVAC",
-      file: "neoprene-foam-tape-hvac",
-      noPhoto: true,
-      name: "Neoprene Foam Tape (HVAC)",
+      id: "neoprene",
+      short: "Neoprene",
+      file: "neoprene-foam-tape-6-mm",
+      product: "black-neoprene-foam-tape",
+      name: "Black Neoprene Foam Tape, 6 mm",
       code: "6 mm × 15 mm × 5 m",
       conditions: ROOM,
-      keys: [["Foam thickness", "6", "mm ± 0.5"], ["Peel strength @ 180°", "≥ 18", "N/inch"], ["Initial tack", "≤ 5", "cm"], ["Width", "15", "mm"]],
+      keys: [["Thickness", "6", "mm ± 1"], ["Peel strength @ 180°", "≥ 18", "N/inch"], ["Initial tack", "≤ 5", "cm"], ["Adhesive", "55", "g/m² ± 5"]],
       tables: [
         results(["Property", "Test result", "Test method"], [
-          ["Thickness of backing", "6 mm ± 0.5 mm", "PSTC-33"],
+          ["Backing", "Black neoprene foam", ""],
+          ["Thickness of backing", "6 mm ± 1 mm", "PSTC-33"],
           ["Initial tack", "≤ 5 cm", "PSTC-6"],
           ["Peel strength @ 180°", "≥ 18 N/inch", "PSTC-1"],
           ["Holding power", "> 2", "PSTC-7"],
-          ["Release paper", "160 g ± 2 g/m²", ""],
           ["Adhesive", "Solvent adhesive", ""],
-          ["Width", "15 mm", ""],
-          ["Total thickness", "6 mm + 160 micron", "PSTC-33"],
-        ]),
-      ],
-      why: ["Neoprene foam tape, 6 mm thick", "Peel strength ≥ 18 N/inch", "Solvent adhesive with release paper"],
-      uses: ["HVAC duct sealing and insulation", "Sealing and insulating joints", "Gasketing and cushioning"],
-    },
-    {
-      id: "neoprene-gasket",
-      short: "Black Neoprene",
-      file: "neoprene-gasket-tape-6-mm",
-      noPhoto: true,
-      name: "Black Neoprene Gasket, 6 mm",
-      code: "Black neoprene foam, 15 mm wide",
-      conditions: ROOM,
-      keys: [["Thickness", "6", "mm ± 1"], ["Peel strength @ 180°", "≥ 18", "N/inch"], ["Adhesive", "55", "g/m² ± 5"], ["Width", "15", "mm ± 1"]],
-      tables: [
-        results(["Property", "Test result", "Test method"], [
-          ["Thickness of backing and glue", "6 mm ± 1 mm", "PSTC-33"],
-          ["Initial tack", "≤ 5 cm", "PSTC-6"],
-          ["Peel strength @ 180°", "≥ 18 N/inch", "PSTC-1"],
-          ["Holding power", "> 2", "PSTC-7"],
-          ["Release paper", "83 g ± 2 g/m²", ""],
-          ["Adhesive", "Solvent adhesive", ""],
-          ["Backing", "Neoprene gasket", ""],
-          ["Thickness of backing", "6 mm foam ± 1", ""],
           ["Quantity of adhesive", "55 g/m² ± 5", ""],
           ["Width", "15 mm ± 1 mm", ""],
         ]),
       ],
-      why: ["6 mm black neoprene foam backing", "Peel strength ≥ 18 N/inch with solvent adhesive"],
-      uses: ["Gasketing and sealing", "Cushioning and gap filling"],
+      why: ["Black neoprene foam, 6 mm thick", "Peel strength ≥ 18 N/inch", "Solvent adhesive with release paper"],
+      uses: ["HVAC duct sealing and insulation", "Gasketing and sealing", "Cushioning and gap filling"],
     },
   ],
   "gasket-eva-tape": [
     { ...eva("eva-3", "3", "Black"), short: "EVA 3 mm", file: "eva-foam-tape-3-mm" },
     { ...eva("eva-4", "4", "Black"), short: "EVA 4 mm", file: "eva-foam-tape-4-mm" },
-    { ...eva("eva-6", "6", "White"), short: "EVA 6 mm", file: "eva-foam-tape-6-mm", noPhoto: true },
+    { ...eva("eva-6", "6", "White"), short: "EVA 6 mm", file: "eva-foam-tape-6-mm", product: "white-eva-foam-tape" },
     {
       id: "deer-2",
       sheet: true,
       short: "Deer Foam 2 mm",
       file: "deer-foam-tape-2-mm",
-      noPhoto: true,
+      product: "deer-foam-tape",
       name: "Deer Foam Tape, Yellow Liner",
       code: "White EVA foam, 2 mm",
       intro: "Single-side EVA foam tape coated with hot melt adhesive, with excellent adhesion, high shear strength and long ageing properties.",
@@ -763,18 +733,27 @@ export const singleReports: Record<string, SingleReport[]> = {
   ],
 };
 
-export const hasTestReport = (slug: string) => slug in testReports;
 /** every report page: products first, then tapes without a product page */
 export const testReportSlugs = [...Object.keys(testReports), ...Object.keys(otherReports)];
 export const reportsFor = (slug: string): TestReport[] | undefined => testReports[slug] ?? otherReports[slug];
 /** name of a tape that has a report but no product page */
 export const otherReportName = (slug: string): string | undefined => otherNames[slug];
 /** a data sheet from the maker, not a test report. key = product, or the file name of a single tape */
-export const isSheet = (key: string) => !!(reportsFor(key)?.[0] ?? allSingles.find((x) => x.report.file === key)?.report)?.sheet;
+export const isSheet = (key: string) => !!(reportsFor(key)?.[0] ?? allSingles.find((x) => x.report.file === key || x.report.product === key)?.report)?.sheet;
 export const testReportPdf = (slug: string) => `/test-reports/selmex-${slug}-${isSheet(slug) ? "data-sheet" : "test-report"}.pdf`;
 export const singleReport = (slug: string, id: string) => singleReports[slug]?.find((r) => r.id === id);
 /** all single tape reports with their product, for the pages and PDFs */
 export const allSingles = Object.entries(singleReports).flatMap(([slug, list]) => list.map((report) => ({ slug, report })));
+const ownReport = (slug: string) => allSingles.find((x) => x.report.product === slug);
+/** the values shown for a product: its own report, or its single report inside a side by side one */
+export const productReport = (slug: string): TestReport | undefined => testReports[slug]?.[0] ?? ownReport(slug)?.report;
+export const productReportPage = (slug: string) => {
+  const own = ownReport(slug);
+  return own ? `/products/${own.slug}/test-report/${own.report.id}` : `/products/${slug}/test-report`;
+};
+export const productReportPdf = (slug: string) => testReportPdf(ownReport(slug)?.report.file ?? slug);
+/** products with a report button */
+export const productsWithReport = [...Object.keys(testReports), ...allSingles.flatMap((x) => x.report.product ?? [])];
 export const SHEET_NOTE =
   "Typical values from the manufacturer's data sheet, not the result of a Selmex test. Please check that the product suits your application.";
 export const REPORT_NOTE =

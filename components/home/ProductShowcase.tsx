@@ -37,6 +37,11 @@ const accent: Record<string, string> = {
   "silicone-sealant-789": "#8ea6ff",
   "pu-foam": "#f3d34a",
   "kapton-tape": "#e0964a",
+  "blue-holding-tape": "#5aa9e6",
+  "brown-masking-tape": "#d6a878",
+  "black-neoprene-foam-tape": "#7d8494",
+  "white-eva-foam-tape": "#d5dbea",
+  "deer-foam-tape": "#f3c84a",
   "drywall-tape": "#b9c3e8",
 };
 

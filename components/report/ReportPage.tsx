@@ -106,7 +106,7 @@ export default function ReportPage({ slug, tape }: { slug: string; tape?: string
                   <FileDown className="size-4" /> Download {word} (PDF)
                 </a>
                 <Link
-                  href={product ? `/products/${slug}` : "/products"}
+                  href={product ? `/products/${one?.product ?? slug}` : "/products"}
                   className="inline-flex items-center gap-2 rounded-md border border-line bg-white px-6 py-3.5 font-semibold text-navy transition-colors hover:border-navy/30 hover:text-red"
                 >
                   <ArrowLeft className="size-4" /> {product ? "Back to product" : "All products"}
@@ -131,12 +131,12 @@ export default function ReportPage({ slug, tape }: { slug: string; tape?: string
 
             <Reveal now delay={0.1}>
               <div className="relative mx-auto aspect-[4/3] max-w-md overflow-hidden rounded-3xl bg-[radial-gradient(120%_90%_at_50%_30%,#f7f8fc_0%,#eef0f6_55%,#e3e7f1_100%)] shadow-[0_30px_70px_-40px_rgba(25,28,104,0.6)] ring-1 ring-black/5 lg:max-w-none">
-                {product && !one ? (
+                {(product && !one) || one?.product ? (
                   <div className="absolute inset-y-1 left-1/2 aspect-square -translate-x-1/2 [mask-image:radial-gradient(closest-side,#000_80%,transparent_100%)]">
-                    <Image src={img.products[slug]} alt={p.name} fill priority sizes="(min-width:1024px) 38vw, 92vw" className="object-cover" />
+                    <Image src={img.products[one?.product ?? slug]} alt={one ? one.name : p.name} fill priority sizes="(min-width:1024px) 38vw, 92vw" className="object-cover" />
                   </div>
                 ) : (
-                  // one tape, or no product photo yet: the sheet of the report itself
+                  // one tape without its own photo, or no product photo yet: the sheet of the report itself
                   <Image src={`/images/reports/${one ? one.file : slug}${sheet ? "-data-sheet" : ""}.webp`} alt={`${one ? one.name : p.name} ${word}, first page`} width={840} height={1188} priority sizes="(min-width:1024px) 26vw, 64vw" className="absolute left-1/2 top-[9%] w-[66%] -translate-x-1/2 rounded-md shadow-[0_24px_50px_-24px_rgba(16,18,74,0.55)] ring-1 ring-black/5" />
                 )}
               </div>

@@ -7,7 +7,7 @@ import { track } from "@/lib/track";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 
 /** Quote / WhatsApp / catalogue / test report buttons on a product page */
-export default function ProductActions({ name, slug, reportPdf, sheet }: { name: string; slug: string; reportPdf?: string; /** data sheet instead of a test report */ sheet?: boolean }) {
+export default function ProductActions({ name, slug, report, sheet }: { name: string; slug: string; report?: { page: string; pdf: string }; /** data sheet instead of a test report */ sheet?: boolean }) {
   function quote() {
     // pre-select this product in the quote form below, then scroll to it
     window.dispatchEvent(new CustomEvent("selmex:product", { detail: name }));
@@ -43,13 +43,13 @@ export default function ProductActions({ name, slug, reportPdf, sheet }: { name:
         >
           <FileDown className="size-4" /> Download catalogue (PDF)
         </a>
-        {reportPdf && (
+        {report && (
           <span className="inline-flex items-center gap-3">
-            <Link href={`/products/${slug}/test-report`} className="inline-flex items-center gap-2 text-navy transition-colors hover:text-red">
+            <Link href={report.page} className="inline-flex items-center gap-2 text-navy transition-colors hover:text-red">
               <FlaskConical className="size-4" /> {sheet ? "Data sheet" : "Test report"}
             </Link>
             <a
-              href={reportPdf}
+              href={report.pdf}
               download
               aria-label={`Download ${name} ${sheet ? "data sheet" : "test report"} (PDF)`}
               className="inline-flex items-center gap-1.5 border-l border-navy/20 pl-3 text-navy transition-colors hover:text-red"

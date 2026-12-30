@@ -62,7 +62,7 @@ export default function FeaturedProducts({
         now.set(el.dataset.slug!, { left: r.left - box.left, top: r.top - box.top, width: r.width, height: r.height });
       }
       before.current = now;
-      const stay = new Set(matching(t, sec).map((p) => p.slug));
+      const stay = new Set(matching(t, sec).flatMap((p) => [p.slug, `#${p.category}`]));
       setGone(new Map([...now].filter(([slug]) => !stay.has(slug))));
     }
     setTab(t);
@@ -197,12 +197,12 @@ export default function FeaturedProducts({
         )}
 
         <div ref={grid} className={`relative mt-10 grid grid-cols-2 gap-3 sm:mt-14 sm:gap-6 lg:grid-cols-3 ${dense ? "xl:grid-cols-4" : ""}`}>
-          {items.map((p) => {
+          {items.flatMap((p, n) => {
             const i = list.indexOf(p);
             const out = i < 0 ? gone.get(p.slug) : undefined;
             // cards that do not match stay in the page, hidden: showing them again is instant
             const hidden = i < 0 && !out;
-            return (
+            const card = (
               <div
                 key={p.slug}
                 data-slug={p.slug}
@@ -213,6 +213,26 @@ export default function FeaturedProducts({
                 <ProductCard p={p} index={items.indexOf(p) + 1} dense={dense} />
               </div>
             );
+            // full list: a heading above the first product of each group; it moves and fades like the cards
+            if (!dense || items[n - 1]?.category === p.category) return card;
+            const id = `#${p.category}`;
+            const size = list.filter((x) => x.category === p.category).length;
+            const goes = size ? undefined : gone.get(id);
+            const count = size || items.filter((x) => x.category === p.category).length;
+            return [
+              <div
+                key={id}
+                data-slug={id}
+                data-rv="40"
+                className={`rv col-span-full items-center gap-4 ${list[0]?.category === p.category ? "" : "pt-8 sm:pt-10"} ${size ? "flex" : goes ? "card-out flex" : "hidden"}`}
+                style={goes ? { position: "absolute", ...goes } : ({ "--ry": "20px", "--rt": ".6s" } as CSSProperties)}
+              >
+                <h3 className="font-display text-xl font-semibold tracking-[-0.01em] text-navy-ink sm:text-2xl">{p.category}</h3>
+                <span className="h-px flex-1 bg-gradient-to-r from-navy/25 to-transparent" />
+                <span className="shrink-0 text-sm font-medium text-muted">{count === 1 ? "1 product" : `${count} products`}</span>
+              </div>,
+              card,
+            ];
           })}
         </div>
 
