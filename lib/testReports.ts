@@ -446,8 +446,8 @@ export const testReports: Record<string, TestReport[]> = {
       why: ["Heavy adhesive coating for strong initial tack", "Helps to prevent joint cracks and lifting", "Quick to install, no extra adhesive needed", "Durable bond in humid or warm conditions"],
       uses: ["Sealing drywall joints", "Reinforcing gypsum board seams", "High-humidity environments"],
       more: [
-        { title: "How to apply", items: ["Drywall surface clean, dry and free of dust", "Apply at +10 to +40 °C", "Full bond strength develops in 24 to 48 hours"] },
-        { title: "Storage", items: ["Cool, dry place at +5 to +30 °C"] },
+        { title: "How to apply", items: ["Clean the board. It must be dry and free of dust.", "Apply the tape at +10 to +40 °C and press it down along the full joint.", "It sticks at once. Full bond strength develops in 24 to 48 hours.", "Cover the tape with joint compound."] },
+        { title: "Storage", items: ["Store in a cool, dry place at +5 to +30 °C."] },
       ],
     },
   ],
